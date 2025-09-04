@@ -20,13 +20,22 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "package": "com.brunomotadevbr.Iallamobileexpo"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-barcode-scanner"
-    ]
+      
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "cedcf049-ce3c-4d50-a82b-2082f490cb81"
+      }
+    }
   }
 }

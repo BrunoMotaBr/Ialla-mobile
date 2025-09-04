@@ -1,39 +1,76 @@
-// src/screens/LerQr.js
-// Tela que junta o componente de câmera com a validação do payload
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, Alert } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { validarPayloadCheckin } from '../src/lib/qrcode';
 
-import { useState } from 'react';
-import { View, Text, Button, Alert } from 'react-native';
-import QrScannerView from '../src/components/QrScannerView';
-import { processarQrLido } from '../src/lib/leitorQr';
+export default function LerQrCodeScreen() {
+  const [permission, requestPermission] = useCameraPermissions();
+  const [scanned, setScanned] = useState(false);
 
-export default function LerQr() {
-  const [ultimoResultado, setUltimoResultado] = useState(null);
-
-  function handleLeitura(textoQr) {
-    const resultado = processarQrLido(textoQr);
-    setUltimoResultado(resultado);
-
-    if (resultado.ok) {
-      const { id_evento, id_usuario, exp } = resultado.dados || {};
-      // aqui você pode chamar sua API de presença
-      // ex: confirmarPresenca(id_evento, id_usuario)
-      Alert.alert('QR válido ✅', `Evento: ${id_evento}\nUsuário: ${id_usuario}\nexp: ${exp}`);
-    } else {
-      Alert.alert('QR inválido ❌', `Motivo: ${resultado.motivo}`);
+  useEffect(() => {
+    if (!permission?.granted) {
+      requestPermission();
     }
+  }, [permission]);
+
+  const handleBarCodeScanned = ({ data }) => {
+    if (scanned) return;
+    setScanned(true);
+
+    try {
+      const payload = JSON.parse(data);
+      const valido = validarPayloadCheckin(payload);
+
+      if (valido) {
+        Alert.alert('✅ Check-in válido!', `Bem-vindo ${payload.usuario.nome}`);
+      } else {
+        Alert.alert('❌ QR Code inválido ou expirado');
+      }
+    } catch (e) {
+      Alert.alert('Erro ao ler QR Code', e.message);
+    }
+
+    // 🔹 Permite ler novamente após 3 segundos
+    setTimeout(() => setScanned(false), 3000);
+  };
+
+  if (!permission) {
+    return <Text>Solicitando permissão da câmera...</Text>;
+  }
+
+  if (!permission.granted) {
+    return <Text>Permissão da câmera não concedida.</Text>;
   }
 
   return (
-    <View style={{ flex:1 }}>
-      <QrScannerView onLeitura={handleLeitura} />
-
-      {/* área informativa opcional */}
-      <View style={{ padding:12, borderTopWidth:1 }}>
-        <Text style={{ fontWeight:'600', marginBottom:4 }}>Último status:</Text>
-        <Text>{ultimoResultado ? JSON.stringify(ultimoResultado) : 'Aguardando leitura...'}</Text>
-        <View style={{ height:8 }} />
-        <Button title="Limpar status" onPress={() => setUltimoResultado(null)} />
+    <View style={styles.container}>
+      <CameraView
+        style={StyleSheet.absoluteFillObject}
+        onBarcodeScanned={handleBarCodeScanned}
+        barcodeScannerSettings={{
+          barcodeTypes: ['qr'],
+        }}
+      />
+      <View style={styles.overlay}>
+        <Text style={styles.text}>Aponte a câmera para o QR Code</Text>
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  overlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    marginBottom: 40,
+  },
+  text: {
+    fontSize: 18,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    color: 'white',
+    padding: 10,
+    borderRadius: 8,
+  },
+});
