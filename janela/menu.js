@@ -6,10 +6,10 @@ import { Feather, MaterialIcons, AntDesign, MaterialCommunityIcons } from '@expo
 
 import QRCode from "./qrcode";
 import Home from "./feed/home";
-import Eventos from "./eventos";
-import ListaDeChat from "./ListaDeChat";
+import Eventos from "./eventos/eventos";
+import ListaDeChat from "./feed/ListaDeChat";
 import NovoPost from "./novoPost";
-import Notificacoes from "./Notificacoes";
+import Notificacoes from "./feed/Notificacoes";
 import MeusEventos from "./MeusEventos";
 import Favoritos from "./Favoritos";
 import Explorar from "./explorar";
@@ -32,11 +32,11 @@ function Tabs() {
         tabBarIcon: ({ color}) => (
           <MaterialIcons name="my-location" size={30} color={color} />
         ),}}/>
-      <Tab.Screen name="NovoPost" component={NovoPost}options={{
+      <Tab.Screen name="NovoPost" component={NovoPost} options={{
         tabBarIcon: ({ color}) => (
           <AntDesign name="plus" size={30} color={color} />
         ),}}/>
-      <Tab.Screen name="QRCode" component={QRCode} options={{ title: "QR Code" }} options={{
+      <Tab.Screen name="QRCode" component={QRCode} options={{
         tabBarIcon: ({ color}) => (
           <MaterialCommunityIcons name="ticket-outline" size={30} color={color} />
         ),}}/>
@@ -58,6 +58,16 @@ export default function Menu() {
         <Stack.Screen name="DetalheEvento" component={DetalheEvento} />
         <Stack.Screen name="Stories" component={Stories} />
         <Stack.Screen name="ListaDeChat" component={ListaDeChat}/>
+        <Stack.Screen name="Notificacoes" component={Notificacoes}options={{headerShown:true,
+          title: "Notificações", 
+          headerStyle: { backgroundColor: "#1C1C1C",
+            elevation: 0,       // Android (remove sombra)
+            shadowOpacity: 0,   // iOS (remove sombra)
+            borderBottomWidth: 0,
+          },
+          headerTintColor: "#fff",
+          headerTitleStyle: { fontWeight: "bold" },
+          headerTitleAlign: "center", }}/>
       </Stack.Navigator>
     </NavigationIndependentTree>
   );

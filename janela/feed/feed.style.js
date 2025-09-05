@@ -193,6 +193,90 @@ const estilo = StyleSheet.create({
   comentAutor: { fontSize: 13, fontWeight: "600", color: "#111827" },
   comentTempo: { fontSize: 11, color: "#9CA3AF", fontWeight: "400" },
   comentTexto: { fontSize: 13, color: "#1F2937" },
+
+  /* -------- Notificações -------- */
+  containerNot: { flex: 1, backgroundColor: "#fff", borderTopLeftRadius: 100, padding: 10},
+
+  /* header preto arredondado no topo esquerdo */
+  header: {
+    backgroundColor: "#111",
+    paddingTop: 28,
+    paddingBottom: 14,
+    paddingHorizontal: 16,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  titulo: { color: "#fff", fontSize: 18, fontWeight: "700", flex: 1 },
+
+  lista: { paddingHorizontal: 14, paddingVertical: 10 },
+
+  item: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
+    gap: 12,
+  },
+  itemNaoLido: {},
+
+  avatarWrap: { width: 42, height: 42 },
+  avatar: { width: 42, height: 42, borderRadius: 21 },
+  dot: {
+    position: "absolute",
+    right: -2,
+    top: -2,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#ff4757",
+    borderWidth: 1.5,
+    borderColor: "#fff",
+  },
+
+  conteudo: { flex: 1 },
+  nomeLinha: { flexDirection: "row", alignItems: "baseline" },
+  nome: { fontSize: 14, fontWeight: "700", color: "#111" },
+  tempo: { fontSize: 12, color: "#9CA3AF", fontWeight: "500" },
+
+  msg: { fontSize: 13, color: "#222", marginTop: 2 },
+  msgSec: {
+    fontSize: 13,
+    color: "#6B7280",
+    marginTop: 2,
+    paddingLeft: 10,
+    borderLeftWidth: 2,
+    borderLeftColor: "#E5E7EB",
+  },
+
+  btnVer: {
+    backgroundColor: "#111",
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  btnVerTxt: { color: "#fff", fontSize: 12, fontWeight: "700" },
+
+  thumb: { width: 44, height: 44, borderRadius: 6, backgroundColor: "#eee" },
+
+  /* -------- Lista de chat -------- */
+  listaChatChat:{
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+    paddingHorizontal: 16,
+  },
+  chatConversa:{
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: '#D1D5DB',
+    marginRight: 12,
+  },
+  
 });
 
 export default estilo;

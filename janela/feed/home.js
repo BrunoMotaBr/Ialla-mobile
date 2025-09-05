@@ -63,7 +63,7 @@ const FEED_INICIAL = [
 ];
 
 /* ===================== COMPONENTE ===================== */
-export default function Home() {
+export default function Home({navigation}) {
   // estado base
   const [stories] = useState(STORIES_INICIAIS);
   const [feed, setFeed] = useState(FEED_INICIAL);
@@ -249,10 +249,10 @@ export default function Home() {
           placeholderTextColor={"#9E9E9E"}
           // TODO(api): onSubmitEditing -> buscar no feed
         />
-        <TouchableOpacity style={estilo.botao} onPress={() => Alert.alert("Notificações")}>
+        <TouchableOpacity style={estilo.botao} onPress={() => navigation.navigate('Notificacoes')}>
           <Feather name="bell" size={26} color="#dee1e7" />
         </TouchableOpacity>
-        <TouchableOpacity style={estilo.botaoCorAlt} onPress={() => Alert.alert("Menu")}>
+        <TouchableOpacity style={estilo.botaoCorAlt} onPress={() => navigation.navigate('ListaDeChat')}>
           <MaterialCommunityIcons name="menu" size={26} color="#FFFFFF" />
         </TouchableOpacity>
       </View>
