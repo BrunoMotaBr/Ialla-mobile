@@ -1,4 +1,3 @@
-// context/AuthContext.js
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { fazerLogin } from "../src/services/auth";
 import { lerSessao, salvarSessao, limparSessao } from "../lib/sessao/sessao";
@@ -14,11 +13,11 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     (async () => {
       try {
-        const sessao = await lerSessao(); // { token, usuario }
+        const sessao = await lerSessao();
         if (sessao?.token && sessao?.usuario) {
           setToken(sessao.token);
           setUsuario(sessao.usuario);
-          setAuthToken(sessao.token); // habilita Authorization em todas requests
+          setAuthToken(sessao.token);
         } else {
           setAuthToken(null);
         }

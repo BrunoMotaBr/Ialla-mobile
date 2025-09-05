@@ -4,7 +4,7 @@ import { View, StyleSheet, Platform, ScrollView } from "react-native";
 export default function FundoInicial({
   usarScroll = true,
   children,
-  alturaTopo = 260,     // altura do bloco preto
+  alturaTopo = 350,     // altura do bloco preto
   raio = 48,            // raio do canto arredondado do bloco branco
   corTopo = "#1C1C1C",  // preto do topo
   corBase = "#FFFFFF",  // branco da base

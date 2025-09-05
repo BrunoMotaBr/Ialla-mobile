@@ -88,7 +88,7 @@ const Cadastro = ({ navigation}) => {
                         placeholderTextColor='#9E9E9E'
                         value={nome}
                         onChangeText={setNome}
-                        style={estilo.entradaDeTexto}
+                        style={estilosCompartilhados.entradaDeTexto}
                     />
                 </View>
                 <View>
@@ -98,7 +98,7 @@ const Cadastro = ({ navigation}) => {
                         placeholderTextColor='#9E9E9E'
                         value={sobreNome}
                         onChangeText={setSobreNome}
-                        style={estilo.entradaDeTexto}
+                        style={estilosCompartilhados.entradaDeTexto}
                     />
                 </View>
                 <View>
@@ -123,7 +123,7 @@ const Cadastro = ({ navigation}) => {
                         placeholderTextColor='#9E9E9E'
                         value={dtNascimento}
                         onChangeText={(n) => dtFormatacao(n)}
-                        style={estilo.entradaDeTexto}
+                        style={estilosCompartilhados.entradaDeTexto}
                     />
                 </View>
                 <View>
@@ -133,7 +133,7 @@ const Cadastro = ({ navigation}) => {
                         placeholderTextColor='#9E9E9E'
                         value={cidade}
                         onChangeText={setCidade}
-                        style={estilo.entradaDeTexto}
+                        style={estilosCompartilhados.entradaDeTexto}
                     />
                 </View>
                 <View>
@@ -147,7 +147,7 @@ const Cadastro = ({ navigation}) => {
                         setValue={setValue}
                         setItems={setEstados}
                         placeholder="Selecione a UF"
-                        style={estilo.entradaDeTexto}
+                        style={estilosCompartilhados.entradaDeTexto}
                         // modal
                         modalTitle="Escolha seu estado"
                         modalProps={{ animationType: "slide", transparent: true, presentationStyle: "overFullScreen"}}
@@ -171,18 +171,19 @@ const Cadastro = ({ navigation}) => {
                         placeholderTextColor='#9E9E9E'
                         value={senha}
                         onChangeText={setSenha}
-                        style={estilo.entradaDeTexto}
+                        style={estilosCompartilhados.entradaDeTexto}
                         secureTextEntry
                     />
                 </View>
                 <View>
                     <Text style={estilo.textoClaro}>Confirmar senha</Text>
                     <TextInput
-                        placeholder=''
+                        placeholder='* * * * * * *'
                         placeholderTextColor='#9E9E9E'
                         value={cSenha}
                         onChangeText={setCSenha}
-                        style={estilo.entradaDeTexto}
+                        style={estilosCompartilhados.entradaDeTexto}
+                        secureTextEntry
                     />
                 </View>
                 <TouchableOpacity style={estilosCompartilhados.botaoPretoGrande} onPress={irParaEstilosMusicais}>

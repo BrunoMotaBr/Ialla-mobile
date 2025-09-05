@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import { View, Text, Image, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
 import estilo from "./login.style";
 import FundoInicial from "../../componentes/FundoInicial";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
@@ -17,7 +17,9 @@ export default function TelaLogin({ navigation }) {
 
   return (
     <FundoInicial>
-      <View style={estilo.viewSuperior}><Text>Logo Ialla</Text></View>
+      <View style={estilo.viewSuperior}>
+        <Image style={estilosCompartilhados.imagemLogo} source={require('../../assets/icon.png')}/>
+      </View>
 
       <View style={estilo.viewInferior}>
         <Text style={estilo.textoDestaque}>Entrar</Text>
@@ -31,7 +33,7 @@ export default function TelaLogin({ navigation }) {
             onChangeText={setEmail}
             autoCapitalize="none"
             keyboardType="email-address"
-            style={estilo.entradaDeTexto}
+            style={estilosCompartilhados.entradaDeTexto}
           />
         </View>
 
@@ -43,7 +45,7 @@ export default function TelaLogin({ navigation }) {
             value={senha}
             onChangeText={setSenha}
             secureTextEntry
-            style={estilo.entradaDeTexto}
+            style={estilosCompartilhados.entradaDeTexto}
           />
         </View>
 
@@ -75,11 +77,11 @@ export default function TelaLogin({ navigation }) {
 
         <TouchableOpacity 
           onPress={() => navigation.navigate("CadastroEmail")} 
-          style={{ marginBottom: 130 }}> 
+          style={{ marginBottom: 100 }}> 
           <Text style={estilo.textoClaro}> 
             Ainda não tem uma conta?
           <Text style={{ fontWeight: "800"}}>
-            {"\n\t\t\t\t\t\t\t"}Cadastre-se
+            {" "}Cadastre-se
           </Text> </Text>
         </TouchableOpacity>
         

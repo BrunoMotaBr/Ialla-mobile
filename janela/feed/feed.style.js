@@ -1,8 +1,198 @@
+// estilo/feed.style.js
 import { StyleSheet } from "react-native";
 
-const TAM_FOTO = 64; // stories Home
+/* ================== TOKENS / CONSTANTES ================== */
+const RAD = 16;
+const ESP = 12;
+const TAM_FOTO_STORY = 64;     // avatar da bolha
+const TAM_BOLHA_STORY = 70;    // diâmetro da bolha
+const TAM_ICON_BTN = 35;
 
+/* ================== ESTILOS ================== */
+const estilo = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFF",
+    alignItems: "center",
+  },
 
-export default StyleSheet.create({
-    
-})
+  /* -------- Cabeçalho / Botões -------- */
+  botao: {
+    width: TAM_ICON_BTN,
+    height: TAM_ICON_BTN,
+    backgroundColor: "#FFFFFF",
+    borderRadius: RAD,
+    justifyContent: "center",
+    alignItems: "center",
+    opacity: 0.8,
+    marginHorizontal: 10,
+  },
+  botaoCorAlt: {
+    width: TAM_ICON_BTN,
+    height: TAM_ICON_BTN,
+    backgroundColor: "#dee1e7",
+    borderRadius: RAD,
+    justifyContent: "center",
+    alignItems: "center",
+    opacity: 0.8,
+    marginHorizontal: 10,
+  },
+
+  /* -------- Stories -------- */
+  storyList: {
+    paddingHorizontal: ESP,
+    paddingVertical: 10,
+  },
+  storyItem: {
+    alignItems: "center",
+    marginRight: 12,
+    width: TAM_BOLHA_STORY,
+  },
+  bordaBolha: {
+    width: TAM_BOLHA_STORY,
+    height: TAM_BOLHA_STORY,
+    borderRadius: TAM_BOLHA_STORY / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 6,
+    borderWidth: 2,
+  },
+  visto: { borderColor: "#E5E7EB" },
+  naoVisto: { borderColor: "#FF7A59" },
+  storyAvatar: {
+    width: TAM_FOTO_STORY,
+    height: TAM_FOTO_STORY,
+    borderRadius: TAM_FOTO_STORY / 2,
+  },
+  storyAdd: {
+    width: TAM_BOLHA_STORY,
+    height: TAM_BOLHA_STORY,
+    borderRadius: TAM_BOLHA_STORY / 2,
+    backgroundColor: "#E5E7EB",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 6,
+  },
+  storyAddTxt: {
+    fontSize: 32,
+    color: "#abb0bc",
+    fontWeight: "700",
+    lineHeight: 28,
+  },
+  storyNome: {
+    fontSize: 12,
+    color: "#374151",
+    paddingBottom: 50,
+  },
+
+  /* -------- Feed -------- */
+  feedList: {
+    paddingHorizontal: ESP,
+    paddingBottom: 20,
+    backgroundColor: "#F5F7FA",
+  },
+  post: {
+    backgroundColor: "#FFFFFF",
+    marginBottom: 16,
+    paddingBottom: 24,
+    borderRadius: 14,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    width: "100%",
+  },
+  postHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: ESP,
+    position: "relative",
+  },
+  postAvatar: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    marginRight: 10,
+  },
+  postAutor: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#111827",
+  },
+  postTempo: {
+    fontSize: 11,
+    color: "#9CA3AF",
+  },
+  postImagem: {
+    width: "80%",
+    aspectRatio: 1,
+    backgroundColor: "#D1D5DB",
+  },
+  postTexto: {
+    paddingTop: 8,
+    paddingBottom: 12,
+    fontSize: 13,
+    color: "#1F2937",
+  },
+
+  /* -------- Menu de ações do post -------- */
+  // TODO(api): estas ações podem chamar endpoints (bloquear, silenciar, denunciar, etc.)
+  menuAcoesPost: {
+    position: "absolute",
+    right: 8,
+    top: 36,
+    backgroundColor: "#FFFFFF",
+    width: 250,
+    borderRadius: 8,
+    zIndex: 2,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    // sombra
+    shadowColor: "#000",
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+
+  /* -------- Sheet de comentários -------- */
+  overlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    backgroundColor: "rgba(0,0,0,0.35)",
+    justifyContent: "flex-end",
+  },
+  sheet: {
+    backgroundColor: "#FFF",
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    maxHeight: "70%",
+    paddingBottom: 8,
+  },
+  sheetHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5E7EB",
+  },
+  sheetTitulo: { fontSize: 16, fontWeight: "600", color: "#111827" },
+  sheetFechar: { fontSize: 20, color: "#111827" },
+
+  comentItem: {
+    flexDirection: "row",
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  comentAvatar: { width: 34, height: 34, borderRadius: 17 },
+  comentAutor: { fontSize: 13, fontWeight: "600", color: "#111827" },
+  comentTempo: { fontSize: 11, color: "#9CA3AF", fontWeight: "400" },
+  comentTexto: { fontSize: 13, color: "#1F2937" },
+});
+
+export default estilo;

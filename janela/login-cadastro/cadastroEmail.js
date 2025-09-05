@@ -1,4 +1,3 @@
-// janela/cadastro/cadastroEmail.js
 import {Text, TouchableOpacity, TextInput, View, Alert, Image } from 'react-native';
 import { useState } from 'react';
 import {verificarEmailDisponivel} from '../../src/services/usuarios'; // (ok)
@@ -20,18 +19,17 @@ const CadastroEmail = ({ navigation }) => {
   }
 
   return (
-    <FundoInicial alturaTopo={240} raio={56}>
+    <FundoInicial>
       <View style={estilo.viewSuperior}>
-        <Image />
-        <Text>Logo Ialla</Text>
+        <Image style={estilosCompartilhados.imagemLogo} source={require('../../assets/icon.png')}/>
       </View>
 
-      <View style={estilo.viewInferior3}>
+      <View style={estilo.viewInferior}>
         <Text style={estilo.textoDestaque}>Criar uma conta</Text>
 
         <Text
           style={estilo.textoClaro}
-        > <Text style={{textAlign:'center'}}>
+        > <Text style={{fontSize: 14}}>
               Insira seu e-mail para se cadastrar neste aplicativo
           </Text>
         </Text>
@@ -43,7 +41,7 @@ const CadastroEmail = ({ navigation }) => {
             placeholderTextColor='#9E9E9E'
             value={email}
             onChangeText={setEmail}
-            style={estilo.entradaDeTexto}
+            style={estilosCompartilhados.entradaDeTexto}
           />
         </View>
 
@@ -72,17 +70,16 @@ const CadastroEmail = ({ navigation }) => {
         </TouchableOpacity>
 
         <TouchableOpacity onPress={abrirLink} style={{marginVertical: 10}}>
-          <View style={{ alignItems: 'center' }}>
+          <View>
             <Text style={estilo.textoClaro}>
-              <Text style={{textAlign: 'center'}}>
+              <Text style={{textAlign: 'center', fontSize: 12}}>
                 Ao clicar em continuar, você 
-                concorda com os{'\n'} nossos 
+                concorda com os nossos 
                 <Text style={{ fontWeight: "800" }}> 
-                  Termos de Serviço 
+                  {"\n"}Termos de Serviço 
                 </Text>
-                e com a 
+                {" "}e com a{" "}
                 <Text style={{ fontWeight: "800" }}>
-                  {'\n'}
                   Política de Privacidade
                 </Text>
               </Text>

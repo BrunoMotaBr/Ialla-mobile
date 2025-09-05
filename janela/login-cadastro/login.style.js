@@ -1,17 +1,6 @@
 import { StyleSheet } from 'react-native';
 
 const estilo = StyleSheet.create({
-  entradaDeTexto: {
-    height: 40,
-    width: 327,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#CCCCCC',
-    color: '#000000',
-  },
   textoClaro: {
     margin: 10,
     fontSize: 15,
@@ -25,7 +14,7 @@ const estilo = StyleSheet.create({
     alignItems: 'center',
   },
   viewInferior: {
-    marginTop: 250,
+    marginTop: 300,
     justifyContent: 'center',
     alignItems: 'center',
   },

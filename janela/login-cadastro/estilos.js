@@ -1,6 +1,6 @@
 import {Text, TouchableOpacity, View, Alert, Image, Pressable, StyleSheet} from 'react-native';
 import { useState, useMemo } from 'react';
-import { salvarEstilos } from '../../src/services/auth';
+//import { salvarEstilos } from '../../src/services/auth';
 import FundoInicial from '../../componentes/FundoInicial';
 import estilo from './login.style';
 import estilosCompartilhados from '../../estilo/estilosCompartilhados';
@@ -21,9 +21,9 @@ const MIN_SELECOES = 3;
 const MAX_SELECOES = 5;
 const TAM_BOLA = 92;
 
-const Estilos = ({ navigation, route}) => {
+const Estilos = ({ navigation}) => {
   const [selecionadas, setSelecionadas] = useState([]);
-  const { idUsuario } = route.params;
+  //const { idUsuario } = route.params;
   
   
   const alternarSelecao = (id) => {
@@ -47,7 +47,7 @@ const Estilos = ({ navigation, route}) => {
   const aoConfirmar = async () => {
     try {
       const estilos = podeContinuar ? selecionadas : [];
-      await salvarEstilos(idUsuario, estilos);
+      //await salvarEstilos(idUsuario, estilos);
       navigation.navigate('Menu', { categorias: estilos });
     } catch (erro) {
       Alert.alert('Erro ao salvar preferências', erro.message);
@@ -56,16 +56,12 @@ const Estilos = ({ navigation, route}) => {
 
   return (
     <FundoInicial alturaTopo={200} raio={56}>
+      <Text style={{color: "#fff", textAlign: 'center', top: 50, fontWeight: '600', fontSize: 24}}>IALLA</Text>
       <View style={estilo.viewInferior4}>
         <Text style={s.textoInstrucao}>
           Escolha de {MIN_SELECOES} a {MAX_SELECOES} categorias de eventos
           que mais combinam com você.
         </Text>
-
-        {/* Chips das selecionadas (pode manter sua UI atual) */}
-        <View style={s.chipsContainer}>
-          <Text style={s.ajuda}>Toque nas bolinhas abaixo para selecionar.</Text>
-        </View>
 
         <View style={s.grade}>
           {DADOS_CATEGORIAS.map((item) => {
@@ -85,7 +81,7 @@ const Estilos = ({ navigation, route}) => {
             );
           })}
         </View>
-        <View style={{marginBottom: 30}}>
+        <View style={{marginBottom: 100}}>
           <TouchableOpacity
             style={estilosCompartilhados.botaoPretoGrande}
             onPress={aoConfirmar}
@@ -138,7 +134,7 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 8,
-    marginVertical: 30
+    
   },
   celula: {
     width: '32%',

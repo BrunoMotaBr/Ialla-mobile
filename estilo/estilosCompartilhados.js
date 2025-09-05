@@ -35,6 +35,49 @@ const estilosCompartilhados = StyleSheet.create({
         fontSize: 14,
 
     },
+    imagemLogo:{
+        width: 150,
+        height: 150,
+        borderRadius: 90
+    },
+    entradaDeTexto: {
+    height: 40,
+    width: 327,
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#CCCCCC',
+    color: '#000000',
+  },
+  botoesAcoesPosts:{
+    height: 50,
+    width: 250,
+    alignContent: 'center',
+    justifyContent: 'center'
+  },
+  textoAcoesPosts:{
+    textAlign: 'center'
+  },
+  tituloIALLA: {
+    fontSize: 24,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginTop: 25,
+    paddingVertical: 10
+  },
+  caixaCabecalho:{flexDirection: 'row', justifyContent: 'center'},
+  barraPesquisa:{
+    borderWidth: 1,
+    borderColor: '#7E869E',
+    borderStyle: 'solid',
+    borderRadius: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 10, 
+    marginHorizontal: 10,
+    width: 240
+  },
 })
 
 export default estilosCompartilhados
