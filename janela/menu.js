@@ -8,8 +8,9 @@ import QRCode from "./qrcode";
 import Home from "./feed/home";
 import Eventos from "./eventos/eventos";
 import ListaDeChat from "./feed/ListaDeChat";
-import NovoPost from "./novoPost";
+import NovoPost from "./novoPost/novoPost";
 import Notificacoes from "./feed/Notificacoes";
+import dentroDoEvento from "./dentroDoEvento/dentroDoEvento"
 import MeusEventos from "./MeusEventos";
 import Favoritos from "./Favoritos";
 import Explorar from "./explorar";
@@ -36,7 +37,7 @@ function Tabs() {
         tabBarIcon: ({ color}) => (
           <AntDesign name="plus" size={30} color={color} />
         ),}}/>
-      <Tab.Screen name="QRCode" component={QRCode} options={{
+      <Tab.Screen name="dentroDoEvento" component={dentroDoEvento} options={{
         tabBarIcon: ({ color}) => (
           <MaterialCommunityIcons name="ticket-outline" size={30} color={color} />
         ),}}/>
@@ -57,6 +58,7 @@ export default function Menu() {
         <Stack.Screen name="Explorar" component={Explorar} />
         <Stack.Screen name="DetalheEvento" component={DetalheEvento} />
         <Stack.Screen name="Stories" component={Stories} />
+        <Stack.Screen name="QRCode" component={QRCode}/>
         <Stack.Screen name="ListaDeChat" component={ListaDeChat}/>
         <Stack.Screen name="Notificacoes" component={Notificacoes}options={{headerShown:true,
           title: "Notificações", 

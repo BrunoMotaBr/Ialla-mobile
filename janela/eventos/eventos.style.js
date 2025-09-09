@@ -70,7 +70,7 @@ const estiloExplorar = StyleSheet.create({
 
   acoesLinha: {
     flexDirection: "row",
-    alignItems: "center",
+    justifyContent: "space-around",
     gap: 8,
     paddingHorizontal: 8,
     paddingVertical: 10,
@@ -80,7 +80,7 @@ const estiloExplorar = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 10,
+    paddingHorizontal: 25,
     paddingVertical: 8,
     borderRadius: 8,
     backgroundColor: "#FFF",
