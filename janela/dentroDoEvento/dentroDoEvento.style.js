@@ -68,4 +68,28 @@ export default StyleSheet.create({
     backgroundColor: "#fff",
   },
   btDetalhesTxt: { color: "#111" },
+
+  //////// QRCODE
+
+  container: { flex: 1, backgroundColor: "#fff" },
+
+  header: { paddingHorizontal: 12, paddingTop: 8, paddingBottom: 6, flexDirection: "row", alignItems: "center" },
+  backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center", borderRadius: 10, backgroundColor: "#F4F4F5" },
+
+  content: { paddingHorizontal: 16, paddingBottom: 24 },
+
+  titulo: { marginTop: 8, fontSize: 20, fontWeight: "800", color: "#111" },
+  sub: { color: "#444", marginTop: 2 },
+
+  qrCard: {
+    marginTop: 20,
+    alignSelf: "stretch",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 28,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    backgroundColor: "#fff",
+  },
 });

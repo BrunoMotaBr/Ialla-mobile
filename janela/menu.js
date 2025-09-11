@@ -4,18 +4,18 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator } from "@react-navigation/stack";
 import { Feather, MaterialIcons, AntDesign, MaterialCommunityIcons } from '@expo/vector-icons';
 
-import QRCode from "./qrcode";
+import QRCode from "./dentroDoEvento/qrcode";
 import Home from "./feed/home";
 import Eventos from "./eventos/eventos";
 import ListaDeChat from "./feed/ListaDeChat";
 import NovoPost from "./novoPost/novoPost";
 import Notificacoes from "./feed/Notificacoes";
-import dentroDoEvento from "./dentroDoEvento/dentroDoEvento"
+import DentroDoEvento from "./dentroDoEvento/dentroDoEvento"
 import MeusEventos from "./MeusEventos";
 import Favoritos from "./Favoritos";
 import Explorar from "./explorar";
 import DetalheEvento from "./DetalheEvento";
-import Perfil from "./Perfil";
+import Perfil from "./perfil/Perfil";
 import PerfilEditar from "./perfilEditar";
 import Stories from "./feed/stories";
 
@@ -37,7 +37,7 @@ function Tabs() {
         tabBarIcon: ({ color}) => (
           <AntDesign name="plus" size={30} color={color} />
         ),}}/>
-      <Tab.Screen name="dentroDoEvento" component={dentroDoEvento} options={{
+      <Tab.Screen name="DentroDoEvento" component={DentroDoEvento} options={{
         tabBarIcon: ({ color}) => (
           <MaterialCommunityIcons name="ticket-outline" size={30} color={color} />
         ),}}/>
@@ -58,7 +58,7 @@ export default function Menu() {
         <Stack.Screen name="Explorar" component={Explorar} />
         <Stack.Screen name="DetalheEvento" component={DetalheEvento} />
         <Stack.Screen name="Stories" component={Stories} />
-        <Stack.Screen name="QRCode" component={QRCode}/>
+        <Stack.Screen name="QRCode" component={QRCode} options={{headerShown:true, title: ""}}/>
         <Stack.Screen name="ListaDeChat" component={ListaDeChat}/>
         <Stack.Screen name="Notificacoes" component={Notificacoes}options={{headerShown:true,
           title: "Notificações", 
