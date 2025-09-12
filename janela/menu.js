@@ -14,7 +14,7 @@ import DentroDoEvento from "./dentroDoEvento/dentroDoEvento"
 import MeusEventos from "./MeusEventos";
 import Favoritos from "./Favoritos";
 import Explorar from "./explorar";
-import DetalheEvento from "./DetalheEvento";
+import DetalheDoEvento from "./detalhesDoEvento/DetalheEvento";
 import Perfil from "./perfil/Perfil";
 import PerfilEditar from "./perfilEditar";
 import Stories from "./feed/stories";
@@ -56,7 +56,7 @@ export default function Menu() {
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="PerfilEditar" component={PerfilEditar} />
         <Stack.Screen name="Explorar" component={Explorar} />
-        <Stack.Screen name="DetalheEvento" component={DetalheEvento} />
+        <Stack.Screen name="DetalheDoEvento" component={DetalheDoEvento} />
         <Stack.Screen name="Stories" component={Stories} />
         <Stack.Screen name="QRCode" component={QRCode} options={{headerShown:true, title: ""}}/>
         <Stack.Screen name="ListaDeChat" component={ListaDeChat}/>

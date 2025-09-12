@@ -42,9 +42,18 @@ export default function DentroDoEvento({ navigation }) {
     Alert.alert("Calendário", "TODO(calendar): filtro por data/período");
   }, []);
 
-  const verDetalhes = useCallback((id) => {
-    Alert.alert("Detalhes", `Ingresso: ${id}`);
-  }, []);
+  const verDetalhes = useCallback((item) => {
+    navigation.navigate("DetalheDoEvento", {
+      usuarioNome: "Usuário",
+      idEvento: item.id,
+      evento: {
+        id: item.id,
+        titulo: item.titulo,
+        local: item.local,
+        dataTexto: item.dataTexto,
+      },
+    });
+  }, [navigation]);
 
   // >>> aqui navegamos para a tela do QRCode passando os parâmetros pela rota
   const handleMostrarQRCode = useCallback((item) => {
@@ -57,7 +66,7 @@ export default function DentroDoEvento({ navigation }) {
         local: item.local,
         dataTexto: item.dataTexto,
       },
-      // opcional: qrToken: "<token-jwt-ou-nonce>"
+      // TODO(api): qrToken: "<token-jwt-ou-nonce>"
     });
   }, [navigation]);
 
@@ -65,23 +74,27 @@ export default function DentroDoEvento({ navigation }) {
     <View style={estilo.card}>
       <View style={estilo.cardLinhaTopo}>
         <Text style={estilo.cardTitulo}>{item.titulo}</Text>
-        {item.usado && <View style={estilo.pill}><Text style={estilo.pillTxt}>Usado</Text></View>}
+        {item.usado && (
+          <View style={estilo.pill}>
+            <Text style={estilo.pillTxt}>Usado</Text>
+          </View>
+        )}
       </View>
 
       <Text style={estilo.cardSub}>{item.local}</Text>
       <Text style={estilo.cardData}>{item.dataTexto}</Text>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
-        <TouchableOpacity style={estilo.btDetalhes} onPress={() => verDetalhes(item.id)}>
+      <View style={{ flexDirection: "row", justifyContent: "space-around" }}>
+        <TouchableOpacity style={estilo.btDetalhes} onPress={() => verDetalhes(item)}>
           <Text style={estilo.btDetalhesTxt}>Detalhes</Text>
         </TouchableOpacity>
 
         {!item.usado && (
           <TouchableOpacity
-            style={[estilo.btDetalhes, { backgroundColor: '#1C1C1C' }]}
+            style={[estilo.btDetalhes, { backgroundColor: "#1C1C1C" }]}
             onPress={() => handleMostrarQRCode(item)}
           >
-            <Text style={[estilo.btDetalhesTxt, { color: '#FFF' }]}>Mostrar QRCode</Text>
+            <Text style={[estilo.btDetalhesTxt, { color: "#FFF" }]}>Mostrar QRCode</Text>
           </TouchableOpacity>
         )}
       </View>
