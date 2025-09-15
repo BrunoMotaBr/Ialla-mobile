@@ -1,0 +1,120 @@
+import { StyleSheet } from "react-native";
+
+export default StyleSheet.create({
+  tela: { flex: 1, backgroundColor: "#f5f5f5" },
+
+  header: {
+    height: 84,
+    backgroundColor: "#111",
+    justifyContent: "flex-end",
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+  },
+  headerCut: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    width: 110,
+    height: 110,
+    backgroundColor: "#f5f5f5",
+    borderBottomRightRadius: 90,
+  },
+  botaoVoltar: {
+    position: "absolute",
+    left: 16,
+    bottom: 12,
+    width: 24,
+    height: 24,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  titulo: { textAlign: "center", color: "#fff", fontSize: 16, fontWeight: "700" },
+
+  container: { padding: 16, paddingBottom: 96 },
+
+  boxAvatar: { alignItems: "center", marginTop: 8, marginBottom: 16 },
+  avatar: { width: 84, height: 84, borderRadius: 42, backgroundColor: "#d9d9d9", marginBottom: 8 },
+  btnAlterarFoto: { flexDirection: "row", alignItems: "center" },
+  txtAlterarFoto: { fontSize: 12, color: "#333" },
+
+  campo: { marginBottom: 12 },
+  label: { fontSize: 12, color: "#666", marginBottom: 6 },
+  input: {
+    height: 36,
+    backgroundColor: "#fff",
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: "#e5e5e5",
+  },
+
+  subtitulo: { marginTop: 8, marginBottom: 8, fontWeight: "700", color: "#333" },
+  legenda: { fontSize: 11, color: "#777", marginBottom: 10 },
+
+  card: {
+    width: "31.5%",
+    aspectRatio: 3 / 4,
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    marginRight: "2.75%",
+    marginBottom: 12,
+    overflow: "hidden",
+  },
+  img: { width: "100%", height: "100%" },
+  imgPlaceholder: { flex: 1, backgroundColor: "#dcdcdc" },
+  badgeOk: {
+    position: "absolute",
+    right: 6,
+    bottom: 6,
+    backgroundColor: "#16a34a",
+    borderRadius: 10,
+    padding: 2,
+  },
+
+  gridBadges: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+  badge: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    backgroundColor: "#e9e9e9",
+    position: "relative",
+  },
+  badgeAtivo: {
+    backgroundColor: "#111",
+  },
+  badgeTexto: { fontSize: 12, color: "#333", fontWeight: "600", maxWidth: 140 },
+  badgeTextoAtivo: { color: "#fff" },
+  badgeCheck: {
+    position: "absolute",
+    right: -2,
+    top: -2,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "#16a34a",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  footerAcoes: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: "row",
+    gap: 10,
+    padding: 12,
+    backgroundColor: "rgba(245,245,245,0.95)",
+    borderTopWidth: 1,
+    borderTopColor: "#e9e9e9",
+  },
+  btn: { flex: 1, height: 44, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  btnCancelar: { backgroundColor: "#eee" },
+  btnSalvar: { backgroundColor: "#111" },
+  txtBtnCancelar: { color: "#333", fontWeight: "600" },
+  txtBtnSalvar: { color: "#fff", fontWeight: "700" },
+});

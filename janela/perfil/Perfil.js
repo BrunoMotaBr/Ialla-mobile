@@ -89,9 +89,7 @@ export default function Perfil({ navigation }) {
   }, []);
 
   const editarPerfil = useCallback(() => {
-    // TODO(nav): navegar para tela de edição
-    // navigation.navigate("EditarPerfil")
-    Alert.alert("Editar perfil", "TODO: navegar p/ edição");
+    navigation.navigate("EditarPerfil")
   }, []);
 
   const abrirSeguidores = useCallback(() => {

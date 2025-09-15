@@ -12,7 +12,7 @@ import NovoPost from "./novoPost/novoPost";
 import Notificacoes from "./feed/Notificacoes";
 import DentroDoEvento from "./dentroDoEvento/dentroDoEvento"
 import MeusEventos from "./MeusEventos";
-import Favoritos from "./Favoritos";
+import EditarPerfil from "./perfil/EditarPerfil";
 import Explorar from "./explorar";
 import DetalheDoEvento from "./detalhesDoEvento/DetalheEvento";
 import Perfil from "./perfil/Perfil";
@@ -58,6 +58,7 @@ export default function Menu() {
         <Stack.Screen name="Explorar" component={Explorar} />
         <Stack.Screen name="DetalheDoEvento" component={DetalheDoEvento} />
         <Stack.Screen name="Stories" component={Stories} />
+        <Stack.Screen name="EditarPerfil" component={EditarPerfil} />
         <Stack.Screen name="QRCode" component={QRCode} options={{headerShown:true, title: ""}}/>
         <Stack.Screen name="ListaDeChat" component={ListaDeChat}/>
         <Stack.Screen name="Notificacoes" component={Notificacoes}options={{headerShown:true,
