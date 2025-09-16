@@ -49,7 +49,7 @@ export default function Explorar({ navigation }) {
     });
   }, [busca, filtros]);
 
-  const abrirDetalhe = (evt) => navigation.navigate('DetalheEvento', { eventoId: evt.id });
+  const abrirDetalhe = (evt) => navigation.navigate('DetalheDoEvento', { eventoId: evt.id });
 
   const Chip = ({ label, value }) => (
     <TouchableOpacity

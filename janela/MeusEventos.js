@@ -29,7 +29,7 @@ export default function MeusEventos({ navigation }) {
 
   const abrirQR = () => {
     // TODO: navegar para o QR do ingresso específico (se tiver)
-    navigation.navigate('QR Code');
+    navigation.navigate('QRCode');
   };
 
   const Item = ({ item }) => (

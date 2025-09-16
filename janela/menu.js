@@ -62,8 +62,8 @@ export default function Menu() {
         <Stack.Screen name="EditarPerfil" component={EditarPerfil} />
         <Stack.Screen name="QRCode" component={QRCode} options={{headerShown:true, title: ""}}/>
         <Stack.Screen name="ListaDeChat" component={ListaDeChat}/>
-        <Stack.Screen name="Notificacoes" component={Notificacoes}options={{headerShown:false}}/>
-        <Stack.Screen name="NovoStory" component={NovoStory}options={{headerShown:false}}/>
+        <Stack.Screen name="Notificacoes" component={Notificacoes} options={{headerShown:false}}/>
+        <Stack.Screen name="NovoStory" component={NovoStory} options={{headerShown:false}}/>
       </Stack.Navigator>
     </NavigationIndependentTree>
   );
