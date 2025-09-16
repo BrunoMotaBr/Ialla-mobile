@@ -1,9 +1,9 @@
 import {Text, TouchableOpacity, View, Alert, Image, Pressable, StyleSheet} from 'react-native';
 import { useState, useMemo } from 'react';
+import BotaoGrande from "../../componentes/ui/BotaoGrande";
 //import { salvarEstilos } from '../../src/services/auth';
 import FundoInicial from '../../componentes/FundoInicial';
 import estilo from './login.style';
-import estilosCompartilhados from '../../estilo/estilosCompartilhados';
 
 const DADOS_CATEGORIAS = [
   { id: "shows", nome: "Shows e festivais", imagem: { uri: "https://via.placeholder.com/80" } },
@@ -24,8 +24,6 @@ const TAM_BOLA = 92;
 const Estilos = ({ navigation}) => {
   const [selecionadas, setSelecionadas] = useState([]);
   //const { idUsuario } = route.params;
-  
-  
   const alternarSelecao = (id) => {
     setSelecionadas((ant) =>
       ant.includes(id)
@@ -82,16 +80,14 @@ const Estilos = ({ navigation}) => {
           })}
         </View>
         <View style={{marginBottom: 100}}>
-          <TouchableOpacity
-            style={estilosCompartilhados.botaoPretoGrande}
+          <BotaoGrande
             onPress={aoConfirmar}
-          >
-            <Text style={estilosCompartilhados.textoBrancoPDBotoes}>
-              {podeContinuar
+            titulo={
+              podeContinuar
                 ? `Continuar (${selecionadas.length}/${MAX_SELECOES})`
-                : `Pular`}
-            </Text>
-          </TouchableOpacity>
+                : `Pular`
+            }
+          />
         </View>
       </View>
     </FundoInicial>

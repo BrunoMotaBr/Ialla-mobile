@@ -23,18 +23,7 @@ const App = () =>{
             <Stack.Screen name="CadastroEmail" component={CadastroEmail} 
             options={{headerShown:false}}/>
             <Stack.Screen name="Cadastro" component={Cadastro}
-              options={{headerShown:true,
-              title: "Cadastre-se", 
-              headerStyle: { backgroundColor: "#1C1C1C",
-                elevation: 0,       // Android (remove sombra)
-                shadowOpacity: 0,   // iOS (remove sombra)
-                borderBottomWidth: 0
-              },
-              headerTintColor: "#fff",
-              headerTitleStyle: { fontWeight: "bold" },
-              headerTitleAlign: "center", 
-            
-            }}/>
+              options={{headerShown:false}}/>
             <Stack.Screen name="Estilos" component={Estilos}
             options={{headerShown:false}}/>
         </Stack.Navigator>

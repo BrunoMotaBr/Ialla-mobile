@@ -9,6 +9,7 @@ import Home from "./feed/home";
 import Eventos from "./eventos/eventos";
 import ListaDeChat from "./feed/ListaDeChat";
 import NovoPost from "./novoPost/novoPost";
+import NovoStory from "./feed/NovoStory";
 import Notificacoes from "./feed/Notificacoes";
 import DentroDoEvento from "./dentroDoEvento/dentroDoEvento"
 import MeusEventos from "./MeusEventos";
@@ -61,16 +62,8 @@ export default function Menu() {
         <Stack.Screen name="EditarPerfil" component={EditarPerfil} />
         <Stack.Screen name="QRCode" component={QRCode} options={{headerShown:true, title: ""}}/>
         <Stack.Screen name="ListaDeChat" component={ListaDeChat}/>
-        <Stack.Screen name="Notificacoes" component={Notificacoes}options={{headerShown:true,
-          title: "Notificações", 
-          headerStyle: { backgroundColor: "#1C1C1C",
-            elevation: 0,       // Android (remove sombra)
-            shadowOpacity: 0,   // iOS (remove sombra)
-            borderBottomWidth: 0,
-          },
-          headerTintColor: "#fff",
-          headerTitleStyle: { fontWeight: "bold" },
-          headerTitleAlign: "center", }}/>
+        <Stack.Screen name="Notificacoes" component={Notificacoes}options={{headerShown:false}}/>
+        <Stack.Screen name="NovoStory" component={NovoStory}options={{headerShown:false}}/>
       </Stack.Navigator>
     </NavigationIndependentTree>
   );

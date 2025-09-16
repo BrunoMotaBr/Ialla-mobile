@@ -1,5 +1,8 @@
 import {Text, TouchableOpacity, TextInput, View, Alert, Image } from 'react-native';
 import { useState } from 'react';
+import BotaoGrande from "../../componentes/ui/BotaoGrande";
+import Logo from '../../componentes/ui/logo';
+import {EntradaTexto} from "../../componentes/ui/entradaDeTextoLoginCad"
 import {verificarEmailDisponivel} from '../../src/services/usuarios'; // (ok)
 import {abrirLink} from './funcoes-login-cadastro'
 import FundoInicial from '../../componentes/FundoInicial';
@@ -21,7 +24,7 @@ const CadastroEmail = ({ navigation }) => {
   return (
     <FundoInicial>
       <View style={estilo.viewSuperior}>
-        <Image style={estilosCompartilhados.imagemLogo} source={require('../../assets/icon.png')}/>
+        <Logo />
       </View>
 
       <View style={estilo.viewInferior}>
@@ -34,40 +37,30 @@ const CadastroEmail = ({ navigation }) => {
           </Text>
         </Text>
 
-        <View>
-          <Text style={estilo.textoClaro}>E-mail</Text>
-          <TextInput
-            placeholder='Digite seu Email'
-            placeholderTextColor='#9E9E9E'
-            value={email}
-            onChangeText={setEmail}
-            style={estilosCompartilhados.entradaDeTexto}
-          />
-        </View>
+        <EntradaTexto
+          rotulo="E-mail"
+          placeholder='Digite seu Email'
+          valor={email}
+          aoMudarTexto={setEmail}
+        />
 
-        <TouchableOpacity style={estilosCompartilhados.botaoPretoGrande} onPress={verificarEmailContinuarCadastro}>
-          <Text style={estilosCompartilhados.textoBrancoPDBotoes}>Continuar</Text>
-        </TouchableOpacity>
+        <BotaoGrande 
+          titulo='Continuar' 
+          onPress={verificarEmailContinuarCadastro}/>
 
         <Text style={estilo.textoClaro}>ou</Text>
 
-        <TouchableOpacity
-          style={estilosCompartilhados.botaoBrancoGrande}
-          onPress={verificarEmailContinuarCadastro}
-        >
-          <Text style={estilosCompartilhados.textoPretoPDBotoes}>
-            Continuar com o Google
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={estilosCompartilhados.botaoBrancoGrande}
-          onPress={verificarEmailContinuarCadastro}
-        >
-          <Text style={estilosCompartilhados.textoPretoPDBotoes}>
-            Continuar com a Apple
-          </Text>
-        </TouchableOpacity>
+        <BotaoGrande 
+          titulo="Continuar com o Google "
+          onPress={() => Alert.alert("Google", "Em breve.")} 
+          claro={true}   
+        /> 
+        
+        <BotaoGrande 
+          titulo="Continuar com a Apple "
+          onPress={() => Alert.alert("Apple", "Em breve.")} 
+          claro={true}   
+        /> 
 
         <TouchableOpacity onPress={abrirLink} style={{marginVertical: 10}}>
           <View>
@@ -87,7 +80,7 @@ const CadastroEmail = ({ navigation }) => {
           </View>
         </TouchableOpacity>
         
-        <TouchableOpacity onPress={voltarLogin} style={{marginBottom: 70}}>
+        <TouchableOpacity onPress={voltarLogin} style={{marginBottom: 120}}>
           <Text style={estilo.textoClaro}>
             Já possui uma conta?  
             <Text style={{ fontWeight: "800" }}>

@@ -1,0 +1,202 @@
+// janela/stories/novoStory.js
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert } from "react-native";
+import { Camera as LegacyCamera, CameraView } from "expo-camera";
+import * as ImagePicker from "expo-image-picker";
+import { Feather, Ionicons } from "@expo/vector-icons";
+
+const TYPE_BACK  = LegacyCamera?.Constants?.Type?.back  ?? LegacyCamera?.Type?.back  ?? "back";
+const TYPE_FRONT = LegacyCamera?.Constants?.Type?.front ?? LegacyCamera?.Type?.front ?? "front";
+const VIDEO_720P = LegacyCamera?.Constants?.VideoQuality?.["720p"];
+const CameraComp = CameraView ?? LegacyCamera;
+
+export default function NovoStory() {
+  const cameraRef = useRef(null);
+  const [temPermissaoCam, setTemPermissaoCam] = useState(null);
+  const [temPermissaoAudio, setTemPermissaoAudio] = useState(null);
+  const [carregando, setCarregando] = useState(true);
+  const [facing, setFacing] = useState("back");
+  const [gravando, setGravando] = useState(false);
+  const [pausado, setPausado] = useState(false);
+  const [midiaSelecionada, setMidiaSelecionada] = useState(null);
+
+  const isLegacy = !!LegacyCamera?.requestCameraPermissionsAsync;
+
+  useEffect(() => {
+    (async () => {
+      const cam = await LegacyCamera.requestCameraPermissionsAsync();
+      const mic = await LegacyCamera.requestMicrophonePermissionsAsync();
+      setTemPermissaoCam(cam.status === "granted");
+      setTemPermissaoAudio(mic.status === "granted");
+      setCarregando(false);
+    })();
+  }, []);
+
+  const alternarCamera = () => setFacing((t) => (t === "back" ? "front" : "back"));
+
+  const carregarDaGaleria = async () => {
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      quality: 1,
+      videoMaxDuration: 60,
+      allowsEditing: false,
+    });
+    if (!res.canceled) {
+      const a = res.assets?.[0];
+      setMidiaSelecionada(a);
+      // TODO(nav): ir para preview do story (imagem/vídeo) com a midiaSelecionada
+    }
+  };
+
+  const tirarFoto = async () => {
+    if (!cameraRef.current) return;
+    try {
+      const foto = await cameraRef.current.takePictureAsync?.({ quality: 1, skipProcessing: false });
+      setMidiaSelecionada(foto);
+      // TODO(nav): ir para preview do story com foto
+    } catch {
+      Alert.alert("Erro ao capturar foto");
+    }
+  };
+
+  const iniciarOuRetomarVideo = useCallback(async () => {
+    if (!cameraRef.current || !temPermissaoAudio) return;
+    try {
+      if (pausado && gravando && (cameraRef.current.resumeRecording || cameraRef.current.resumeAsync)) {
+        if (cameraRef.current.resumeRecording) await cameraRef.current.resumeRecording();
+        else await cameraRef.current.resumeAsync();
+        setPausado(false);
+        return;
+      }
+      if (!gravando) {
+        setGravando(true);
+        setPausado(false);
+        const video = await cameraRef.current.recordAsync?.({
+          maxDuration: 60,
+          mute: false,
+          quality: isLegacy ? VIDEO_720P : "720p",
+        });
+        setGravando(false);
+        setPausado(false);
+        setMidiaSelecionada(video);
+        // TODO(nav): ir para preview do story com vídeo
+      }
+    } catch {
+      setGravando(false);
+      setPausado(false);
+      Alert.alert("Erro ao gravar vídeo");
+    }
+  }, [gravando, pausado, temPermissaoAudio, isLegacy]);
+
+  const pausarVideoAoSoltar = async () => {
+    if (!cameraRef.current) return;
+    try {
+      if (cameraRef.current.pauseRecording || cameraRef.current.pauseAsync) {
+        if (cameraRef.current.pauseRecording) await cameraRef.current.pauseRecording();
+        else await cameraRef.current.pauseAsync();
+        setPausado(true);
+      } else if (cameraRef.current.stopRecording || cameraRef.current.stopAsync) {
+        if (cameraRef.current.stopRecording) await cameraRef.current.stopRecording();
+        else await cameraRef.current.stopAsync();
+        setGravando(false);
+      }
+    } catch {}
+  };
+
+  if (carregando) {
+    return (
+      <View style={estilos.center}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  if (!temPermissaoCam) {
+    return (
+      <View style={estilos.center}>
+        <Text style={{ color: "#fff" }}>Permissão de câmera negada</Text>
+        {/* TODO(ui): botão para abrir configurações */}
+      </View>
+    );
+  }
+
+  const legacyType = facing === "back" ? TYPE_BACK : TYPE_FRONT;
+
+  return (
+    <View style={estilos.container}>
+      <SafeAreaView />
+      <View style={estilos.wrapperCamera}>
+        <CameraComp
+          ref={cameraRef}
+          style={StyleSheet.absoluteFill}
+          {...(isLegacy ? { type: legacyType, ratio: "16:9" } : { facing, ratio: "16:9" })}
+        />
+      </View>
+
+      <View style={estilos.barraInferior}>
+        <TouchableOpacity style={estilos.botaoCircularMenor} onPress={carregarDaGaleria}>
+          <Ionicons name="images-outline" size={22} color="#fff" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[estilos.botaoCaptura, gravando ? estilos.botaoCapturaAtivo : null]}
+          onPress={tirarFoto}
+          onLongPress={iniciarOuRetomarVideo}
+          delayLongPress={120}
+          onPressOut={pausarVideoAoSoltar}
+        >
+          <View style={estilos.nucleo} />
+        </TouchableOpacity>
+
+        <TouchableOpacity style={estilos.botaoCircularMenor} onPress={alternarCamera}>
+          <Feather name="refresh-ccw" size={22} color="#fff" />
+        </TouchableOpacity>
+      </View>
+
+      {/* TODO(nav): botão Próximo para abrir preview quando midiaSelecionada existir */}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  container: { flex: 1, backgroundColor: "#000" },
+  wrapperCamera: { flex: 1, backgroundColor: "#000" },
+  barraInferior: {
+    height: 120,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    paddingBottom: 24,
+    paddingTop: 8,
+    backgroundColor: "rgba(0,0,0,0.35)",
+  },
+  botaoCircularMenor: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 2,
+    borderColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  botaoCaptura: {
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    borderWidth: 4,
+    borderColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "transparent",
+  },
+  botaoCapturaAtivo: {
+    borderColor: "#d4af37",
+  },
+  nucleo: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: "#fff",
+  },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#000" },
+});

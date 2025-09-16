@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { View, Text, Image, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
 import estilo from "./login.style";
+import Logo from '../../componentes/ui/logo';
+import {EntradaTexto} from "../../componentes/ui/entradaDeTextoLoginCad"
+import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import FundoInicial from "../../componentes/FundoInicial";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import { useAuth } from "../../context/AuthContext";
@@ -18,66 +21,51 @@ export default function TelaLogin({ navigation }) {
   return (
     <FundoInicial>
       <View style={estilo.viewSuperior}>
-        <Image style={estilosCompartilhados.imagemLogo} source={require('../../assets/icon.png')}/>
+        <Logo/>
       </View>
 
       <View style={estilo.viewInferior}>
         <Text style={estilo.textoDestaque}>Entrar</Text>
 
-        <View>
-          <Text style={estilo.textoClaro}>E-mail</Text>
-          <TextInput
-            placeholder="email@dominio.com"
-            placeholderTextColor="#9E9E9E"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            style={estilosCompartilhados.entradaDeTexto}
-          />
-        </View>
+        <EntradaTexto
+          placeholder="email@dominio.com"
+          aoMudarTexto={setEmail}
+          valor={email}
+          rotulo='E-mail'
+        />
 
-        <View>
-          <Text style={estilo.textoClaro}>Senha</Text>
-          <TextInput
-            placeholder="********"
-            placeholderTextColor="#9E9E9E"
-            value={senha}
-            onChangeText={setSenha}
-            secureTextEntry
-            style={estilosCompartilhados.entradaDeTexto}
-          />
-        </View>
+        
+        <EntradaTexto
+          placeholder="* * * * * * * * * "
+          aoMudarTexto={setSenha}
+          valor={senha}
+          rotulo='Senha'
+          seguro={true}
+        />
+        
 
-        <TouchableOpacity
-          style={estilosCompartilhados.botaoPretoGrande}
-          onPress={entrar}>
-          <Text style={estilosCompartilhados.textoBrancoPDBotoes}>
-            Iniciar sessão
-          </Text>
-        </TouchableOpacity>
+        <BotaoGrande
+          titulo="Iniciar sessão"
+          onPress={entrar}
+        />
 
         <Text style={estilo.textoClaro}>ou</Text> 
 
-        <TouchableOpacity 
-          style={estilosCompartilhados.botaoBrancoGrande} 
-          onPress={() => Alert.alert("Google", "Em breve.")} >
-          <Text style={estilosCompartilhados.textoPretoPDBotoes}> 
-            Continuar com o Google 
-          </Text> 
-        </TouchableOpacity> 
+        <BotaoGrande 
+          titulo="Continuar com o Google "
+          onPress={() => Alert.alert("Google", "Em breve.")} 
+          claro={true}   
+        /> 
 
-        <TouchableOpacity 
-          style={estilosCompartilhados.botaoBrancoGrande} 
-          onPress={() => Alert.alert("Apple", "Em breve.")} > 
-          <Text style={estilosCompartilhados.textoPretoPDBotoes}> 
-            Continuar com a Apple 
-          </Text> 
-        </TouchableOpacity> 
+        <BotaoGrande 
+          titulo="Continuar com a Apple "
+          onPress={() => Alert.alert("Apple", "Em breve.")} 
+          claro={true}   
+        /> 
 
         <TouchableOpacity 
           onPress={() => navigation.navigate("CadastroEmail")} 
-          style={{ marginBottom: 100 }}> 
+          style={{ marginBottom: 160 }}> 
           <Text style={estilo.textoClaro}> 
             Ainda não tem uma conta?
           <Text style={{ fontWeight: "800"}}>

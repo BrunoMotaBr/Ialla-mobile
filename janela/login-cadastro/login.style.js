@@ -2,9 +2,10 @@ import { StyleSheet } from 'react-native';
 
 const estilo = StyleSheet.create({
   textoClaro: {
-    margin: 10,
-    fontSize: 15,
-    color: '#888888',
+    color: "#1c1c1c",
+    fontSize: 14,
+    fontWeight: "100",
+    marginBottom: 6,
   },
   viewSuperior: {
     position: 'absolute',
@@ -22,11 +23,6 @@ const estilo = StyleSheet.create({
     fontSize: 24,
     textAlign: 'center',
     fontWeight: '600',
-  },
-  viewInferior2: {
-    marginTop: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   viewInferior3: {
     marginTop: 180,

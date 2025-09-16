@@ -2,20 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Modal, View, Image, Text, Pressable, Animated, SafeAreaView,
 } from "react-native";
-import styles from "../estilo/style";
+import styles from "../../estilo/style";
 
 
-const DURACAO_MS = 5000; // duração de cada segmento (story) em ms
+const DURACAO_MS = 5000;
 
-/**
- * Props esperadas:
- * - visible: boolean → controla abertura do viewer
- * - stories: [{ id, nome, avatar, visto, seg: [{id, imagem, visto}] }]
- * - startIndex: number → índice da PESSOA inicial
- * - onClose: () => void
- * - onSegmentSeen: (pessoaId, segId) => void
- * - onPersonSeen: (pessoaId) => void
- */
 export default function StoryViewer({
   visible,
   stories,
@@ -24,29 +15,23 @@ export default function StoryViewer({
   onSegmentSeen,
   onPersonSeen,
 }) {
-  // Índices atuais: pessoa (usuário) e segmento (midia) dentro da pessoa
   const [idxPessoa, setIdxPessoa] = useState(startIndex);
   const [idxSeg, setIdxSeg] = useState(0);
 
-  // Controle de pausa (pressionar e segurar)
   const [pausado, setPausado] = useState(false);
 
-  // Animação de progresso por segmento
   const prog = useRef(new Animated.Value(0)).current;
 
-  // Derivados
   const pessoa = stories?.[idxPessoa];
   const segs = pessoa?.seg ?? [];
   const atual = segs[idxSeg];
 
-  // Quando abrir ou mudar startIndex, reinicia viewer na pessoa certa
   useEffect(() => {
     if (!visible) return;
     setIdxPessoa(startIndex);
     setIdxSeg(0);
   }, [visible, startIndex]);
 
-  // Pré-carregamento simples
   useEffect(() => {
     if (!visible) return;
     if (atual?.imagem) Image.prefetch(atual.imagem).catch(() => {});
@@ -56,14 +41,13 @@ export default function StoryViewer({
     if (proxPessoa?.seg?.[0]?.imagem) Image.prefetch(proxPessoa.seg[0].imagem).catch(() => {});
   }, [visible, idxPessoa, idxSeg, segs, stories, atual]);
 
-  // Inicia/recicla a animação sempre que muda pessoa/segmento
   const startAnim = () => {
     prog.stopAnimation();
     prog.setValue(0);
     Animated.timing(prog, {
       toValue: 1,
       duration: DURACAO_MS,
-      useNativeDriver: false, // largura animada
+      useNativeDriver: false,
     }).start(({ finished }) => {
       if (finished && !pausado) {
         marcarVistoAtualEAvancar();
@@ -73,10 +57,8 @@ export default function StoryViewer({
 
   useEffect(() => {
     if (visible) startAnim();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idxPessoa, idxSeg, visible, pausado]);
 
-  // Marca visto e navega
   const marcarVistoAtualEAvancar = () => {
     if (pessoa?.id && atual?.id) onSegmentSeen?.(pessoa.id, atual.id);
     const ultimoSegDaPessoa = idxSeg >= segs.length - 1;
@@ -84,7 +66,6 @@ export default function StoryViewer({
     proximo();
   };
 
-  // Avança segmento/pessoa
   const proximo = () => {
     if (idxSeg < segs.length - 1) {
       setIdxSeg((v) => v + 1);
@@ -96,7 +77,6 @@ export default function StoryViewer({
     }
   };
 
-  // Volta segmento/pessoa
   const anterior = () => {
     if (idxSeg > 0) {
       setIdxSeg((v) => v - 1);
@@ -110,15 +90,13 @@ export default function StoryViewer({
     }
   };
 
-  // Toque no centro: conta como visto e avança
   const toqueCentro = () => marcarVistoAtualEAvancar();
 
-  // Barras de progresso — APENAS para os segmentos da pessoa atual
   const barras = useMemo(() => {
     return (segs || []).map((_, i) => {
-      if (i < idxSeg) return 1;      // já visto
-      if (i === idxSeg) return prog; // em progresso
-      return 0;                      // não visto
+      if (i < idxSeg) return 1;      
+      if (i === idxSeg) return prog; 
+      return 0;                      
     });
   }, [segs, idxSeg, prog]);
 
@@ -129,7 +107,6 @@ export default function StoryViewer({
       <View style={styles.wrapper}>
         <SafeAreaView />
 
-        {/* BARRAS DE PROGRESSO */}
         <View style={styles.barras}>
           {barras.map((valor, i) => (
             <View key={i} style={styles.barraFundo}>
@@ -148,7 +125,6 @@ export default function StoryViewer({
           ))}
         </View>
 
-        {/* ÁREA DE INTERAÇÃO */}
         <View style={styles.areaToque}>
           <Pressable style={styles.toqueEsq} onPress={anterior} />
 
@@ -158,7 +134,6 @@ export default function StoryViewer({
             onPressOut={() => setPausado(false)}
             onPress={toqueCentro}
           >
-            {/* Mídia */}
             {atual?.imagem ? (
               <Image source={{ uri: atual.imagem }} style={styles.midia} resizeMode="cover" />
             ) : (
@@ -167,7 +142,6 @@ export default function StoryViewer({
               </View>
             )}
 
-            {/* Top bar com nome e fechar */}
             <View style={styles.topInfo}>
               <Text style={styles.nomeStory}>{pessoa?.nome ?? ""}</Text>
               <Pressable onPress={onClose}><Text style={styles.fechar}>✕</Text></Pressable>

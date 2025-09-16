@@ -1,10 +1,12 @@
 import {Text, TouchableOpacity, TextInput, View, Alert} from 'react-native';
 import { RadioButton } from "react-native-paper";
+import BotaoGrande from "../../componentes/ui/BotaoGrande";
+import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
+import {EntradaTexto, estilos} from "../../componentes/ui/entradaDeTextoLoginCad"
 import DropDownPicker from "react-native-dropdown-picker";
 import { useState } from 'react';
 import FundoInicial from '../../componentes/FundoInicial';
 import estilo from './login.style';
-import estilosCompartilhados from '../../estilo/estilosCompartilhados';
 
 const Cadastro = ({ navigation}) => {
     //const { email } = route.params;
@@ -72,38 +74,34 @@ const Cadastro = ({ navigation}) => {
             formatado += dataLimpa[i];
         }
         setDtNascimento(formatado)
-
     }
 
 
     return(
-        <FundoInicial alturaTopo={70} raio={56}>
+        <FundoInicial alturaTopo={170} raio={56}>
+            <CabecalhoComSeta
+                titulo="Cadastre-se"
+            />
 
-            <View style={estilo.viewInferior2}>
+            <View style={{alignItems: 'center'}}>
 
-                <View>
-                    <Text style={estilo.textoClaro}>Nome</Text>
-                    <TextInput
-                        placeholder=''
-                        placeholderTextColor='#9E9E9E'
-                        value={nome}
-                        onChangeText={setNome}
-                        style={estilosCompartilhados.entradaDeTexto}
-                    />
-                </View>
-                <View>
-                    <Text style={estilo.textoClaro}>Sobrenome</Text>
-                    <TextInput
-                        placeholder=''
-                        placeholderTextColor='#9E9E9E'
-                        value={sobreNome}
-                        onChangeText={setSobreNome}
-                        style={estilosCompartilhados.entradaDeTexto}
-                    />
-                </View>
+                <EntradaTexto
+                    rotulo="Nome"
+                    valor={nome}
+                    aoMudarTexto={setNome}
+                />
+
+                <EntradaTexto
+                    rotulo="Sobre nome"
+                    valor={sobreNome}
+                    aoMudarTexto={setSobreNome}
+                />
+
                 <View>
                     <Text style={estilo.textoClaro}>Sexo</Text>
-                    <RadioButton.Group onValueChange={setSexo} value={sexo}>
+                    <RadioButton.Group
+                    style={estilos.campo}
+                    onValueChange={setSexo} value={sexo}>
                         <View style={{flexDirection: 'row', alignItems: 'center'}}>
                             <RadioButton value='f'/>
                             <Text style={{color: '#888888'}}>Feminino</Text>
@@ -116,27 +114,21 @@ const Cadastro = ({ navigation}) => {
                         </View>
                     </RadioButton.Group>
                 </View>
-                <View>
-                    <Text style={estilo.textoClaro}>Data de Nascimento</Text>
-                    <TextInput
-                        placeholder='DD/ MM/ AAAA'
-                        placeholderTextColor='#9E9E9E'
-                        value={dtNascimento}
-                        onChangeText={(n) => dtFormatacao(n)}
-                        style={estilosCompartilhados.entradaDeTexto}
-                    />
-                </View>
-                <View>
-                    <Text style={estilo.textoClaro}>Cidade</Text>
-                    <TextInput
-                        placeholder=''
-                        placeholderTextColor='#9E9E9E'
-                        value={cidade}
-                        onChangeText={setCidade}
-                        style={estilosCompartilhados.entradaDeTexto}
-                    />
-                </View>
-                <View>
+
+                <EntradaTexto
+                    rotulo="Data de Nascimento"
+                    placeholder='DD/ MM/ AAAA'
+                    valor={dtNascimento}
+                    aoMudarTexto={(n) => dtFormatacao(n)}
+                />
+                
+                <EntradaTexto
+                    rotulo="Cidade"
+                    valor={cidade}
+                    aoMudarTexto={setCidade}
+                />
+
+                <View style={estilos.container}>
                     <Text style={estilo.textoClaro}>Estado</Text>
                     <DropDownPicker
                         listMode="MODAL"
@@ -147,7 +139,7 @@ const Cadastro = ({ navigation}) => {
                         setValue={setValue}
                         setItems={setEstados}
                         placeholder="Selecione a UF"
-                        style={estilosCompartilhados.entradaDeTexto}
+                        style={[estilos.campo,{marginBottom: 7}]}
                         // modal
                         modalTitle="Escolha seu estado"
                         modalProps={{ animationType: "slide", transparent: true, presentationStyle: "overFullScreen"}}
@@ -164,33 +156,27 @@ const Cadastro = ({ navigation}) => {
                         /*dropDownContainerStyle={styles.dropdownContainer}*/
                     />
                 </View>
-                <View>
-                    <Text style={estilo.textoClaro}>Senha</Text>
-                    <TextInput
-                        placeholder='* * * * * * *'
-                        placeholderTextColor='#9E9E9E'
-                        value={senha}
-                        onChangeText={setSenha}
-                        style={estilosCompartilhados.entradaDeTexto}
-                        secureTextEntry
-                    />
-                </View>
-                <View>
-                    <Text style={estilo.textoClaro}>Confirmar senha</Text>
-                    <TextInput
-                        placeholder='* * * * * * *'
-                        placeholderTextColor='#9E9E9E'
-                        value={cSenha}
-                        onChangeText={setCSenha}
-                        style={estilosCompartilhados.entradaDeTexto}
-                        secureTextEntry
-                    />
-                </View>
-                <TouchableOpacity style={estilosCompartilhados.botaoPretoGrande} onPress={irParaEstilosMusicais}>
-                    <Text style={estilosCompartilhados.textoBrancoPDBotoes}>Cadastrar</Text>
-                </TouchableOpacity>
 
-                <TouchableOpacity onPress={voltarLogin} style={{marginBottom: 50}}>
+                <EntradaTexto
+                    rotulo="Senha"
+                    placeholder='* * * * * * *'
+                    aoMudarTexto={setSenha}
+                    valor={senha}
+                />
+
+                <EntradaTexto
+                    rotulo="Confirmar senha"
+                    placeholder='* * * * * * *'
+                    aoMudarTexto={setCSenha}
+                    valor={cSenha}
+                />
+
+                <BotaoGrande
+                    titulo='Cadastrar'
+                    onPress={irParaEstilosMusicais}
+                />
+
+                <TouchableOpacity onPress={voltarLogin} style={{marginBottom: 85}}>
                     <Text style={estilo.textoClaro}>
                         Já possui uma conta? 
                         <Text style={{ fontWeight: "800" }}>
