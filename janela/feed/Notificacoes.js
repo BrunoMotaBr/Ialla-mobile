@@ -1,253 +1,90 @@
-// janela/stories/novoStory.js
-import React, { useEffect, useRef, useState, useCallback } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert, Image } from "react-native";
-import { Camera as LegacyCamera, CameraView } from "expo-camera";
-import * as ImagePicker from "expo-image-picker";
-import { Video } from "expo-av";
-import { Feather, Ionicons } from "@expo/vector-icons";
+import React, { useCallback, useEffect, useState } from "react";
+import { View, Text, FlatList, Image, TouchableOpacity, RefreshControl } from "react-native";
+import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
+import estilos from "./notificacoes.style";
+import FundoInicial from '../../componentes/FundoInicial';
 
-const TYPE_BACK  = LegacyCamera?.Constants?.Type?.back  ?? LegacyCamera?.Type?.back  ?? "back";
-const TYPE_FRONT = LegacyCamera?.Constants?.Type?.front ?? LegacyCamera?.Type?.front ?? "front";
-const VIDEO_720P = LegacyCamera?.Constants?.VideoQuality?.["720p"];
-const CameraComp = CameraView ?? LegacyCamera;
 
-export default function NovoStory() {
-  const cameraRef = useRef(null);
-  const recordPromiseRef = useRef(null);
+const MOCK = [
+  { id: "n1", tipo: "presenca", lido: false, usuario: { nome: "starryskies23", avatar: "https://i.pravatar.cc/80?img=12" }, mensagem: "Marcou presença no seu perfil", tempo: "1d", thumb: null, acao: "Ver" },
+  { id: "n2", tipo: "like",     lido: true,  usuario: { nome: "nebulanomad",   avatar: "https://i.pravatar.cc/80?img=5"  }, mensagem: "Curtiu seu post", tempo: "1d", thumb: "https://images.pexels.com/photos/414612/pexels-photo-414612.jpeg" },
+  { id: "n3", tipo: "comment",  lido: true,  usuario: { nome: "emberecho",     avatar: "https://i.pravatar.cc/80?img=8"  }, mensagem: "Curtiu seu comentário\nFeliz aniversário!🎉🎉", tempo: "2d", thumb: null },
+  { id: "n4", tipo: "like",     lido: true,  usuario: { nome: "lunavoyager",   avatar: "https://i.pravatar.cc/80?img=9"  }, mensagem: "Curtiu seu post", tempo: "3d", thumb: "https://images.pexels.com/photos/21014/pexels-photo.jpg" },
+  { id: "n5", tipo: "comment",  lido: false, usuario: { nome: "shadowlynx",    avatar: "https://i.pravatar.cc/80?img=1"  }, mensagem: "Comentou no seu post\nVou em setembro. E você?", tempo: "4d", thumb: "https://images.pexels.com/photos/373095/pexels-photo-373095.jpeg" },
+  { id: "n6", tipo: "share",    lido: true,  usuario: { nome: "nebulanomad",   avatar: "https://i.pravatar.cc/80?img=3"  }, mensagem: "Compartilhou um post que você pode curtir", tempo: "5d", thumb: "https://images.pexels.com/photos/280221/pexels-photo-280221.jpeg" },
+  { id: "n7", tipo: "comment",  lido: true,  usuario: { nome: "lunavoyager",   avatar: "https://i.pravatar.cc/80?img=10" }, mensagem: "Curtiu seu comentário\nQue fofo!!", tempo: "5d", thumb: null },
+];
 
-  const [temPermissaoCam, setTemPermissaoCam] = useState(null);
-  const [temPermissaoAudio, setTemPermissaoAudio] = useState(null);
-  const [carregando, setCarregando] = useState(true);
+export default function Notificacoes({ navigation }) {
+  const [lista, setLista] = useState([]);
+  const [atualizando, setAtualizando] = useState(false);
+  const [carregandoMais, setCarregandoMais] = useState(false);
+  const [temMais, setTemMais] = useState(false);
 
-  const [facing, setFacing] = useState("back");
-  const [gravando, setGravando] = useState(false);
+  const carregar = useCallback(async (mais = false) => {
+    if (mais && (!temMais || carregandoMais)) return;
+    if (mais) setCarregandoMais(true);
+    // TODO(api): GET /notificacoes?offset=&limit=
+    setLista((prev) => (mais ? prev : MOCK));
+    setTemMais(false);
+    if (mais) setCarregandoMais(false);
+  }, [temMais, carregandoMais]);
 
-  const [midiaSelecionada, setMidiaSelecionada] = useState(null);
-  const [previewVisivel, setPreviewVisivel] = useState(false);
+  const recarregar = useCallback(async () => {
+    setAtualizando(true);
+    await carregar(false);
+    setAtualizando(false);
+  }, [carregar]);
 
-  const isLegacy = !!LegacyCamera?.requestCameraPermissionsAsync;
+  useEffect(() => { carregar(false); }, [carregar]);
 
-  useEffect(() => {
-    (async () => {
-      const cam = await LegacyCamera.requestCameraPermissionsAsync();
-      const mic = await LegacyCamera.requestMicrophonePermissionsAsync();
-      setTemPermissaoCam(cam.status === "granted");
-      setTemPermissaoAudio(mic.status === "granted");
-      setCarregando(false);
-    })();
-  }, []);
-
-  const alternarCamera = () => setFacing((t) => (t === "back" ? "front" : "back"));
-
-  const carregarDaGaleria = async () => {
-    const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.All,
-      quality: 1,
-      videoMaxDuration: 60,
-      allowsEditing: false,
-    });
-    if (!res.canceled) {
-      const a = res.assets?.[0];
-      setMidiaSelecionada(a);
-      setPreviewVisivel(true);
-      // TODO(nav): ir para preview/edição/confirmar envio
-    }
+  const onAcao = (notif) => {
+    // TODO(nav): abrir tela relacionada (post/perfil/presença)
   };
 
-  const tirarFoto = async () => {
-    if (!cameraRef.current) return;
-    try {
-      const foto = await cameraRef.current.takePictureAsync?.({ quality: 1, skipProcessing: false });
-      if (foto?.uri) {
-        setMidiaSelecionada({ uri: foto.uri, type: "image" });
-        setPreviewVisivel(true);
-        // TODO(nav): ir para preview/edição/confirmar envio
-      }
-    } catch {
-      Alert.alert("Erro ao capturar foto");
-    }
-  };
-
-  const iniciarGravacao = useCallback(async () => {
-    if (!cameraRef.current || !temPermissaoAudio || gravando) return;
-    try {
-      setGravando(true);
-      recordPromiseRef.current = cameraRef.current.recordAsync?.({
-        maxDuration: 60,
-        mute: false,
-        quality: isLegacy ? VIDEO_720P : "720p",
-      }).then((video) => {
-        if (video?.uri) {
-          setMidiaSelecionada({ uri: video.uri, type: "video" });
-          setPreviewVisivel(true);
-          // TODO(nav): ir para preview/edição/confirmar envio
-        }
-        setGravando(false);
-      }).catch(() => setGravando(false));
-    } catch {
-      setGravando(false);
-      Alert.alert("Erro ao gravar vídeo");
-    }
-  }, [gravando, temPermissaoAudio, isLegacy]);
-
-  const pararGravacao = async () => {
-    if (!cameraRef.current || !gravando) return;
-    try {
-      if (cameraRef.current.stopRecording) {
-        cameraRef.current.stopRecording();
-      } else if (cameraRef.current.stopAsync) {
-        await cameraRef.current.stopAsync();
-      }
-    } catch {}
-  };
-
-  if (carregando) {
-    return (
-      <View style={estilos.center}>
-        <ActivityIndicator />
+  const renderItem = ({ item }) => (
+    <TouchableOpacity style={[estilos.item, !item.lido && estilos.itemNaoLido]} activeOpacity={0.8} onPress={() => onAcao(item)}>
+      <View style={estilos.colEsq}>
+        {!item.lido && <View style={estilos.ponto} />}
+        {item.usuario?.avatar ? (
+          <Image source={{ uri: item.usuario.avatar }} style={estilos.avatar} />
+        ) : (
+          <View style={[estilos.avatar, estilos.avatarVazio]} />
+        )}
       </View>
-    );
-  }
 
-  if (!temPermissaoCam) {
-    return (
-      <View style={estilos.center}>
-        <Text style={{ color: "#fff" }}>Permissão de câmera negada</Text>
-        {/* TODO(ui): botão para abrir configurações */}
+      <View style={estilos.colCentro}>
+        <Text style={estilos.nomeLinha}>
+          <Text style={estilos.nome}>{item.usuario?.nome ?? ""}</Text>
+          <Text style={estilos.tempo}> {item.tempo}</Text>
+        </Text>
+        {item.mensagem.split("\n").map((ln, i) => (
+          <Text key={`${item.id}-ln-${i}`} style={i === 0 ? estilos.msg : estilos.msgSec}>{i === 0 ? ln : ` ${ln}`}</Text>
+        ))}
       </View>
-    );
-  }
 
-  const legacyType = facing === "back" ? TYPE_BACK : TYPE_FRONT;
+      <View style={estilos.colDir}>
+        {item.acao ? (
+          <TouchableOpacity style={estilos.btnVer} onPress={() => onAcao(item)}>
+            <Text style={estilos.btnVerTxt}>{item.acao}</Text>
+          </TouchableOpacity>
+        ) : item.thumb ? (
+          <Image source={{ uri: item.thumb }} style={estilos.thumb} />
+        ) : null}
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
-    <View style={estilos.container}>
-      <SafeAreaView />
-
-      <View style={estilos.wrapperCamera}>
-        <CameraComp
-          ref={cameraRef}
-          style={StyleSheet.absoluteFill}
-          {...(isLegacy ? { type: legacyType, ratio: "16:9" } : { facing, ratio: "16:9" })}
-        />
-      </View>
-
-      <View style={estilos.barraInferior}>
-        <TouchableOpacity style={estilos.botaoCircularMenor} onPress={carregarDaGaleria}>
-          <Ionicons name="images-outline" size={22} color="#fff" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[estilos.botaoCaptura, gravando ? estilos.botaoCapturaAtivo : null]}
-          onPress={tirarFoto}
-          onLongPress={iniciarGravacao}
-          delayLongPress={120}
-          onPressOut={pararGravacao}
-        >
-          <View style={estilos.nucleo} />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={estilos.botaoCircularMenor} onPress={alternarCamera}>
-          <Feather name="refresh-ccw" size={22} color="#fff" />
-        </TouchableOpacity>
-      </View>
-
-      {previewVisivel && midiaSelecionada?.uri && (
-        <View style={estilos.previewOverlay}>
-          {midiaSelecionada.type === "video" ? (
-            <Video
-              source={{ uri: midiaSelecionada.uri }}
-              style={estilos.previewMidia}
-              shouldPlay
-              isLooping
-              useNativeControls
-              resizeMode="contain"
-            />
-          ) : (
-            <Image source={{ uri: midiaSelecionada.uri }} style={estilos.previewMidia} resizeMode="contain" />
-          )}
-
-          <View style={estilos.previewAcoes}>
-            <TouchableOpacity style={estilos.previewBtnDescartar} onPress={() => { setPreviewVisivel(false); setMidiaSelecionada(null); }}>
-              <Text style={estilos.previewBtnTexto}>Descartar</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={estilos.previewBtnProximo} onPress={() => { /* TODO(nav): avançar para publicar */ }}>
-              <Text style={estilos.previewBtnTexto}>Próximo</Text>
-            </TouchableOpacity>
+    <FundoInicial alturaTopo={150}>
+      <CabecalhoComSeta titulo="Notificações" />
+      <View style={estilos.lista}>
+        {lista.map((item) => (
+          <View key={item.id}>
+            {renderItem({ item })}
           </View>
-        </View>
-      )}
-    </View>
+        ))}
+      </View>
+    </FundoInicial>
   );
 }
-
-const estilos = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#000" },
-  wrapperCamera: { flex: 1, backgroundColor: "#000" },
-  barraInferior: {
-    height: 120,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-    paddingBottom: 24,
-    paddingTop: 8,
-    backgroundColor: "rgba(0,0,0,0.35)",
-  },
-  botaoCircularMenor: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    borderWidth: 2,
-    borderColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  botaoCaptura: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
-    borderWidth: 4,
-    borderColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "transparent",
-  },
-  botaoCapturaAtivo: {
-    borderColor: "#d4af37",
-  },
-  nucleo: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: "#fff",
-  },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#000" },
-
-  previewOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.95)",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 12,
-  },
-  previewMidia: { width: "100%", height: "75%" },
-  previewAcoes: {
-    width: "100%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 12,
-  },
-  previewBtnDescartar: {
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 8,
-    backgroundColor: "#374151",
-  },
-  previewBtnProximo: {
-    paddingVertical: 12,
-    paddingHorizontal: 18,
-    borderRadius: 8,
-    backgroundColor: "#d4af37",
-  },
-  previewBtnTexto: { color: "#fff", fontWeight: "600" },
-});

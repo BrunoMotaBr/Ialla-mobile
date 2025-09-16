@@ -1,8 +1,8 @@
-// janela/stories/novoStory.js
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert, Image } from "react-native";
 import { Camera as LegacyCamera, CameraView } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
+import { Video } from "expo-av";
 import { Feather, Ionicons } from "@expo/vector-icons";
 
 const TYPE_BACK  = LegacyCamera?.Constants?.Type?.back  ?? LegacyCamera?.Type?.back  ?? "back";
@@ -12,13 +12,17 @@ const CameraComp = CameraView ?? LegacyCamera;
 
 export default function NovoStory() {
   const cameraRef = useRef(null);
+  const recordPromiseRef = useRef(null);
+
   const [temPermissaoCam, setTemPermissaoCam] = useState(null);
   const [temPermissaoAudio, setTemPermissaoAudio] = useState(null);
   const [carregando, setCarregando] = useState(true);
+
   const [facing, setFacing] = useState("back");
   const [gravando, setGravando] = useState(false);
-  const [pausado, setPausado] = useState(false);
+
   const [midiaSelecionada, setMidiaSelecionada] = useState(null);
+  const [previewVisivel, setPreviewVisivel] = useState(false);
 
   const isLegacy = !!LegacyCamera?.requestCameraPermissionsAsync;
 
@@ -44,7 +48,8 @@ export default function NovoStory() {
     if (!res.canceled) {
       const a = res.assets?.[0];
       setMidiaSelecionada(a);
-      // TODO(nav): ir para preview do story (imagem/vídeo) com a midiaSelecionada
+      setPreviewVisivel(true);
+      // TODO(nav): ir para preview/edição/confirmar envio
     }
   };
 
@@ -52,53 +57,45 @@ export default function NovoStory() {
     if (!cameraRef.current) return;
     try {
       const foto = await cameraRef.current.takePictureAsync?.({ quality: 1, skipProcessing: false });
-      setMidiaSelecionada(foto);
-      // TODO(nav): ir para preview do story com foto
+      if (foto?.uri) {
+        setMidiaSelecionada({ uri: foto.uri, type: "image" });
+        setPreviewVisivel(true);
+        // TODO(nav): ir para preview/edição/confirmar envio
+      }
     } catch {
       Alert.alert("Erro ao capturar foto");
     }
   };
 
-  const iniciarOuRetomarVideo = useCallback(async () => {
-    if (!cameraRef.current || !temPermissaoAudio) return;
+  const iniciarGravacao = useCallback(async () => {
+    if (!cameraRef.current || !temPermissaoAudio || gravando) return;
     try {
-      if (pausado && gravando && (cameraRef.current.resumeRecording || cameraRef.current.resumeAsync)) {
-        if (cameraRef.current.resumeRecording) await cameraRef.current.resumeRecording();
-        else await cameraRef.current.resumeAsync();
-        setPausado(false);
-        return;
-      }
-      if (!gravando) {
-        setGravando(true);
-        setPausado(false);
-        const video = await cameraRef.current.recordAsync?.({
-          maxDuration: 60,
-          mute: false,
-          quality: isLegacy ? VIDEO_720P : "720p",
-        });
+      setGravando(true);
+      recordPromiseRef.current = cameraRef.current.recordAsync?.({
+        maxDuration: 60,
+        mute: false,
+        quality: isLegacy ? VIDEO_720P : "720p",
+      }).then((video) => {
+        if (video?.uri) {
+          setMidiaSelecionada({ uri: video.uri, type: "video" });
+          setPreviewVisivel(true);
+          // TODO(nav): ir para preview/edição/confirmar envio
+        }
         setGravando(false);
-        setPausado(false);
-        setMidiaSelecionada(video);
-        // TODO(nav): ir para preview do story com vídeo
-      }
+      }).catch(() => setGravando(false));
     } catch {
       setGravando(false);
-      setPausado(false);
       Alert.alert("Erro ao gravar vídeo");
     }
-  }, [gravando, pausado, temPermissaoAudio, isLegacy]);
+  }, [gravando, temPermissaoAudio, isLegacy]);
 
-  const pausarVideoAoSoltar = async () => {
-    if (!cameraRef.current) return;
+  const pararGravacao = async () => {
+    if (!cameraRef.current || !gravando) return;
     try {
-      if (cameraRef.current.pauseRecording || cameraRef.current.pauseAsync) {
-        if (cameraRef.current.pauseRecording) await cameraRef.current.pauseRecording();
-        else await cameraRef.current.pauseAsync();
-        setPausado(true);
-      } else if (cameraRef.current.stopRecording || cameraRef.current.stopAsync) {
-        if (cameraRef.current.stopRecording) await cameraRef.current.stopRecording();
-        else await cameraRef.current.stopAsync();
-        setGravando(false);
+      if (cameraRef.current.stopRecording) {
+        cameraRef.current.stopRecording();
+      } else if (cameraRef.current.stopAsync) {
+        await cameraRef.current.stopAsync();
       }
     } catch {}
   };
@@ -125,6 +122,7 @@ export default function NovoStory() {
   return (
     <View style={estilos.container}>
       <SafeAreaView />
+
       <View style={estilos.wrapperCamera}>
         <CameraComp
           ref={cameraRef}
@@ -141,9 +139,9 @@ export default function NovoStory() {
         <TouchableOpacity
           style={[estilos.botaoCaptura, gravando ? estilos.botaoCapturaAtivo : null]}
           onPress={tirarFoto}
-          onLongPress={iniciarOuRetomarVideo}
+          onLongPress={iniciarGravacao}
           delayLongPress={120}
-          onPressOut={pausarVideoAoSoltar}
+          onPressOut={pararGravacao}
         >
           <View style={estilos.nucleo} />
         </TouchableOpacity>
@@ -153,7 +151,31 @@ export default function NovoStory() {
         </TouchableOpacity>
       </View>
 
-      {/* TODO(nav): botão Próximo para abrir preview quando midiaSelecionada existir */}
+      {previewVisivel && midiaSelecionada?.uri && (
+        <View style={estilos.previewOverlay}>
+          {midiaSelecionada.type === "video" ? (
+            <Video
+              source={{ uri: midiaSelecionada.uri }}
+              style={estilos.previewMidia}
+              shouldPlay
+              isLooping
+              useNativeControls
+              resizeMode="contain"
+            />
+          ) : (
+            <Image source={{ uri: midiaSelecionada.uri }} style={estilos.previewMidia} resizeMode="contain" />
+          )}
+
+          <View style={estilos.previewAcoes}>
+            <TouchableOpacity style={estilos.previewBtnDescartar} onPress={() => { setPreviewVisivel(false); setMidiaSelecionada(null); }}>
+              <Text style={estilos.previewBtnTexto}>Descartar</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={estilos.previewBtnProximo} onPress={() => { /* TODO(nav): avançar para publicar */ }}>
+              <Text style={estilos.previewBtnTexto}>Próximo</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -199,4 +221,32 @@ const estilos = StyleSheet.create({
     backgroundColor: "#fff",
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#000" },
+
+  previewOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.95)",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 12,
+  },
+  previewMidia: { width: "100%", height: "75%" },
+  previewAcoes: {
+    width: "100%",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 12,
+  },
+  previewBtnDescartar: {
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    borderRadius: 8,
+    backgroundColor: "#374151",
+  },
+  previewBtnProximo: {
+    paddingVertical: 12,
+    paddingHorizontal: 18,
+    borderRadius: 8,
+    backgroundColor: "#d4af37",
+  },
+  previewBtnTexto: { color: "#fff", fontWeight: "600" },
 });
