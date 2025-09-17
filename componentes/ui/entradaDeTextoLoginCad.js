@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Platform } from "react-native";
 
 export function EntradaTexto({
   rotulo,
@@ -23,7 +23,7 @@ export function EntradaTexto({
     <View style={[estilos.container, estiloContainer]}>
       {!!rotulo && <Text style={[estilos.rotulo, estiloRotulo]}>{rotulo}</Text>}
 
-      <View style={[estilos.campo]}>
+      <View style={estilos.campo}>
         {!!iconeEsquerda && <View style={estilos.iconeEsq}>{iconeEsquerda}</View>}
 
         <TextInput
@@ -54,31 +54,32 @@ export function EntradaTexto({
   );
 }
 
-
 export const estilos = StyleSheet.create({
-  container: { width: "100%", justifyContent: 'center' },
+  container: { width: "100%" },
   rotulo: {
     color: "#1c1c1c",
     fontSize: 14,
-    fontWeight: "100",
+    fontWeight: "200",
     marginBottom: 6,
   },
   campo: {
-    height: 40,
-    width: '100%',
+    minHeight: 48,
+    width: "100%",
     borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 12,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: '#CCCCCC',
-    color: '#000000',
+    borderColor: "#CCCCCC",
+    flexDirection: "row",
+    alignItems: "center",
   },
   entrada: {
     flex: 1,
     fontSize: 16,
     color: "#1C1C1C",
-    paddingVertical: 12, 
+    paddingVertical: Platform.OS === "ios" ? 12 : 0,
+    includeFontPadding: false,
+    textAlignVertical: "center",
   },
   iconeEsq: { marginRight: 8 },
   iconeDir: { marginLeft: 8 },

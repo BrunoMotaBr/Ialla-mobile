@@ -1,31 +1,15 @@
 import axios from 'axios';
-import { API_URL } from './config';
 
 export const api = axios.create({
-  baseURL: API_URL,
-  timeout: 10000,
+  baseURL: 'http://192.168.15.152:3000', // ajuste para o seu IP/porta
+  timeout: 15000,
 });
 
-let authToken = null;
+// injeta/remove o token no header Authorization
 export function setAuthToken(token) {
-  authToken = token || null;
+  if (token) {
+    api.defaults.headers.common.Authorization = `Bearer ${token}`;
+  } else {
+    delete api.defaults.headers.common.Authorization;
+  }
 }
-
-api.interceptors.request.use((config) => {
-  if (authToken) {
-    config.headers.Authorization = `Bearer ${authToken}`;
-  }
-  return config;
-});
-
-api.interceptors.response.use(
-  (res) => res,
-  (erro) => {
-    const msg =
-      erro?.response?.data?.mensagem ||
-      erro?.response?.data?.error ||
-      erro?.message ||
-      'erro desconhecido';
-    return Promise.reject(new Error(msg));
-  }
-);

@@ -7,27 +7,29 @@ import TelaLogin from './janela/login-cadastro/telalogin';
 import CadastroEmail from './janela/login-cadastro/cadastroEmail';
 import Cadastro from './janela/login-cadastro/cadastro'
 import Estilos from './janela/login-cadastro/estilos';
-
+import EsqueceuSenha from './janela/login-cadastro/esqueceuSenha';
 
 const Stack = createStackNavigator();
 
 const App = () =>{
   return(
     <AuthProvider>
-    <NavigationContainer>
-        <Stack.Navigator initialRouteName="Login">
-            <Stack.Screen name="Login" component={TelaLogin}
-            options={{headerShown:false}}/>
-            <Stack.Screen name="Menu" component={Menu}
-            options={{headerShown:false}}/>
-            <Stack.Screen name="CadastroEmail" component={CadastroEmail} 
-            options={{headerShown:false}}/>
-            <Stack.Screen name="Cadastro" component={Cadastro}
+      <NavigationContainer>
+          <Stack.Navigator initialRouteName="Login">
+              <Stack.Screen name="Login" component={TelaLogin}
               options={{headerShown:false}}/>
-            <Stack.Screen name="Estilos" component={Estilos}
-            options={{headerShown:false}}/>
-        </Stack.Navigator>
-    </NavigationContainer>
+              <Stack.Screen name="Menu" component={Menu}
+              options={{headerShown:false}}/>
+              <Stack.Screen name="CadastroEmail" component={CadastroEmail} 
+              options={{headerShown:false}}/>
+              <Stack.Screen name="Cadastro" component={Cadastro}
+                options={{headerShown:false}}/>
+              <Stack.Screen name="Estilos" component={Estilos}
+              options={{headerShown:false}}/>
+              <Stack.Screen name="EsqueceuSenha" component={EsqueceuSenha}
+              options={{headerShown:false}}/>
+          </Stack.Navigator>
+      </NavigationContainer>
     </AuthProvider>
   )
 }

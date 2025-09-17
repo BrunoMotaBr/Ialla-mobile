@@ -8,6 +8,7 @@ import QRCode from "./dentroDoEvento/qrcode";
 import Home from "./feed/home";
 import Eventos from "./eventos/eventos";
 import ListaDeChat from "./feed/ListaDeChat";
+import Chat from "./feed/Chat";
 import NovoPost from "./novoPost/novoPost";
 import NovoStory from "./feed/NovoStory";
 import Notificacoes from "./feed/Notificacoes";
@@ -60,6 +61,7 @@ export default function Menu() {
         <Stack.Screen name="EditarPerfil" component={EditarPerfil} />
         <Stack.Screen name="QRCode" component={QRCode} options={{headerShown:true, title: ""}}/>
         <Stack.Screen name="ListaDeChat" component={ListaDeChat}/>
+        <Stack.Screen name="Chat" component={Chat}/>
         <Stack.Screen name="Notificacoes" component={Notificacoes} options={{headerShown:false}}/>
         <Stack.Screen name="NovoStory" component={NovoStory} options={{headerShown:false}}/>
       </Stack.Navigator>

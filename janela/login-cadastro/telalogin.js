@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { View, Text, Image, TextInput, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator, Alert } from "react-native";
 import estilo from "./login.style";
 import Logo from '../../componentes/ui/logo';
-import {EntradaTexto} from "../../componentes/ui/entradaDeTextoLoginCad"
+import AlertaEscolha from "../../componentes/ui/AlertaEscolha"
+import {EntradaTexto, estilos} from "../../componentes/ui/entradaDeTextoLoginCad"
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import FundoInicial from "../../componentes/FundoInicial";
-import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import { useAuth } from "../../context/AuthContext";
 
 export default function TelaLogin({ navigation }) {
@@ -13,9 +13,33 @@ export default function TelaLogin({ navigation }) {
 
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [carregando, setCarregando] = useState(false);
+  const [open, setOpen] = useState(false);
+  const {login} = useAuth();
 
   const entrar = async () => {
-    navigation.replace("Menu")
+    try{
+      if(!email || !senha) throw new Error("Email ou senha esta vazio!");
+      setCarregando(true);
+      await login({email, senha});
+      navigation.replace("Menu") // Testa se o login funciona, se não lança um erro
+    }catch (e){
+      <AlertaEscolha
+        visivel={open}
+        modo="ok"
+        linhas={[
+          "Login:",
+            e.message,
+          "Falha no login!",
+        ]}
+        onEscolha={(res) => {
+        // res === "ok"
+        setOpen(false);}}
+      />
+    }finally{
+      setCarregando(false);
+    }
+    
   };
 
   return (
@@ -42,11 +66,16 @@ export default function TelaLogin({ navigation }) {
           rotulo='Senha'
           seguro={true}
         />
+
+        <TouchableOpacity style={{left: "32%", paddingTop: 5}} onPress={()=> navigation.navigate("EsqueceuSenha")}>
+          <Text style={estilos.rotulo}>Esqueceu a senha?</Text>
+        </TouchableOpacity>
         
 
         <BotaoGrande
-          titulo="Iniciar sessão"
+          titulo={carregando ? <ActivityIndicator /> : <Text>Entrar</Text>}
           onPress={entrar}
+          disabled={carregando || !email || !senha}
         />
 
         <Text style={estilo.textoClaro}>ou</Text> 

@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import Slider from '@react-native-community/slider';
-import { normalizar } from '../lib/uteis/uteis';
+//import { normalizar } from '../lib/uteis/uteis';
 
 const DADOS_MOCK = [
   { id: 'evt_1', titulo: 'Show no Bar do João', local: 'Bar do João - Centro', dataISO: '2025-09-01T20:00:00-03:00', preco: 0,  categoria: 'música', distanciaKm: 1.2, lotacaoPct: 65 },
@@ -29,10 +29,10 @@ export default function Explorar({ navigation }) {
   });
 
   const eventosFiltrados = useMemo(() => {
-    const buscaNorm = normalizar(busca);
+    //const buscaNorm = normalizar(busca);
     return DADOS_MOCK.filter((e) => {
-      const tituloNorm = normalizar(e.titulo);
-      const localNorm = normalizar(e.local);
+      //const tituloNorm = normalizar(e.titulo);
+      //const localNorm = normalizar(e.local);
 
       const passaBusca = !buscaNorm || tituloNorm.includes(buscaNorm) || localNorm.includes(buscaNorm);
       const passaCategoria = !filtros.categoria || e.categoria === filtros.categoria;

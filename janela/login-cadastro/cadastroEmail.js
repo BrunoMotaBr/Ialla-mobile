@@ -3,11 +3,10 @@ import { useState } from 'react';
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import Logo from '../../componentes/ui/logo';
 import {EntradaTexto} from "../../componentes/ui/entradaDeTextoLoginCad"
-import {verificarEmailDisponivel} from '../../src/services/usuarios'; // (ok)
+//import {verificarEmailDisponivel} from '../../src/services/usuarios'; // (ok)
 import {abrirLink} from './funcoes-login-cadastro'
 import FundoInicial from '../../componentes/FundoInicial';
 import estilo from './login.style';
-import estilosCompartilhados from '../../estilo/estilosCompartilhados';
 
 const CadastroEmail = ({ navigation }) => {
   const [email, setEmail] = useState('');

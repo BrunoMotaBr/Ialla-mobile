@@ -2,13 +2,17 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert, Image } from "react-native";
 import { Camera as LegacyCamera, CameraView } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
-import { Video } from "expo-av";
+import { Video } from "expo-video";
 import { Feather, Ionicons } from "@expo/vector-icons";
 
+// Constantes da API antiga (Legacy)
 const TYPE_BACK  = LegacyCamera?.Constants?.Type?.back  ?? LegacyCamera?.Type?.back  ?? "back";
 const TYPE_FRONT = LegacyCamera?.Constants?.Type?.front ?? LegacyCamera?.Type?.front ?? "front";
 const VIDEO_720P = LegacyCamera?.Constants?.VideoQuality?.["720p"];
-const CameraComp = CameraView ?? LegacyCamera;
+
+// Detecta qual camera usar
+const isCameraView = !!CameraView;                 // nova API disponível?
+const CameraComp = isCameraView ? CameraView : LegacyCamera;
 
 export default function NovoStory() {
   const cameraRef = useRef(null);
@@ -18,13 +22,11 @@ export default function NovoStory() {
   const [temPermissaoAudio, setTemPermissaoAudio] = useState(null);
   const [carregando, setCarregando] = useState(true);
 
-  const [facing, setFacing] = useState("back");
+  const [facing, setFacing] = useState("back");    // "back" | "front"
   const [gravando, setGravando] = useState(false);
 
   const [midiaSelecionada, setMidiaSelecionada] = useState(null);
   const [previewVisivel, setPreviewVisivel] = useState(false);
-
-  const isLegacy = !!LegacyCamera?.requestCameraPermissionsAsync;
 
   useEffect(() => {
     (async () => {
@@ -49,7 +51,6 @@ export default function NovoStory() {
       const a = res.assets?.[0];
       setMidiaSelecionada(a);
       setPreviewVisivel(true);
-      // TODO(nav): ir para preview/edição/confirmar envio
     }
   };
 
@@ -60,7 +61,6 @@ export default function NovoStory() {
       if (foto?.uri) {
         setMidiaSelecionada({ uri: foto.uri, type: "image" });
         setPreviewVisivel(true);
-        // TODO(nav): ir para preview/edição/confirmar envio
       }
     } catch {
       Alert.alert("Erro ao capturar foto");
@@ -71,23 +71,25 @@ export default function NovoStory() {
     if (!cameraRef.current || !temPermissaoAudio || gravando) return;
     try {
       setGravando(true);
-      recordPromiseRef.current = cameraRef.current.recordAsync?.({
-        maxDuration: 60,
-        mute: false,
-        quality: isLegacy ? VIDEO_720P : "720p",
-      }).then((video) => {
-        if (video?.uri) {
-          setMidiaSelecionada({ uri: video.uri, type: "video" });
-          setPreviewVisivel(true);
-          // TODO(nav): ir para preview/edição/confirmar envio
-        }
-        setGravando(false);
-      }).catch(() => setGravando(false));
+      recordPromiseRef.current = cameraRef.current
+        .recordAsync?.({
+          maxDuration: 60,
+          mute: false,
+          quality: isCameraView ? "720p" : VIDEO_720P,
+        })
+        .then((video) => {
+          if (video?.uri) {
+            setMidiaSelecionada({ uri: video.uri, type: "video" });
+            setPreviewVisivel(true);
+          }
+          setGravando(false);
+        })
+        .catch(() => setGravando(false));
     } catch {
       setGravando(false);
       Alert.alert("Erro ao gravar vídeo");
     }
-  }, [gravando, temPermissaoAudio, isLegacy]);
+  }, [gravando, temPermissaoAudio]);
 
   const pararGravacao = async () => {
     if (!cameraRef.current || !gravando) return;
@@ -112,12 +114,9 @@ export default function NovoStory() {
     return (
       <View style={estilos.center}>
         <Text style={{ color: "#fff" }}>Permissão de câmera negada</Text>
-        {/* TODO(ui): botão para abrir configurações */}
       </View>
     );
   }
-
-  const legacyType = facing === "back" ? TYPE_BACK : TYPE_FRONT;
 
   return (
     <View style={estilos.container}>
@@ -127,7 +126,10 @@ export default function NovoStory() {
         <CameraComp
           ref={cameraRef}
           style={StyleSheet.absoluteFill}
-          {...(isLegacy ? { type: legacyType, ratio: "16:9" } : { facing, ratio: "16:9" })}
+          {...(isCameraView
+            ? { facing, ratio: "16:9" }                                 // API nova: usa 'facing'
+            : { type: facing === "back" ? TYPE_BACK : TYPE_FRONT, ratio: "16:9" } // API antiga: usa 'type'
+          )}
         />
       </View>
 
@@ -167,10 +169,21 @@ export default function NovoStory() {
           )}
 
           <View style={estilos.previewAcoes}>
-            <TouchableOpacity style={estilos.previewBtnDescartar} onPress={() => { setPreviewVisivel(false); setMidiaSelecionada(null); }}>
+            <TouchableOpacity
+              style={estilos.previewBtnDescartar}
+              onPress={() => {
+                setPreviewVisivel(false);
+                setMidiaSelecionada(null);
+              }}
+            >
               <Text style={estilos.previewBtnTexto}>Descartar</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={estilos.previewBtnProximo} onPress={() => { /* TODO(nav): avançar para publicar */ }}>
+            <TouchableOpacity
+              style={estilos.previewBtnProximo}
+              onPress={() => {
+                /* TODO: avançar para publicar */
+              }}
+            >
               <Text style={estilos.previewBtnTexto}>Próximo</Text>
             </TouchableOpacity>
           </View>
@@ -211,15 +224,8 @@ const estilos = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "transparent",
   },
-  botaoCapturaAtivo: {
-    borderColor: "#d4af37",
-  },
-  nucleo: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: "#fff",
-  },
+  botaoCapturaAtivo: { borderColor: "#d4af37" },
+  nucleo: { width: 58, height: 58, borderRadius: 29, backgroundColor: "#fff" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#000" },
 
   previewOverlay: {
