@@ -92,7 +92,7 @@ const Cadastro = ({ navigation}) => {
                 />
 
                 <EntradaTexto
-                    rotulo="Sobre nome"
+                    rotulo="Sobrenome"
                     valor={sobreNome}
                     aoMudarTexto={setSobreNome}
                 />

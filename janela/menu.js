@@ -17,7 +17,6 @@ import EditarPerfil from "./perfil/EditarPerfil";
 import Explorar from "./explorar";
 import DetalheDoEvento from "./detalhesDoEvento/DetalheEvento";
 import Perfil from "./perfil/Perfil";
-import PerfilEditar from "./perfilEditar";
 import Stories from "./feed/stories";
 
 const Tab = createBottomTabNavigator();
@@ -55,7 +54,6 @@ export default function Menu() {
     <NavigationIndependentTree>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Tabs" component={Tabs} />
-        <Stack.Screen name="PerfilEditar" component={PerfilEditar} />
         <Stack.Screen name="Explorar" component={Explorar} />
         <Stack.Screen name="DetalheDoEvento" component={DetalheDoEvento} />
         <Stack.Screen name="Stories" component={Stories} />

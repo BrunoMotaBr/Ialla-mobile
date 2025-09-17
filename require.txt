@@ -5,14 +5,15 @@ Expo CLI (global): npm i -g expo
 
 # Instalação no novo computador
 1) npm install
-2) npx expo install @react-navigation/native @react-navigation/native-stack react-native-screens react-native-safe-area-context expo-camera
+2) npx expo install @react-navigation/native @react-navigation/native-stack react-native-screens react-native-safe-area-context
+expo-camera
 3) npx expo start
 
 # Estrutura relevante
-- janela/home.js
-- janela/StoryViewer.js
-- camera/CameraStoryScreen.js (opcional, se usar a câmera)
-- lib/api/* (opcional, quando integrar API)
+- janela/feed/home.js
+- componentes/ui/StoryViewer.js
+- janela/feed/NovoStory.js (opcional, se usar a câmera)
+- src/services/* (opcional, quando integrar API)
 
 # Observações
 - Android: ter Android Studio/Emulador configurados.

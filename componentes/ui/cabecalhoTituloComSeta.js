@@ -3,11 +3,11 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 
-export default function CabecalhoComSeta({ titulo }) {
+export default function CabecalhoComSeta({ titulo, margemBaixa=80, margemAlta=0 }) {
   const navigation = useNavigation();
 
   return (
-    <View style={{ marginBottom: 80, flexDirection: "row", paddingTop: 30, justifyContent: "space-between", alignItems: "center" }}>
+    <View style={{marginTop:margemAlta, marginBottom: margemBaixa, flexDirection: "row", paddingTop: 30, justifyContent: "space-between", alignItems: "center" }}>
       <TouchableOpacity
         onPress={() => (navigation.canGoBack() ? navigation.goBack() : navigation.navigate("Menu"))}
         style={{ padding: 8 }}

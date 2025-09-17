@@ -1,145 +1,163 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Image, FlatList, Pressable } from "react-native";
+import { View, Text, TouchableOpacity, Image, ScrollView } from "react-native";
+import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
+import { EntradaTexto } from "../../componentes/ui/entradaDeTextoLoginCad";
+import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import { Feather } from "@expo/vector-icons";
-import estilo from "./editarPerfil.style";
+import estilos from "./editarPerfil.style";
 
-const MOCK_EVENTOS = Array.from({ length: 12 }).map((_, i) => ({
-  id: `ev${i + 1}`,
-  capa: null,
-  confirmado: [1, 2, 5, 7, 10].includes(i),
-}));
-
-const MOCK_BADGES = [
-  { id: "b1", nome: "Pioneiro" },
-  { id: "b2", nome: "Explorador" },
-  { id: "b3", nome: "Popular" },
-  { id: "b4", nome: "Maratonista" },
-  { id: "b5", nome: "Host" },
-  { id: "b6", nome: "VIP" },
-  { id: "b7", nome: "Novo" },
-  { id: "b8", nome: "Top 10" },
-  { id: "b9", nome: "Colecionador" },
+const ITENS_EVENTOS = [
+  { id: "e1", uri: null }, { id: "e2", uri: null }, { id: "e3", uri: null },
+  { id: "e4", uri: null }, { id: "e5", uri: null }, { id: "e6", uri: null },
 ];
 
-export default function EditarPerfil({ navigation }) {
-  const [nome, setNome] = useState("");
-  const [usuario, setUsuario] = useState("");
-  const [status, setStatus] = useState("");
-  const [selecionados, setSelecionados] = useState(new Set(["b2", "b6"]));
+const ITENS_BADGES = [
+  { id: "b1" }, { id: "b2" }, { id: "b3" }, { id: "b4" },
+  { id: "b5" }, { id: "b6" }, { id: "b7" }, { id: "b8" },
+];
 
-  const eventos = useMemo(() => MOCK_EVENTOS, []);
-  const badges = useMemo(() => MOCK_BADGES, []);
+export default function EditarPerfil() {
+  const [form, setForm] = useState({
+    nome: "",
+    usuario: "",
+    status: "",
+    avatarUrl: null,
+  });
 
-  function alternarBadge(id) {
-    setSelecionados((prev) => {
-      const novo = new Set(prev);
-      novo.has(id) ? novo.delete(id) : novo.add(id);
-      return novo;
-    });
-  }
+  const [selecionadosEventos, setSelecionadosEventos] = useState([]);
+  const [selecionadosBadges, setSelecionadosBadges] = useState([]);
+
+  const podeSalvar = useMemo(() => {
+    const nomeOk = (form.nome || "").trim().length >= 2;
+    const usuarioOk = (form.usuario || "").trim().length >= 2;
+    return nomeOk && usuarioOk;
+  }, [form]);
+
+  const setCampo = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+
+  const trocarAvatar = async () => {
+    // TODO(picker): abrir galeria/câmera e setar avatarUrl
+  };
+
+  const toggleEvento = (id) => {
+    setSelecionadosEventos((atual) =>
+      atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]
+    );
+  };
+
+  const toggleBadge = (id) => {
+    setSelecionadosBadges((atual) =>
+      atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]
+    );
+  };
+
+  const salvar = async () => {
+    // TODO(api): salvar perfil, eventos selecionados e badges selecionadas
+  };
+
+  const CartaoRetangular = ({ item, selecionado, onPress }) => (
+    <TouchableOpacity activeOpacity={0.8} style={estilos.cardRet} onPress={onPress}>
+      {item.uri ? (
+        <Image source={{ uri: item.uri }} style={estilos.cardImg} />
+      ) : (
+        <View style={estilos.cardCinza} />
+      )}
+      {selecionado && (
+        <View style={estilos.marcaWrap}>
+          <Feather name="check" size={12} color="#fff" />
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+
+  const CartaoQuadrado = ({ id, selecionado, onPress }) => (
+    <TouchableOpacity activeOpacity={0.8} style={estilos.cardQuad} onPress={onPress}>
+      <View style={estilos.cardCinza} />
+      {selecionado && (
+        <View style={estilos.marcaWrap}>
+          <Feather name="check" size={12} color="#fff" />
+        </View>
+      )}
+    </TouchableOpacity>
+  );
 
   return (
-    <View style={estilo.tela}>
-      <View style={estilo.header}>
-        <View style={estilo.headerCut} />
-        <TouchableOpacity onPress={() => navigation?.goBack?.()} style={estilo.botaoVoltar}>
-          <Feather name="arrow-left" size={20} color="#fff" />
-        </TouchableOpacity>
-        <Text style={estilo.titulo}>Editar perfil</Text>
-        <View style={{ width: 24 }} />
+    <View style={estilos.tela}>
+      <View style={estilos.topo}>
+        <CabecalhoComSeta margemBaixa={20} margemAlta={10} titulo="Editar perfil" />
       </View>
 
-      <FlatList
-        data={eventos}
-        numColumns={3}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={estilo.container}
-        ListHeaderComponent={
-          <>
-            <View style={estilo.boxAvatar}>
-              <View style={estilo.avatar} />
-              <TouchableOpacity style={estilo.btnAlterarFoto}>
-                <Text style={estilo.txtAlterarFoto}>Alterar foto</Text>
-                <Feather name="edit-2" size={14} style={{ marginLeft: 6 }} />
-              </TouchableOpacity>
-            </View>
+      <ScrollView contentContainerStyle={estilos.scrollConteudo} showsVerticalScrollIndicator={false}>
+        <View style={estilos.avatarArea}>
+          {form.avatarUrl ? (
+            <Image source={{ uri: form.avatarUrl }} style={estilos.avatar} />
+          ) : (
+            <View style={[estilos.avatar, estilos.avatarVazio]} />
+          )}
 
-            <View style={estilo.campo}>
-              <Text style={estilo.label}>Novo nome</Text>
-              <TextInput value={nome} onChangeText={setNome} placeholder="Seu nome" style={estilo.input} />
-            </View>
+          <TouchableOpacity style={estilos.linkAlterar} onPress={trocarAvatar}>
+            <Text style={estilos.linkAlterarTxt}>Alterar foto</Text>
+            <Feather name="edit-2" size={14} color="#1c1c1c" />
+          </TouchableOpacity>
+        </View>
 
-            <View style={estilo.campo}>
-              <Text style={estilo.label}>Novo nome de usuário</Text>
-              <TextInput
-                value={usuario}
-                onChangeText={setUsuario}
-                placeholder="@usuario"
-                autoCapitalize="none"
-                style={estilo.input}
-              />
-            </View>
+        <View style={estilos.formCard}>
+          <EntradaTexto
+            rotulo="Novo nome"
+            valor={form.nome}
+            aoMudarTexto={(t) => setCampo("nome", t)}
+            placeholder="Seu nome"
+          />
+          <EntradaTexto
+            rotulo="Novo nome de usuário"
+            valor={form.usuario}
+            aoMudarTexto={(t) => setCampo("usuario", t)}
+            placeholder="seudouser"
+            autoCapitalizar="none"
+          />
+          <EntradaTexto
+            rotulo="Novo status"
+            valor={form.status}
+            aoMudarTexto={(t) => setCampo("status", t)}
+            placeholder="Escreva seu status"
+          />
+        </View>
 
-            <View style={estilo.campo}>
-              <Text style={estilo.label}>Novo status</Text>
-              <TextInput
-                value={status}
-                onChangeText={setStatus}
-                placeholder="Escreva um status curto"
-                style={estilo.input}
-              />
-            </View>
+        <Text style={estilos.subtitulo}>Eventos</Text>
+        <View style={estilos.gridEventos}>
+          {ITENS_EVENTOS.map((ev) => (
+            <CartaoRetangular
+              key={ev.id}
+              item={ev}
+              selecionado={selecionadosEventos.includes(ev.id)}
+              onPress={() => toggleEvento(ev.id)}
+            />
+          ))}
+        </View>
 
-            <Text style={estilo.subtitulo}>Eventos</Text>
-          </>
-        }
-        renderItem={({ item }) => (
-          <Pressable style={estilo.card}>
-            {item.capa ? <Image source={item.capa} style={estilo.img} /> : <View style={estilo.imgPlaceholder} />}
-            {item.confirmado && (
-              <View style={estilo.badgeOk}>
-                <Feather name="check-circle" size={16} color="#fff" />
-              </View>
-            )}
-          </Pressable>
-        )}
-        ListFooterComponent={
-          <>
-            <Text style={[estilo.subtitulo, { marginTop: 8 }]}>Conquistas</Text>
-            <Text style={estilo.legenda}>BADGES DE CONQUISTAS SELECIONÁVEIS</Text>
+        <Text style={estilos.subtitulo2}>Conquistas</Text>
+        <Text style={estilos.legenda}>BADGES DE CONQUISTAS SELECIONÁVEIS</Text>
 
-            <View style={estilo.gridBadges}>
-              {badges.map((b) => {
-                const ativo = selecionados.has(b.id);
-                return (
-                  <Pressable key={b.id} onPress={() => alternarBadge(b.id)} style={[estilo.badge, ativo && estilo.badgeAtivo]}>
-                    <Text style={[estilo.badgeTexto, ativo && estilo.badgeTextoAtivo]} numberOfLines={1}>
-                      {b.nome}
-                    </Text>
-                    {ativo && (
-                      <View style={estilo.badgeCheck}>
-                        <Feather name="check" size={14} color="#fff" />
-                      </View>
-                    )}
-                  </Pressable>
-                );
-              })}
-            </View>
+        <View style={estilos.gridBadges}>
+          {ITENS_BADGES.map((b) => (
+            <CartaoQuadrado
+              key={b.id}
+              id={b.id}
+              selecionado={selecionadosBadges.includes(b.id)}
+              onPress={() => toggleBadge(b.id)}
+            />
+          ))}
+        </View>
 
-            <View style={{ height: 24 }} />
-          </>
-        }
-        showsVerticalScrollIndicator={false}
-      />
+        <BotaoGrande
+          titulo="Salvar"
+          onPress={salvar}
+          desabilitado={!podeSalvar}
+          estiloBotao={estilos.btnSalvar}
+        />
 
-      <View style={estilo.footerAcoes}>
-        <TouchableOpacity style={[estilo.btn, estilo.btnCancelar]} onPress={() => navigation?.goBack?.()}>
-          <Text style={estilo.txtBtnCancelar}>Cancelar</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={[estilo.btn, estilo.btnSalvar]}>
-          <Text style={estilo.txtBtnSalvar}>Salvar</Text>
-        </TouchableOpacity>
-      </View>
+        <View style={{ height: 24 }} />
+      </ScrollView>
     </View>
   );
 }
