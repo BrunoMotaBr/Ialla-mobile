@@ -24,18 +24,7 @@ export default function TelaLogin({ navigation }) {
       await login({email, senha});
       navigation.replace("Menu") // Testa se o login funciona, se não lança um erro
     }catch (e){
-      <AlertaEscolha
-        visivel={open}
-        modo="ok"
-        linhas={[
-          "Login:",
-            e.message,
-          "Falha no login!",
-        ]}
-        onEscolha={(res) => {
-        // res === "ok"
-        setOpen(false);}}
-      />
+      setOpen(true);
     }finally{
       setCarregando(false);
     }
@@ -70,6 +59,18 @@ export default function TelaLogin({ navigation }) {
         <TouchableOpacity style={{left: "32%", paddingTop: 5}} onPress={()=> navigation.navigate("EsqueceuSenha")}>
           <Text style={estilos.rotulo}>Esqueceu a senha?</Text>
         </TouchableOpacity>
+
+        <AlertaEscolha
+            visivel={open}
+            modo="ok"
+            linhas={[
+              "Login:",
+              "Falha no login!",
+            ]}
+            onEscolha={(res) => {
+              // res === "ok"
+              setOpen(false);}}
+        />
         
 
         <BotaoGrande
