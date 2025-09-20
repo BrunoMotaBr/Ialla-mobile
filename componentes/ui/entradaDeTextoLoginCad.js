@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Platform } from "r
 
 export function EntradaTexto({
   rotulo,
+  subRotulo,
   valor,
   aoMudarTexto,
   placeholder = "",
@@ -22,6 +23,7 @@ export function EntradaTexto({
   return (
     <View style={[estilos.container, estiloContainer]}>
       {!!rotulo && <Text style={[estilos.rotulo, estiloRotulo]}>{rotulo}</Text>}
+      {!!subRotulo && <Text style={[estilos.subRotulo, estiloRotulo]}>{subRotulo}</Text>}
 
       <View style={estilos.campo}>
         {!!iconeEsquerda && <View style={estilos.iconeEsq}>{iconeEsquerda}</View>}
@@ -57,6 +59,12 @@ export function EntradaTexto({
 export const estilos = StyleSheet.create({
   container: { width: "100%" },
   rotulo: {
+    color: "#1c1c1c",
+    fontSize: 14,
+    fontWeight: "200",
+    marginBottom: 6,
+  },
+  subRotulo: {
     color: "#1c1c1c",
     fontSize: 14,
     fontWeight: "200",

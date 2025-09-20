@@ -82,14 +82,12 @@ export default function Perfil({ navigation }) {
     }
   }, [hasMais, paginando]);
 
-  /* ===== ações ===== */
   const abrirMenu = useCallback(() => {
-    // TODO(ui): abrir modal com ações (compartilhar perfil, denunciar, sair, etc.)
-    Alert.alert("Menu", "TODO: ações do perfil");
+    navigation.navigate("Configuracoes");
   }, []);
 
   const editarPerfil = useCallback(() => {
-    navigation.navigate("EditarPerfil")
+    navigation.navigate("EditarPerfil");
   }, []);
 
   const abrirSeguidores = useCallback(() => {

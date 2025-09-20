@@ -4,7 +4,6 @@ import {createStackNavigator} from '@react-navigation/stack';
 
 import Menu from './janela/menu';
 import TelaLogin from './janela/login-cadastro/telalogin';
-import Configuracoes from './janela/configuracoes/configuracoes';
 import CadastroEmail from './janela/login-cadastro/cadastroEmail';
 import Cadastro from './janela/login-cadastro/cadastro'
 import Estilos from './janela/login-cadastro/estilos';
@@ -16,9 +15,7 @@ const App = () =>{
   return(
     <AuthProvider>
       <NavigationContainer>
-          <Stack.Navigator initialRouteName="Configuracoes">
-            <Stack.Screen name="Configuracoes" component={Configuracoes}
-              options={{headerShown:false}}/>
+          <Stack.Navigator initialRouteName="Login">
               <Stack.Screen name="Login" component={TelaLogin}
               options={{headerShown:false}}/>
               <Stack.Screen name="Menu" component={Menu}

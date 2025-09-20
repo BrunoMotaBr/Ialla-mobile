@@ -12,7 +12,7 @@ const Cadastro = ({ navigation}) => {
     //const { email } = route.params;
     const [nome, setNome] = useState('');
     const [sobreNome, setSobreNome] = useState('');
-    const [sexo, setSexo] = useState('');
+    const [genero, setGenero] = useState('');
     const [dtNascimento, setDtNascimento] = useState('');
     const [cidade, setCidade] = useState('');
     const [estado, setEstado] = useState('');
@@ -98,10 +98,10 @@ const Cadastro = ({ navigation}) => {
                 />
 
                 <View>
-                    <Text style={estilo.textoClaro}>Sexo</Text>
+                    <Text style={estilo.textoClaro}>Gênero</Text>
                     <RadioButton.Group
                     style={estilos.campo}
-                    onValueChange={setSexo} value={sexo}>
+                    onValueChange={setGenero} value={genero}>
                         <View style={{flexDirection: 'row', alignItems: 'center'}}>
                             <RadioButton value='f'/>
                             <Text style={{color: '#888888'}}>Feminino</Text>
@@ -159,6 +159,7 @@ const Cadastro = ({ navigation}) => {
 
                 <EntradaTexto
                     rotulo="Senha"
+                    subRotulo="Sua senha deve conter no mínimo 8 caracteres, incluindo letras maiúsculas, minúsculas, números e caractere especial. Mantenha-a em sigilo."
                     placeholder='* * * * * * *'
                     aoMudarTexto={setSenha}
                     valor={senha}

@@ -5,7 +5,9 @@ import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import {EntradaTexto} from "../../componentes/ui/entradaDeTextoLoginCad"
 import { useState } from 'react';
 import FundoInicial from '../../componentes/FundoInicial';
-import AlertaEscolha from '../../componentes/ui/AlertaEscolha'
+import AlertaEscolha from '../../componentes/ui/AlertaEscolha';
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+
 
 const Configuracoes = ({ navigation}) => {
   const [pesquisar, setPesquisar] = useState();
@@ -80,7 +82,11 @@ const Configuracoes = ({ navigation}) => {
             accessibilityRole="checkbox"
             accessibilityState={{ checked: permitir }}
           >
-            {permitir && <View style={estilo.checkboxMarca} />}
+            <MaterialCommunityIcons
+              name={permitir ? "checkbox-marked" : "checkbox-blank-outline"}
+              size={24}
+              color={permitir ? "#1c1c1c" : "#cfcfcf"}
+            />
           </Pressable>
         </View>
 
@@ -152,7 +158,11 @@ const Configuracoes = ({ navigation}) => {
             accessibilityRole="checkbox"
             accessibilityState={{ checked: permitirLoca }}
           >
-            {permitirLoca && <View style={estilo.checkboxMarca} />}
+            <MaterialCommunityIcons
+              name={permitirLoca ? "checkbox-marked" : "checkbox-blank-outline"}
+              size={24}
+              color={permitirLoca ? "#1c1c1c" : "#cfcfcf"}
+            />
           </Pressable>
         </View>
         
@@ -165,7 +175,11 @@ const Configuracoes = ({ navigation}) => {
             accessibilityRole="checkbox"
             accessibilityState={{ checked: modoEscuro }}
           >
-            {modoEscuro && <View style={estilo.checkboxMarca} />}
+            <MaterialCommunityIcons
+              name={modoEscuro ? "checkbox-marked" : "checkbox-blank-outline"}
+              size={24}
+              color={modoEscuro ? "#1c1c1c" : "#cfcfcf"}
+            />
           </Pressable>
         </View>
 
@@ -205,7 +219,7 @@ const estilo = StyleSheet.create({
     width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: "#cfcfcf",
     alignItems: "center", justifyContent: "center", backgroundColor: "#fff",
   },
-  checkboxOn: { borderColor: "#d4af37", backgroundColor: "#d4af37" },
+  checkboxOn: { borderColor: "#fff", backgroundColor: "#fff" },
   checkboxMarca: { width: 10, height: 10, backgroundColor: "#1c1c1c", borderRadius: 2 },
 
   subtitulo: { fontSize: 14, fontWeight: '700', color: '#1c1c1c', marginTop: 10 },
@@ -218,7 +232,7 @@ const estilo = StyleSheet.create({
     width: 18, height: 18, borderRadius: 18, borderWidth: 2,
     borderColor: "#cfcfcf", backgroundColor: "#fff",
   },
-  radioAtivo: { borderColor: "#d4af37", backgroundColor: "#d4af37" },
+  radioAtivo: { borderColor: "#fff", backgroundColor: "#000", borderWidth: 5 },
   txtOpcao: { fontSize: 13, color: "#1c1c1c" },
 
   off: { opacity: 0.45 },
