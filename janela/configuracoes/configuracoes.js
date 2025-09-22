@@ -67,7 +67,7 @@ const Configuracoes = ({ navigation}) => {
 
         <Text style={estilo.tituloSessao}>Conta</Text>
         <View style={estilo.sessao}>
-          <ConfigItem titulo="Dados pessoais" onPress={() => {/* TODO(navegação): ir p/ DadosPessoais */}} />
+          <ConfigItem titulo="Dados pessoais" onPress={() => {navigation.navigate('DadosPessoais')}} />
           <ConfigItem titulo="Alterar senha" onPress={() => {/* TODO(navegação) */}} />
           <ConfigItem titulo="Bloqueados" onPress={() => {}} />
           <ConfigItem titulo="Excluir conta" onPress={() => {/* TODO(navegação) */}}/>

@@ -14,6 +14,8 @@ import NovoStory from "./feed/NovoStory";
 import Notificacoes from "./feed/Notificacoes";
 import DentroDoEvento from "./dentroDoEvento/dentroDoEvento"
 import Configuracoes from "./configuracoes/configuracoes";
+import AltEmail from "./configuracoes/altEmail";
+import DadosPessoais from "./configuracoes/dadosPessoais";
 import EditarPerfil from "./perfil/EditarPerfil";
 import Explorar from "./explorar";
 import DetalheDoEvento from "./detalhesDoEvento/DetalheEvento";
@@ -55,6 +57,8 @@ export default function Menu() {
     <NavigationIndependentTree>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Tabs" component={Tabs} />
+        <Stack.Screen name="AltEmail" component={AltEmail} />
+        <Stack.Screen name="DadosPessoais" component={DadosPessoais} />
         <Stack.Screen name="Explorar" component={Explorar} />
         <Stack.Screen name="DetalheDoEvento" component={DetalheDoEvento} />
         <Stack.Screen name="Configuracoes" component={Configuracoes} />

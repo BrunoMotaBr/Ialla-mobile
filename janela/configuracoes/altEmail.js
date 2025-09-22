@@ -1,14 +1,18 @@
-import {Text, TouchableOpacity, TextInput, View, Alert} from 'react-native';
-import BotaoGrande from "../componentes/ui/BotaoGrande";
-import CabecalhoComSeta from "../componentes/ui/cabecalhoTituloComSeta";
-import {EntradaTexto, estilos} from "../componentes/ui/entradaDeTextoLoginCad"
+import {Text, View, ActivityIndicator} from 'react-native';
+import BotaoGrande from "../../componentes/ui/BotaoGrande";
+import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
+import {EntradaTexto, estilos} from "../../componentes/ui/entradaDeTextoLoginCad"
 import { useState } from 'react';
-import FundoInicial from '../componentes/FundoInicial';
-import AlertaEscolha from '../componentes/ui/AlertaEscolha'
+import FundoInicial from '../../componentes/FundoInicial';
+import AlertaEscolha from '../../componentes/ui/AlertaEscolha'
 
 const AltEmail = ({ navigation}) => {
-    const [pesquisar, setPesquisar] = useState();
+    const [emailAtual, setEmailAtual] = useState();
+    const [novoEmail, setNovoEmail] = useState();
+    const [senha, setSenha] = useState();
     const [open, setOpen] = useState(false);
+    const [carregando, setCarregando] = useState(false);
+    
 
     function enviarEmail(){
         setOpen(true);
@@ -19,30 +23,49 @@ const AltEmail = ({ navigation}) => {
             <CabecalhoComSeta
                 titulo="Alterar e-mail"
             />
-
+            <Text style={{
+                fontWeight: '500',
+                fontSize: 16
+            }}>
+                Altere o e-mail vinculado à sua conta. 
+                Você precisará confirmar o novo e-mail 
+                para concluir a alteração.
+            </Text>
             <View>
                 <EntradaTexto
-                    valor={pesquisar}
-                    aoMudarTexto={setPesquisar}
+                    rotulo="E-mail atual"
+                    valor={emailAtual}
+                    aoMudarTexto={setEmailAtual}
                 /> 
                            
-                <View>
-                    <Text>Conta</Text>
-                    <TouchableOpacity>
-                        <Text>
-                            Alterar e-mail
-                        </Text>
-                    </TouchableOpacity>
-                </View>
+                <EntradaTexto
+                    rotulo="Novo e-mail"
+                    valor={novoEmail}
+                    aoMudarTexto={setNovoEmail}
+                />  
+
+                <EntradaTexto
+                    rotulo ="Senha"
+                    seguro = {true}
+                    valor = {senha}
+                    aoMudarTexto = {setSenha}
+                />
+
+                <BotaoGrande
+                    titulo={carregando ? <ActivityIndicator /> : <Text>Alterar</Text>}
+                    onPress={entrar}
+                    disabled={carregando || !senha}
+                />
+                
                 
                 <AlertaEscolha
                     visivel={open}
                     modo="ok"
                     linhas={[
-                        "Enviamos um e-mail para:",
-                        email,
-                        "Acesse e redefina sua senha!",
-                    ]}
+                        "Enviamos um link de confirmação para",
+                        novoEmail,
+                        "Verifique sua caixa de entrada",
+                        "para concluir a alteração."]}
                     onEscolha={(res) => {
                         // res === "ok"
                         setOpen(false);
