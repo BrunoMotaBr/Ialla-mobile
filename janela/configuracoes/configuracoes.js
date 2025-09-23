@@ -185,20 +185,20 @@ const Configuracoes = ({ navigation}) => {
 
         <Text style={estilo.tituloSessao}>Suporte</Text>
         <View style={estilo.sessao}>
-            <ConfigItem titulo="Fale conosco" onPress={() => {}} badgeTexto="Novo" />
-            <ConfigItem titulo="Perguntas frequentes" onPress={() => {}} />
+            <ConfigItem titulo="Fale conosco" onPress={() => {}}/>
+            <ConfigItem titulo="Perguntas frequentes" onPress={() => {navigation.navigate("PerguntasFrequentes")}} />
         </View>
         
         <Text style={estilo.tituloSessao}>Informações</Text>
         <View style={estilo.sessao}>
-            <ConfigItem titulo="Sobre o aplicativo" onPress={() => {}} badgeTexto="Novo" />
+            <ConfigItem titulo="Sobre o aplicativo" onPress={() => {navigation.navigate("SobreOAPP")}}/>
         </View>
         
         <Text style={estilo.tituloSessao}>Informações</Text>
         <View style={estilo.sessao}>
-            <ConfigItem titulo="Termos de uso" onPress={() => {}} badgeTexto="Novo" />
-            <ConfigItem titulo="Política de privacidade" onPress={() => {}} />
-            <ConfigItem titulo="Conformidade e LGPD" onPress={() => {}} />
+            <ConfigItem titulo="Termos de uso" onPress={() => {navigation.navigate("TextoLegal", { chave: "termos" });}}/>
+            <ConfigItem titulo="Política de privacidade" onPress={() => {navigation.navigate("TextoLegal", { chave: "privacidade" });}} />
+            <ConfigItem titulo="Conformidade e LGPD" onPress={() => {navigation.navigate("TextoLegal", { chave: "conformidade" });}} />
         </View>
         
         <ConfigItem titulo="Sair da conta" perigo onPress={sair} />

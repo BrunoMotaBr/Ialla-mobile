@@ -1,5 +1,5 @@
-import {View} from 'react-native';
-import BotaoGrande from "../../componentes/ui/BotaoGrande";
+import {View, TouchableOpacity, StyleSheet} from 'react-native';
+import { FaPen } from "react-icons/fa6";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import {EntradaTexto} from "../../componentes/ui/entradaDeTextoLoginCad"
 import { useState } from 'react';
@@ -17,29 +17,38 @@ const DadosPessoais = ({ navigation}) => {
             />
 
             <View>
-                <View>
+                <View style={estilo.container}>
                     <EntradaTexto
                         rotulo="E-mail"
                         valor={emailAtual}
                         aoMudarTexto={setEmailAtual}
                         disabled={true}
                     /> 
+                    <TouchableOpacity style={estilo.botao} onPress={() => navigation.navigate("AltEmail")}>
+                        <FaPen />
+                    </TouchableOpacity>
                 </View>
-                <View>           
+                <View style={estilo.container}>           
                     <EntradaTexto
                         rotulo="Data de nascimento"
                         valor={dtNascimento}
                         aoMudarTexto={setDtNascimento}
                         disabled={true}
                     />  
+                    <TouchableOpacity style={estilo.botao} onPress={() => navigation.navigate("AltDataNascimento")}>
+                        <FaPen />
+                    </TouchableOpacity>
                 </View>
-                <View>
+                <View style={estilo.container}>
                     <EntradaTexto
                         rotulo ="Gênero"
                         valor = {genero}
                         aoMudarTexto = {setGenero}
                         disabled={true}
                     />
+                    <TouchableOpacity style={estilo.botao} onPress={() => navigation.navigate("AltGenero")}>
+                        <FaPen />
+                    </TouchableOpacity>
                 </View>
                 
                
@@ -48,5 +57,10 @@ const DadosPessoais = ({ navigation}) => {
         </FundoInicial>
     )
 }
+
+const estilo = StyleSheet.create({
+  container: {flexDirection: 'row', alignItems: 'center'},
+  botao: {borderColor: "#CCCCCC", borderRadius: 8, borderWidth: 1, padding: 16, marginTop: 22, marginLeft: 5},
+})
 
 export default DadosPessoais

@@ -15,6 +15,8 @@ import Notificacoes from "./feed/Notificacoes";
 import DentroDoEvento from "./dentroDoEvento/dentroDoEvento"
 import Configuracoes from "./configuracoes/configuracoes";
 import AltEmail from "./configuracoes/altEmail";
+import AltGenero from "./configuracoes/altGenero";
+import AltDataNascimento from "./configuracoes/altDataNascimento";
 import DadosPessoais from "./configuracoes/dadosPessoais";
 import EditarPerfil from "./perfil/EditarPerfil";
 import Explorar from "./explorar";
@@ -58,6 +60,8 @@ export default function Menu() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="AltEmail" component={AltEmail} />
+        <Stack.Screen name="AltGenero" component={AltGenero} />
+        <Stack.Screen name="AltDataNascimento" component={AltDataNascimento} />
         <Stack.Screen name="DadosPessoais" component={DadosPessoais} />
         <Stack.Screen name="Explorar" component={Explorar} />
         <Stack.Screen name="DetalheDoEvento" component={DetalheDoEvento} />

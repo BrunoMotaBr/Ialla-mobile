@@ -3,6 +3,9 @@ import { AuthProvider } from "./context/AuthContext";
 import {createStackNavigator} from '@react-navigation/stack';
 
 import Menu from './janela/menu';
+import TextoLegal from './janela/TextoLegal';
+import SobreOAPP from './janela/SobreOAPP';
+import PerguntasFrequentes from './janela/configuracoes/perguntasFrequentes';
 import TelaLogin from './janela/login-cadastro/telalogin';
 import CadastroEmail from './janela/login-cadastro/cadastroEmail';
 import Cadastro from './janela/login-cadastro/cadastro'
@@ -28,6 +31,15 @@ const App = () =>{
               options={{headerShown:false}}/>
               <Stack.Screen name="EsqueceuSenha" component={EsqueceuSenha}
               options={{headerShown:false}}/>
+              <Stack.Screen name="SobreOAPP" component={SobreOAPP}
+              options={{headerShown:false}}/>
+              <Stack.Screen name="PerguntasFrequentes" component={PerguntasFrequentes}
+              options={{headerShown:false}}/>
+              <Stack.Screen
+                name="TextoLegal"
+                component={TextoLegal}
+                options={{ title: "Informações" }} // será atualizado pela própria tela
+              />
           </Stack.Navigator>
       </NavigationContainer>
     </AuthProvider>

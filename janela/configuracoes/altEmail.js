@@ -1,12 +1,12 @@
 import {Text, View, ActivityIndicator} from 'react-native';
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
-import {EntradaTexto, estilos} from "../../componentes/ui/entradaDeTextoLoginCad"
+import {EntradaTexto} from "../../componentes/ui/entradaDeTextoLoginCad"
 import { useState } from 'react';
 import FundoInicial from '../../componentes/FundoInicial';
 import AlertaEscolha from '../../componentes/ui/AlertaEscolha'
 
-const AltEmail = ({ navigation}) => {
+const AltEmail = () => {
     const [emailAtual, setEmailAtual] = useState();
     const [novoEmail, setNovoEmail] = useState();
     const [senha, setSenha] = useState();
@@ -23,56 +23,58 @@ const AltEmail = ({ navigation}) => {
             <CabecalhoComSeta
                 titulo="Alterar e-mail"
             />
-            <Text style={{
-                fontWeight: '500',
-                fontSize: 16
-            }}>
-                Altere o e-mail vinculado à sua conta. 
-                Você precisará confirmar o novo e-mail 
-                para concluir a alteração.
-            </Text>
-            <View>
-                <EntradaTexto
-                    rotulo="E-mail atual"
-                    valor={emailAtual}
-                    aoMudarTexto={setEmailAtual}
-                /> 
-                           
-                <EntradaTexto
-                    rotulo="Novo e-mail"
-                    valor={novoEmail}
-                    aoMudarTexto={setNovoEmail}
-                />  
+            <View style={{marginTop: 150}}>
+                <Text style={{
+                    fontWeight: '500',
+                    fontSize: 16,
+                    textAlign: 'center'
+                }}>
+                    Altere o e-mail vinculado à sua conta. 
+                    Você precisará confirmar o novo e-mail 
+                    para concluir a alteração.
+                </Text>
+                <View>
+                    <EntradaTexto
+                        rotulo="E-mail atual"
+                        valor={emailAtual}
+                        aoMudarTexto={setEmailAtual}
+                    /> 
+                            
+                    <EntradaTexto
+                        rotulo="Novo e-mail"
+                        valor={novoEmail}
+                        aoMudarTexto={setNovoEmail}
+                    />  
 
-                <EntradaTexto
-                    rotulo ="Senha"
-                    seguro = {true}
-                    valor = {senha}
-                    aoMudarTexto = {setSenha}
-                />
+                    <EntradaTexto
+                        rotulo ="Senha"
+                        seguro = {true}
+                        valor = {senha}
+                        aoMudarTexto = {setSenha}
+                    />
 
-                <BotaoGrande
-                    titulo={carregando ? <ActivityIndicator /> : <Text>Alterar</Text>}
-                    onPress={entrar}
-                    disabled={carregando || !senha}
-                />
-                
-                
-                <AlertaEscolha
-                    visivel={open}
-                    modo="ok"
-                    linhas={[
-                        "Enviamos um link de confirmação para",
-                        novoEmail,
-                        "Verifique sua caixa de entrada",
-                        "para concluir a alteração."]}
-                    onEscolha={(res) => {
-                        // res === "ok"
-                        setOpen(false);
-                    }}
-                />
+                    <BotaoGrande
+                        titulo={carregando ? <ActivityIndicator /> : <Text>Alterar</Text>}
+                        onPress={enviarEmail}
+                        disabled={carregando || !senha}
+                    />
+                    
+                    
+                    <AlertaEscolha
+                        visivel={open}
+                        modo="ok"
+                        linhas={[
+                            "Enviamos um link de confirmação para",
+                            novoEmail,
+                            "Verifique sua caixa de entrada",
+                            "para concluir a alteração."]}
+                        onEscolha={(res) => {
+                            // res === "ok"
+                            setOpen(false);
+                        }}
+                    />
+                </View>
             </View>
-
         </FundoInicial>
     )
 }

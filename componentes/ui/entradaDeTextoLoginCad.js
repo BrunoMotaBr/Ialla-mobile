@@ -57,7 +57,7 @@ export function EntradaTexto({
 }
 
 export const estilos = StyleSheet.create({
-  container: { width: "100%" },
+  container: { maxWidth: "100%", minWidth: "95%"},
   rotulo: {
     color: "#1c1c1c",
     fontSize: 14,
