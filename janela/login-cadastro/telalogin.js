@@ -76,7 +76,7 @@ export default function TelaLogin({ navigation }) {
         <BotaoGrande
           titulo={carregando ? <ActivityIndicator /> : <Text>Entrar</Text>}
           onPress={entrar}
-          disabled={carregando || !email || !senha}
+          disabled={carregando}
         />
 
         <Text style={estilo.textoClaro}>ou</Text> 

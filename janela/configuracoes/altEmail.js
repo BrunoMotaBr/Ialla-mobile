@@ -23,7 +23,7 @@ const AltEmail = () => {
             <CabecalhoComSeta
                 titulo="Alterar e-mail"
             />
-            <View style={{marginTop: 150}}>
+            <View style={{marginBottom: 350}}>
                 <Text style={{
                     fontWeight: '500',
                     fontSize: 16,

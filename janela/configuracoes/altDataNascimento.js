@@ -21,7 +21,7 @@ const AltDataNascimento = () => {
             <CabecalhoComSeta
                 titulo="Alterar data de nascimento"
             />
-            <View style={{marginTop: 250}}>
+            <View style={{marginBottom: 500}}>
                 <Text style={{
                     fontWeight: '500',
                     fontSize: 16,
