@@ -23,8 +23,11 @@ import Notificacoes from "./feed/Notificacoes";
 import DentroDoEvento from "./dentroDoEvento/dentroDoEvento";
 import Configuracoes from "./configuracoes/configuracoes";
 import AltEmail from "./configuracoes/altEmail";
+import AltSenha from "./configuracoes/altSenha";
 import AltGenero from "./configuracoes/altGenero";
 import AltDataNascimento from "./configuracoes/altDataNascimento";
+import Bloqueados from "./configuracoes/bloqueados";
+import FaleConosco from "./configuracoes/faleConosco";
 import DadosPessoais from "./configuracoes/dadosPessoais";
 import EditarPerfil from "./perfil/EditarPerfil";
 import Explorar from "./explorar";
@@ -35,7 +38,6 @@ import Stories from "./feed/stories";
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
-// ícone com gradiente
 function GradientIcon({ Icon, name, size = 30, focused }) {
   const colors = focused ? ["#FF7A00", "#FFD400"] : ["#BDBDBD", "#E0E0E0"];
   return (
@@ -56,7 +58,6 @@ function GradientIcon({ Icon, name, size = 30, focused }) {
   );
 }
 
-// wrapper com o traço no topo da tab e um espacinho até o ícone
 function IconComTraco({ children, focused }) {
   return (
     <View
@@ -65,7 +66,7 @@ function IconComTraco({ children, focused }) {
         height: "100%",
         alignItems: "center",
         justifyContent: "flex-start",
-        paddingTop: 8, // espacinho entre o traço e o ícone
+        paddingTop: 8,
       }}
     >
       {focused && (
@@ -134,7 +135,7 @@ function Tabs() {
               <GradientIcon
                 Icon={AntDesign}
                 name="plus-square"
-                size={32} // esse fica um tico maior
+                size={32}
                 focused={focused}
               />
             </IconComTraco>
@@ -177,8 +178,11 @@ export default function Menu() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="AltEmail" component={AltEmail} />
+        <Stack.Screen name="AltSenha" component={AltSenha} />
         <Stack.Screen name="AltGenero" component={AltGenero} />
         <Stack.Screen name="AltDataNascimento" component={AltDataNascimento} />
+        <Stack.Screen name="Bloqueados" component={Bloqueados} />
+        <Stack.Screen name="FaleConosco" component={FaleConosco} />
         <Stack.Screen name="DadosPessoais" component={DadosPessoais} />
         <Stack.Screen name="Explorar" component={Explorar} />
         <Stack.Screen name="DetalheDoEvento" component={DetalheDoEvento} />

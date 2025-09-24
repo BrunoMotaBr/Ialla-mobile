@@ -1,23 +1,20 @@
-// contexto de localização (foreground) com Expo Location
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import * as Location from "expo-location";
 
 const LocationContext = createContext(null);
 
 export function LocationProvider({ children }) {
-  // estado de permissão e última posição
   const [temPermissao, setTemPermissao] = useState(false);
-  const [posicao, setPosicao] = useState(null); // { coords: { latitude, longitude, ... }, timestamp }
-  const watchRef = useRef(null); // assinatura do watchPosition
+  const [posicao, setPosicao] = useState(null); 
+  const watchRef = useRef(null);
 
-  // checar permissão ao montar
+
   useEffect(() => {
     (async () => {
       const p = await Location.getForegroundPermissionsAsync();
       setTemPermissao(p.status === "granted");
     })();
     return () => {
-      // limpar watcher se existir
       if (watchRef.current) {
         watchRef.current.remove();
         watchRef.current = null;
@@ -25,7 +22,6 @@ export function LocationProvider({ children }) {
     };
   }, []);
 
-  // pedir permissão (foreground)
   async function pedirPermissao() {
     const p = await Location.requestForegroundPermissionsAsync();
     const ok = p.status === "granted";
@@ -33,7 +29,6 @@ export function LocationProvider({ children }) {
     return ok;
   }
 
-  // pegar posição atual uma vez
   async function obterAtual(opts = { accuracy: Location.Accuracy.Balanced }) {
     if (!temPermissao) {
       const ok = await pedirPermissao();
@@ -44,9 +39,8 @@ export function LocationProvider({ children }) {
     return pos;
   }
 
-  // iniciar/pausar acompanhamento em tempo real
   async function iniciarWatch(opts = { accuracy: Location.Accuracy.Balanced, timeInterval: 3000, distanceInterval: 5 }) {
-    if (watchRef.current) return; // já está rodando
+    if (watchRef.current) return; 
     if (!temPermissao) {
       const ok = await pedirPermissao();
       if (!ok) return;

@@ -24,10 +24,16 @@ const Stack = createStackNavigator();
 export default function App() {
   useEffect(() => {
     if (Platform.OS === 'android') {
-      NavigationBar.setVisibilityAsync('immersive');
-      NavigationBar.setBehaviorAsync('inset-swipe');
-      NavigationBar.setBackgroundColorAsync('#00000000');
-      NavigationBar.setButtonStyleAsync('dark');
+      // Mantém apenas o que não gera warning em edge-to-edge
+      (async () => {
+        try {
+          await NavigationBar.setVisibilityAsync('immersive');
+        } catch {}
+        try {
+          await NavigationBar.setButtonStyleAsync('dark');
+        } catch {}
+        // Não chamar setBehaviorAsync / setBackgroundColorAsync para evitar WARNs em edge-to-edge
+      })();
     }
   }, []);
 
