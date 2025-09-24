@@ -1,8 +1,16 @@
 import React from "react";
+import { View } from "react-native";
 import { NavigationIndependentTree } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator } from "@react-navigation/stack";
-import { Feather, MaterialIcons, AntDesign, MaterialCommunityIcons } from '@expo/vector-icons';
+import {
+  Feather,
+  MaterialIcons,
+  AntDesign,
+  MaterialCommunityIcons,
+} from "@expo/vector-icons";
+import MaskedView from "@react-native-masked-view/masked-view";
+import { LinearGradient } from "expo-linear-gradient";
 
 import QRCode from "./dentroDoEvento/qrcode";
 import Home from "./feed/home";
@@ -12,7 +20,7 @@ import Chat from "./feed/Chat";
 import NovoPost from "./novoPost/novoPost";
 import NovoStory from "./feed/NovoStory";
 import Notificacoes from "./feed/Notificacoes";
-import DentroDoEvento from "./dentroDoEvento/dentroDoEvento"
+import DentroDoEvento from "./dentroDoEvento/dentroDoEvento";
 import Configuracoes from "./configuracoes/configuracoes";
 import AltEmail from "./configuracoes/altEmail";
 import AltGenero from "./configuracoes/altGenero";
@@ -27,29 +35,138 @@ import Stories from "./feed/stories";
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
+// ícone com gradiente
+function GradientIcon({ Icon, name, size = 30, focused }) {
+  const colors = focused ? ["#FF7A00", "#FFD400"] : ["#BDBDBD", "#E0E0E0"];
+  return (
+    <MaskedView
+      maskElement={
+        <View style={{ alignItems: "center", justifyContent: "center" }}>
+          <Icon name={name} size={size} color="#000" />
+        </View>
+      }
+    >
+      <LinearGradient
+        colors={colors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={{ width: size, height: size }}
+      />
+    </MaskedView>
+  );
+}
+
+// wrapper com o traço no topo da tab e um espacinho até o ícone
+function IconComTraco({ children, focused }) {
+  return (
+    <View
+      style={{
+        width: 60,
+        height: "100%",
+        alignItems: "center",
+        justifyContent: "flex-start",
+        paddingTop: 8, // espacinho entre o traço e o ícone
+      }}
+    >
+      {focused && (
+        <LinearGradient
+          colors={["#FF7A00", "#FFD400"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={{
+            position: "absolute",
+            top: 2,  
+            width: 34, 
+            height: 3,
+            borderRadius: 2,
+          }}
+        />
+      )}
+      {children}
+    </View>
+  );
+}
+
 function Tabs() {
   return (
-    <Tab.Navigator initialRouteName="Home" screenOptions={{ headerShown: false , tabBarShowLabel: false, }}>
-      <Tab.Screen name="Home" component={Home} options={{
-        tabBarIcon: ({ color }) => (
-          <Feather name="home" size={30} color={color} />
-        ),}}/>
-      <Tab.Screen name="Eventos" component={Eventos} options={{
-        tabBarIcon: ({ color}) => (
-          <MaterialIcons name="my-location" size={30} color={color} />
-        ),}}/>
-      <Tab.Screen name="NovoPost" component={NovoPost} options={{
-        tabBarIcon: ({ color}) => (
-          <AntDesign name="plus" size={30} color={color} />
-        ),}}/>
-      <Tab.Screen name="DentroDoEvento" component={DentroDoEvento} options={{
-        tabBarIcon: ({ color}) => (
-          <MaterialCommunityIcons name="ticket-outline" size={30} color={color} />
-        ),}}/>
-      <Tab.Screen name="Perfil" component={Perfil} options={{
-        tabBarIcon: ({ color}) => (
-          <Feather name="user" size={30} color={color} />
-        ),}}/>
+    <Tab.Navigator
+      initialRouteName="Home"
+      screenOptions={{
+        headerShown: false,
+        tabBarShowLabel: false,
+        tabBarStyle: {
+          paddingVertical: 25,
+        },
+      }}
+    >
+      <Tab.Screen
+        name="Home"
+        component={Home}
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <IconComTraco focused={focused}>
+              <GradientIcon Icon={Feather} name="home" focused={focused} />
+            </IconComTraco>
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Eventos"
+        component={Eventos}
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <IconComTraco focused={focused}>
+              <GradientIcon
+                Icon={MaterialIcons}
+                name="my-location"
+                focused={focused}
+              />
+            </IconComTraco>
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="NovoPost"
+        component={NovoPost}
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <IconComTraco focused={focused}>
+              <GradientIcon
+                Icon={AntDesign}
+                name="plus-square"
+                size={32} // esse fica um tico maior
+                focused={focused}
+              />
+            </IconComTraco>
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="DentroDoEvento"
+        component={DentroDoEvento}
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <IconComTraco focused={focused}>
+              <GradientIcon
+                Icon={MaterialCommunityIcons}
+                name="ticket-outline"
+                focused={focused}
+              />
+            </IconComTraco>
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Perfil"
+        component={Perfil}
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <IconComTraco focused={focused}>
+              <GradientIcon Icon={Feather} name="user" focused={focused} />
+            </IconComTraco>
+          ),
+        }}
+      />
     </Tab.Navigator>
   );
 }
@@ -68,11 +185,23 @@ export default function Menu() {
         <Stack.Screen name="Configuracoes" component={Configuracoes} />
         <Stack.Screen name="Stories" component={Stories} />
         <Stack.Screen name="EditarPerfil" component={EditarPerfil} />
-        <Stack.Screen name="QRCode" component={QRCode} options={{headerShown:true, title: ""}}/>
-        <Stack.Screen name="ListaDeChat" component={ListaDeChat}/>
-        <Stack.Screen name="Chat" component={Chat}/>
-        <Stack.Screen name="Notificacoes" component={Notificacoes} options={{headerShown:false}}/>
-        <Stack.Screen name="NovoStory" component={NovoStory} options={{headerShown:false}}/>
+        <Stack.Screen
+          name="QRCode"
+          component={QRCode}
+          options={{ headerShown: true, title: "" }}
+        />
+        <Stack.Screen name="ListaDeChat" component={ListaDeChat} />
+        <Stack.Screen name="Chat" component={Chat} />
+        <Stack.Screen
+          name="Notificacoes"
+          component={Notificacoes}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="NovoStory"
+          component={NovoStory}
+          options={{ headerShown: false }}
+        />
       </Stack.Navigator>
     </NavigationIndependentTree>
   );
