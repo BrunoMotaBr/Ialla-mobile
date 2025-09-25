@@ -7,6 +7,10 @@ import {EntradaTexto, estilos} from "../../componentes/ui/entradaDeTextoLoginCad
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import FundoInicial from "../../componentes/FundoInicial";
 import { useAuth } from "../../context/AuthContext";
+import {AntDesign}from "@expo/vector-icons";
+//retirar depois
+import * as Linking from 'expo-linking';
+
 
 export default function TelaLogin({ navigation }) {
   let auth = null; try { auth = useAuth?.(); } catch {}
@@ -16,6 +20,13 @@ export default function TelaLogin({ navigation }) {
   const [carregando, setCarregando] = useState(false);
   const [open, setOpen] = useState(false);
   const {login} = useAuth();
+
+  function googleLogin(){
+      Linking.openURL(Linking.createURL('alterar-acesso/senha/ABC123'));
+    }
+  function appleLogin(){
+      Linking.openURL(Linking.createURL('alterar-acesso/email/ABC123'));
+  }
 
   const entrar = async () => {
     try{
@@ -82,14 +93,16 @@ export default function TelaLogin({ navigation }) {
         <Text style={estilo.textoClaro}>ou</Text> 
 
         <BotaoGrande 
-          titulo="Continuar com o Google "
-          onPress={() => Alert.alert("Google", "Em breve.")} 
+          titulo="Continuar com o Google"
+          onPress={() => googleLogin()} 
           claro={true}   
+          imagem={require("../../assets/google_g_32px.png")}
         /> 
 
         <BotaoGrande 
-          titulo="Continuar com a Apple "
-          onPress={() => Alert.alert("Apple", "Em breve.")} 
+          titulo="Continuar com a Apple"
+          iconeEsquerda={<AntDesign name="apple" size={28} color="#000" /> }
+          onPress={() => appleLogin()} 
           claro={true}   
         /> 
 

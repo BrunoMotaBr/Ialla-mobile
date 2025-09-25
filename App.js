@@ -8,7 +8,9 @@ import { StatusBar } from 'expo-status-bar';
 
 import { AuthProvider } from './context/AuthContext';
 import { LocationProvider } from './context/LocationContext';
+import RouteGuard from './componentes/RouteGuard';
 
+import AlterarAcesso from './janela/login-cadastro/AlterarAcesso';
 import Menu from './janela/menu';
 import TextoLegal from './janela/TextoLegal';
 import SobreOAPP from './janela/SobreOAPP';
@@ -21,18 +23,24 @@ import EsqueceuSenha from './janela/login-cadastro/esqueceuSenha';
 
 const Stack = createStackNavigator();
 
+// Deep link: ialla://alterar-acesso/senha/ABC123
+const linking = {
+  prefixes: ['ialla://', 'https://ialla.app'],
+  config: {
+    screens: {
+      Login: 'login',
+      Menu: 'app',
+      AlterarAcesso: 'alterar-acesso/:modo?/:token?',
+    },
+  },
+};
+
 export default function App() {
   useEffect(() => {
     if (Platform.OS === 'android') {
-      // Mantém apenas o que não gera warning em edge-to-edge
       (async () => {
-        try {
-          await NavigationBar.setVisibilityAsync('immersive');
-        } catch {}
-        try {
-          await NavigationBar.setButtonStyleAsync('dark');
-        } catch {}
-        // Não chamar setBehaviorAsync / setBackgroundColorAsync para evitar WARNs em edge-to-edge
+        try { await NavigationBar.setVisibilityAsync('immersive'); } catch {}
+        try { await NavigationBar.setButtonStyleAsync('dark'); } catch {}
       })();
     }
   }, []);
@@ -41,10 +49,17 @@ export default function App() {
     <AuthProvider>
       <LocationProvider>
         <StatusBar style="dark" />
-        <NavigationContainer>
+        <NavigationContainer linking={linking}>
           <Stack.Navigator initialRouteName="Login" screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Login" component={TelaLogin} />
-            <Stack.Screen name="Menu" component={Menu} />
+            <Stack.Screen name="Menu" component={Menu}/>
+              {/*() => (
+                <RouteGuard>
+                  <Menu />
+                </RouteGuard>
+              )*/}
+            {/*</Stack.Screen>*/}
+
             <Stack.Screen name="CadastroEmail" component={CadastroEmail} />
             <Stack.Screen name="Cadastro" component={Cadastro} />
             <Stack.Screen name="Estilos" component={Estilos} />
@@ -52,6 +67,11 @@ export default function App() {
             <Stack.Screen name="SobreOAPP" component={SobreOAPP} />
             <Stack.Screen name="PerguntasFrequentes" component={PerguntasFrequentes} />
             <Stack.Screen name="TextoLegal" component={TextoLegal} />
+            <Stack.Screen
+              name="AlterarAcesso"
+              component={AlterarAcesso}
+              options={{ presentation: 'modal' }}
+            />
           </Stack.Navigator>
         </NavigationContainer>
       </LocationProvider>

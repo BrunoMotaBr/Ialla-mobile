@@ -89,7 +89,7 @@ const Configuracoes = ({ navigation }) => {
           { titulo: "Dados pessoais", onPress: () => navigation.navigate("DadosPessoais") },
           { titulo: "Alterar senha", onPress: () => {navigation.navigate("AltSenha")} },
           { titulo: "Bloqueados", onPress: () => {navigation.navigate("Bloqueados")} },
-          { titulo: "Excluir conta", onPress: () => {/* TODO(navegação) */} },
+          { titulo: "Excluir conta", onPress: () => {navigation.navigate("AntesDePartir")} },
         ],
       },
 

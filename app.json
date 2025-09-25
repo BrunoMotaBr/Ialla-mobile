@@ -7,6 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "scheme": "ialla",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -21,22 +22,25 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "permissions": [
-        "android.permission.CAMERA"
-      ],
-      "package": "com.brunomotadevbr.Iallamobileexpo"
+      "permissions": ["android.permission.CAMERA"],
+      "package": "com.brunomotadevbr.Iallamobileexpo",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [
+            { "scheme": "https", "host": "ialla.app", "pathPrefix": "/" }
+          ]
+        }
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      "expo-video",
-      "expo-audio"
-    ],
+    "plugins": ["expo-video", "expo-audio"],
     "extra": {
-      "eas": {
-        "projectId": "cedcf049-ce3c-4d50-a82b-2082f490cb81"
-      }
+      "eas": { "projectId": "cedcf049-ce3c-4d50-a82b-2082f490cb81" }
     }
   }
 }

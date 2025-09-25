@@ -5,8 +5,7 @@ import estilo from "./chat.style";
 import io from "socket.io-client";
 import { useAuth } from "../../context/AuthContext";
 
-
-const API_URL = "http://192.168.15.152:3000"; // ✅ Corrigido (http, com //)
+const API_URL = "https://ialla-api.onrender.com";
 
 export default function Chat({ route, navigation }) {
   const { salaId, titulo, tipo } = route.params || {};
@@ -17,27 +16,24 @@ export default function Chat({ route, navigation }) {
   const [paginando, setPaginando] = useState(false);
   const ioRef = useRef(null);
   const ultimoCarregadoRef = useRef(null);
-  const {usuario} = useAuth();
+  const { usuario } = useAuth();
 
-  const usuarioLogado = useMemo(() => ({ id: usuario?.id, nome: usuario?.nome }), []);
+  const usuarioLogado = useMemo(
+    () => ({ id: usuario?.id, nome: usuario?.nome }),
+    [usuario]
+  );
 
   useEffect(() => {
-    const sock = io(API_URL, {
-      transports: ["websocket"],
-    });
+    const sock = io(API_URL, { transports: ["websocket"] });
     ioRef.current = sock;
 
     sock.on("connect", () => {
-      console.log("✅ Socket conectado");
       sock.emit("entrar_sala", { salaId });
     });
 
-    sock.on("connect_error", (err) => {
-      console.log("❌ Erro de conexão:", err.message);
-    });
+    sock.on("connect_error", () => {});
 
     sock.on("mensagem_nova", (msg) => {
-      console.log("📥 Recebida:", msg);
       setMensagens((ant) => {
         if (ant.some((m) => m.id === msg.id)) return ant;
         return [...ant, normalizarMensagem(msg)];
@@ -50,36 +46,39 @@ export default function Chat({ route, navigation }) {
     };
   }, [salaId]);
 
-  const carregarHistorico = useCallback(async (antesDe = null) => {
-    try {
-      const url = new URL(`${API_URL}/chat/${encodeURIComponent(salaId)}/historico`);
-      if (antesDe) url.searchParams.set("antesDe", antesDe);
-      const resp = await fetch(url.toString());
-      const data = await resp.json();
+  const carregarHistorico = useCallback(
+    async (antesDe = null) => {
+      try {
+        const url = new URL(`${API_URL}/chat/${encodeURIComponent(salaId)}/historico`);
+        if (antesDe) url.searchParams.set("antesDe", antesDe);
+        const resp = await fetch(url.toString());
+        const data = await resp.json();
 
-      const blocoAsc = [...data].reverse().map(normalizarMensagem);
-      setMensagens((ant) => {
-        if (antesDe) return [...blocoAsc, ...ant];
-        return blocoAsc;
-      });
+        const blocoAsc = [...data].reverse().map(normalizarMensagem);
+        setMensagens((ant) => {
+          if (antesDe) return [...blocoAsc, ...ant];
+          return blocoAsc;
+        });
 
-      if (data.length > 0) {
-        ultimoCarregadoRef.current = data[data.length - 1].criado_em;
+        if (data.length > 0) {
+          // servidor retorna "criadoEm"
+          ultimoCarregadoRef.current = data[data.length - 1].criadoEm || data[data.length - 1].criado_em;
+        }
+      } catch (e) {
+      } finally {
+        setCarregando(false);
+        setPaginando(false);
       }
-    } catch (e) {
-      console.log("❌ Erro ao carregar histórico:", e.message);
-    } finally {
-      setCarregando(false);
-      setPaginando(false);
-    }
-  }, [salaId]);
+    },
+    [salaId]
+  );
 
   useEffect(() => {
     carregarHistorico();
     navigation?.setOptions?.({ title: titulo || (tipo === "grupo" ? "Grupo" : "Chat") });
   }, [carregarHistorico, navigation, titulo, tipo]);
 
-  const enviar = useCallback(async () => {
+  const enviar = useCallback(() => {
     const conteudo = (texto || "").trim();
     if (!conteudo) return;
     setEnviando(true);
@@ -90,7 +89,6 @@ export default function Chat({ route, navigation }) {
         usuarioLogadoNome: usuarioLogado.nome,
         conteudo,
       };
-      console.log("✉️ Enviando:", dados);
       ioRef.current?.emit("enviar_mensagem", dados);
       setTexto("");
     } finally {
@@ -128,7 +126,18 @@ export default function Chat({ route, navigation }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#FFF" }}>
-      <View style={{ marginTop: 40, height: 56, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: "#eee", backgroundColor: "#FFF" }}>
+      <View
+        style={{
+          marginTop: 40,
+          height: 56,
+          flexDirection: "row",
+          alignItems: "center",
+          paddingHorizontal: 12,
+          borderBottomWidth: 1,
+          borderBottomColor: "#eee",
+          backgroundColor: "#FFF",
+        }}
+      >
         <TouchableOpacity onPress={() => navigation?.goBack?.()} style={{ padding: 4, marginRight: 6 }}>
           <Feather name="chevron-left" size={28} />
         </TouchableOpacity>
@@ -177,7 +186,9 @@ function normalizarMensagem(m) {
   };
 }
 
-function pad2(n) { return n < 10 ? `0${n}` : `${n}`; }
+function pad2(n) {
+  return n < 10 ? `0${n}` : `${n}`;
+}
 function formatarHora(iso) {
   try {
     const d = new Date(iso);

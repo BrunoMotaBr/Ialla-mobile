@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 export const api = axios.create({
-  baseURL: 'http://192.168.15.152:3000', // ajuste para o seu IP/porta
+  baseURL: 'https://ialla-api.onrender.com', // ajuste para o seu IP/porta
   timeout: 15000,
 });
 
