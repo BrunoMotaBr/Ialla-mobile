@@ -29,13 +29,12 @@ export default function BotaoGrande({
   estiloImagem,
   ...rest
 }) {
-  // regra: se NÃO for claro, nem vermelho, nem preto => usa gradiente
   const usarGradiente = !claro && !vermelho && !preto;
 
   const corTexto =
     claro ? "#1c1c1c" :
     (preto || vermelho) ? "#FFFFFF" :
-    "#FFFFFF"; // gradiente: texto escuro para melhor contraste
+    "#FFFFFF"; 
 
   const fundoSólido = vermelho ? "#FF0000" : (claro ? "#F5F5F5" : "#1c1c1c");
   const opacidade = desabilitado || carregando ? 0.6 : 1;
@@ -106,7 +105,7 @@ const estilos = StyleSheet.create({
     width: "100%",
     height: 44,
     borderRadius: 10,
-    overflow: "hidden",         // garante borda no gradiente
+    overflow: "hidden", 
     justifyContent: "center",
     alignItems: "center",
     marginTop: 12,
@@ -124,9 +123,9 @@ const estilos = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     width: "100%",
+    justifyContent: 'center'
   },
   centro: {
-    flex: 1,
     alignItems: "center",
     justifyContent: "center",
     minHeight: 20,
@@ -139,7 +138,6 @@ const estilos = StyleSheet.create({
   lado: {
     alignItems: "center",
     justifyContent: "center",
-    right: -50
   },
   img: { resizeMode: "contain" },
 });
