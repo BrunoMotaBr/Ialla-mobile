@@ -4,17 +4,6 @@ import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import estilos from "./notificacoes.style";
 import FundoInicial from '../../componentes/FundoInicial';
 
-
-const MOCK = [
-  { id: "n1", tipo: "presenca", lido: false, usuario: { nome: "starryskies23", avatar: "https://i.pravatar.cc/80?img=12" }, mensagem: "Marcou presença no seu perfil", tempo: "1d", thumb: null, acao: "Ver" },
-  { id: "n2", tipo: "like",     lido: true,  usuario: { nome: "nebulanomad",   avatar: "https://i.pravatar.cc/80?img=5"  }, mensagem: "Curtiu seu post", tempo: "1d", thumb: "https://images.pexels.com/photos/414612/pexels-photo-414612.jpeg" },
-  { id: "n3", tipo: "comment",  lido: true,  usuario: { nome: "emberecho",     avatar: "https://i.pravatar.cc/80?img=8"  }, mensagem: "Curtiu seu comentário\nFeliz aniversário!🎉🎉", tempo: "2d", thumb: null },
-  { id: "n4", tipo: "like",     lido: true,  usuario: { nome: "lunavoyager",   avatar: "https://i.pravatar.cc/80?img=9"  }, mensagem: "Curtiu seu post", tempo: "3d", thumb: "https://images.pexels.com/photos/21014/pexels-photo.jpg" },
-  { id: "n5", tipo: "comment",  lido: false, usuario: { nome: "shadowlynx",    avatar: "https://i.pravatar.cc/80?img=1"  }, mensagem: "Comentou no seu post\nVou em setembro. E você?", tempo: "4d", thumb: "https://images.pexels.com/photos/373095/pexels-photo-373095.jpeg" },
-  { id: "n6", tipo: "share",    lido: true,  usuario: { nome: "nebulanomad",   avatar: "https://i.pravatar.cc/80?img=3"  }, mensagem: "Compartilhou um post que você pode curtir", tempo: "5d", thumb: "https://images.pexels.com/photos/280221/pexels-photo-280221.jpeg" },
-  { id: "n7", tipo: "comment",  lido: true,  usuario: { nome: "lunavoyager",   avatar: "https://i.pravatar.cc/80?img=10" }, mensagem: "Curtiu seu comentário\nQue fofo!!", tempo: "5d", thumb: null },
-];
-
 export default function Notificacoes({ navigation }) {
   const [lista, setLista] = useState([]);
   const [atualizando, setAtualizando] = useState(false);
@@ -25,7 +14,7 @@ export default function Notificacoes({ navigation }) {
     if (mais && (!temMais || carregandoMais)) return;
     if (mais) setCarregandoMais(true);
     // TODO(api): GET /notificacoes?offset=&limit=
-    setLista((prev) => (mais ? prev : MOCK));
+    setLista((prev) => (mais ? prev : []));
     setTemMais(false);
     if (mais) setCarregandoMais(false);
   }, [temMais, carregandoMais]);
@@ -59,7 +48,9 @@ export default function Notificacoes({ navigation }) {
           <Text style={estilos.tempo}> {item.tempo}</Text>
         </Text>
         {item.mensagem.split("\n").map((ln, i) => (
-          <Text key={`${item.id}-ln-${i}`} style={i === 0 ? estilos.msg : estilos.msgSec}>{i === 0 ? ln : ` ${ln}`}</Text>
+          <Text key={`${item.id}-ln-${i}`} style={i === 0 ? estilos.msg : estilos.msgSec}>
+            {i === 0 ? ln : ` ${ln}`}
+          </Text>
         ))}
       </View>
 

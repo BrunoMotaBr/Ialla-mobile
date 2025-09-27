@@ -4,7 +4,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons, Feather } from "@expo/vector-icons";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import estilo from "./feed.style";
-import { STORIES_MOCK, FEED_MOCK } from "../../src/feedStories.mock"; // ajuste o caminho se necessário
 
 import StoryBubble from "../../componentes/ui/StoryBubble";
 import PostCard from "../../componentes/ui/PostCard";
@@ -32,26 +31,23 @@ export default function Home({ navigation }) {
 
   const { pedirPermissao } = useLocation();
 
-  // Pedir permissões na 1ª visita à Home (por enquanto só localização)
   useEffect(() => {
     (async () => {
       try {
         const jaPediu = await AsyncStorage.getItem(CHAVE_FLAG_PERMISSOES);
         if (!jaPediu) {
-          // Localização
-          await pedirPermissao(); // abre o prompt; se negar, tudo bem — o app segue
+          await pedirPermissao();
           await AsyncStorage.setItem(CHAVE_FLAG_PERMISSOES, "1");
         }
-      } catch {
-        // se der erro ao gravar/buscar, ignora e segue
-      }
+      } catch {}
     })();
   }, [pedirPermissao]);
 
   useEffect(() => {
-    // TODO(api): substituir por GET /stories e GET /feed
-    setStories(STORIES_MOCK);
-    setFeed(FEED_MOCK);
+    // TODO(api): buscar stories da API
+    setStories([]);
+    // TODO(api): buscar feed da API
+    setFeed([]);
   }, []);
 
   const abrirStory = (item) => {
@@ -67,11 +63,11 @@ export default function Home({ navigation }) {
   };
 
   const onSegmentSeen = (pessoaId, segId) => {
-    // TODO(api): marcar segmento como visto (PATCH/POST)
+    // TODO(api): marcar segmento como visto
   };
 
   const onPersonSeen = (pessoaId) => {
-    // TODO(api): marcar pessoa/story como visto (PATCH/POST)
+    // TODO(api): marcar pessoa/story como visto
   };
 
   const abrirMenuPost = (postId) => {
@@ -85,16 +81,16 @@ export default function Home({ navigation }) {
   };
 
   const enviarComentario = async () => {
-    // TODO(api): POST /posts/:id/comentarios { texto: comentarioTexto }
+    // TODO(api): comentar post
     setComentarioTexto("");
   };
 
   const curtirPost = async (postId) => {
-    // TODO(api): POST /posts/:id/curtir (ou toggle)
+    // TODO(api): curtir post (ou toggle)
   };
 
   const carregarFeed = useCallback(async (novoOffset = 0, acumular = false) => {
-    // TODO(api): GET /feed?offset=&limit=
+    // TODO(api): buscar feed com paginação
     setTemMais(false);
     setOffset(novoOffset);
     setFeed((prev) => (acumular ? prev : []));
@@ -145,7 +141,11 @@ export default function Home({ navigation }) {
         contentContainerStyle={estilo.storyList}
         showsHorizontalScrollIndicator={false}
       />
-
+      <TouchableOpacity onPress={navigation.navigate("Debug")}>
+        <Text>
+            Debug tela
+        </Text>
+      </TouchableOpacity>
       <FlatList
         data={feed}
         keyExtractor={(item) => item.uid}

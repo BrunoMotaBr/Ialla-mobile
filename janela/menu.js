@@ -14,6 +14,7 @@ import { SquareUser } from "lucide-react-native";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 
+import DebugNavigator from "./DebugNavigator";
 import QRCode from "./dentroDoEvento/qrcode";
 import Home from "./feed/home";
 import Eventos from "./eventos/eventos";
@@ -36,6 +37,7 @@ import DadosPessoais from "./configuracoes/dadosPessoais";
 import EditarPerfil from "./perfil/EditarPerfil";
 import Explorar from "./explorar";
 import DetalheDoEvento from "./detalhesDoEvento/DetalheEvento";
+import Confirmadas from "./detalhesDoEvento/confirmadas";
 import Perfil from "./perfil/Perfil";
 import Stories from "./feed/stories";
 
@@ -179,6 +181,7 @@ export default function Menu() {
   return (
     <NavigationIndependentTree>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Debug" component={DebugNavigator} />
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="AltEmail" component={AltEmail} />
         <Stack.Screen name="AltSenha" component={AltSenha} />
@@ -191,6 +194,7 @@ export default function Menu() {
         <Stack.Screen name="DadosPessoais" component={DadosPessoais} />
         <Stack.Screen name="Explorar" component={Explorar} />
         <Stack.Screen name="DetalheDoEvento" component={DetalheDoEvento} />
+        <Stack.Screen name="Confirmadas" component={Confirmadas} />
         <Stack.Screen name="Configuracoes" component={Configuracoes} />
         <Stack.Screen name="Stories" component={Stories} />
         <Stack.Screen name="EditarPerfil" component={EditarPerfil} />

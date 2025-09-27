@@ -4,16 +4,8 @@ import { Feather, Entypo, Ionicons } from "@expo/vector-icons";
 import estilo from "./feed.style";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 
-// TODO(api): GET /conversas?query=
-const MOCK = [
-  // tipo: "pessoa" | "grupo"
-  { id: "c1", tipo: "grupo",  salaId: "evento:e123", nome: "Festa do Morango", avatar: null, tempo: "Agora", mensagem: "Evento começou" },
-  { id: "c2", tipo: "pessoa", salaId: "dm:u456",     nome: "Helena",           avatar: null, tempo: "1h",   mensagem: "Oi, tudo bem?" },
-  { id: "c3", tipo: "pessoa", salaId: "dm:u789",     nome: "Carlos",           avatar: null, tempo: "2h",   mensagem: "Chega que horas?" },
-];
-
 export default function ListaDeChat({ navigation }) {
-  const [lista, setLista] = useState(MOCK);
+  const [lista, setLista] = useState([]);
   const [atualizando, setAtualizando] = useState(false);
   const [menuAbertoId, setMenuAbertoId] = useState(null);
   const [busca, setBusca] = useState("");
@@ -23,7 +15,7 @@ export default function ListaDeChat({ navigation }) {
   const recarregar = useCallback(async () => {
     setAtualizando(true);
     // TODO(api): GET /conversas?query=${busca}
-    setLista(MOCK);
+    setLista([]);
     setAtualizando(false);
   }, [busca]);
 
@@ -39,10 +31,10 @@ export default function ListaDeChat({ navigation }) {
 
   const irParaChat = (item) => {
     navigation?.navigate?.("Chat", {
-      id: item.id,                  // id interno da conversa
-      salaId: item.salaId,          // ex.: "evento:e123" ou "dm:u456"
-      tipo: item.tipo,              // "grupo" | "pessoa"
-      titulo: item.nome,            // header do chat
+      id: item.id,
+      salaId: item.salaId,
+      tipo: item.tipo,
+      titulo: item.nome,
       // TODO(api): carregar participantes, foto, etc. na tela de chat
     });
   };
@@ -116,7 +108,7 @@ export default function ListaDeChat({ navigation }) {
           placeholderTextColor="#9E9E9E"
           value={busca}
           onChangeText={setBusca}
-          onSubmitEditing={recarregar} // TODO(api): acionar busca server-side
+          onSubmitEditing={recarregar}
           returnKeyType="search"
         />
       </View>

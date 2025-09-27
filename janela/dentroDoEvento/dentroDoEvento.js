@@ -1,72 +1,62 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, FlatList, Alert, ActivityIndicator } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, FlatList, Alert, ActivityIndicator, Platform } from "react-native";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { Feather } from "@expo/vector-icons";
 import estilo from "./dentroDoEvento.style";
 
-/* ===== MOCK (remover depois) ===== */
-const MOCK_INGRESSOS = [
-  { id: "i1", titulo: "Ano novo", local: "Adega 33", dataTexto: "31/12/2024, 22h", status: "passado", usado: true },
-  { id: "i2", titulo: "Show Pop", local: "Arena Central", dataTexto: "12/10/2025, 20h", status: "proximo", usado: false },
-];
-
 export default function DentroDoEvento({ navigation }) {
-  const [aba, setAba] = useState("proximos"); // "proximos" | "passados"
+  const [aba, setAba] = useState("proximos");
   const [busca, setBusca] = useState("");
   const [lista, setLista] = useState([]);
   const [carregando, setCarregando] = useState(false);
   const [atualizando, setAtualizando] = useState(false);
+  const [mostrarCalendario, setMostrarCalendario] = useState(false);
+  const [dataFiltro, setDataFiltro] = useState(null);
 
   const carregar = useCallback(async () => {
     try {
       setCarregando(true);
-      const filtro = MOCK_INGRESSOS.filter((i) =>
-        (aba === "proximos" ? i.status === "proximo" : i.status === "passado") &&
-        (busca ? (i.titulo + " " + i.local).toLowerCase().includes(busca.toLowerCase()) : true)
-      );
-      setLista(filtro);
-    } catch (e) {
+
+      // TODO(api): Buscar ingressos da API (aba, busca, dataFiltro)
+      setLista([]); // ex: setLista(dadosFiltrados)
+
+    } catch {
       Alert.alert("Erro", "Não foi possível carregar seus ingressos.");
     } finally {
       setCarregando(false);
     }
-  }, [aba, busca]);
+  }, [aba, busca, dataFiltro]);
 
-  useEffect(() => { carregar(); }, [carregar]);
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
 
-  const vazioMsg = useMemo(
-    () => (aba === "proximos" ? "Nenhum ingresso próximo." : "Nenhum ingresso passado."),
-    [aba]
-  );
+  const vazioMsg = useMemo(() => (
+    aba === "proximos" ? "Nenhum ingresso próximo." : "Nenhum ingresso passado."
+  ), [aba]);
 
   const abrirCalendarioFiltro = useCallback(() => {
-    Alert.alert("Calendário", "TODO(calendar): filtro por data/período");
+    setMostrarCalendario(true);
+  }, []);
+
+  const selecionarData = useCallback((evento, dataSelecionada) => {
+    setMostrarCalendario(false);
+    if (dataSelecionada) {
+      setDataFiltro(dataSelecionada);
+    }
   }, []);
 
   const verDetalhes = useCallback((item) => {
     navigation.navigate("DetalheDoEvento", {
-      usuarioNome: "Usuário",
       idEvento: item.id,
-      evento: {
-        id: item.id,
-        titulo: item.titulo,
-        local: item.local,
-        dataTexto: item.dataTexto,
-      },
+      // TODO(nav): enviar dados mínimos do evento se necessário
     });
   }, [navigation]);
 
-  // >>> aqui navegamos para a tela do QRCode passando os parâmetros pela rota
   const handleMostrarQRCode = useCallback((item) => {
     navigation.navigate("QRCode", {
-      usuarioNome: "Usuário",
       idEvento: item.id,
-      evento: {
-        id: item.id,
-        titulo: item.titulo,
-        local: item.local,
-        dataTexto: item.dataTexto,
-      },
-      // TODO(api): qrToken: "<token-jwt-ou-nonce>"
+      // TODO(api): enviar token do ingresso se necessário
     });
   }, [navigation]);
 
@@ -119,6 +109,15 @@ export default function DentroDoEvento({ navigation }) {
         </TouchableOpacity>
       </View>
 
+      {mostrarCalendario && (
+        <DateTimePicker
+          value={dataFiltro || new Date()}
+          mode="date"
+          display={Platform.OS === "ios" ? "inline" : "default"}
+          onChange={selecionarData}
+        />
+      )}
+
       <View style={estilo.abas}>
         <TouchableOpacity
           style={[estilo.aba, aba === "proximos" && estilo.abaAtivaBorda]}
@@ -145,7 +144,11 @@ export default function DentroDoEvento({ navigation }) {
           contentContainerStyle={estilo.lista}
           ListEmptyComponent={<Text style={estilo.vazio}>{vazioMsg}</Text>}
           refreshing={atualizando}
-          onRefresh={async () => { setAtualizando(true); await carregar(); setAtualizando(false); }}
+          onRefresh={async () => {
+            setAtualizando(true);
+            await carregar();
+            setAtualizando(false);
+          }}
         />
       )}
     </View>

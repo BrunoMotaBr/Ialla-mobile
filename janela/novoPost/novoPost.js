@@ -6,33 +6,28 @@ import estilo from "./novoPost.style";
 const OPCOES_VISIBILIDADE = ["Público", "Amigos", "Privado", "Personalizado"];
 
 export default function NovoPost({ navigation }) {
-  // estado principal
-  const [usuario] = useState({ nome: "Helena_Lopes", avatarUrl: "" }); // TODO(api): trocar pelo usuário logado
+  const [usuario] = useState({ nome: "", avatarUrl: "" }); // TODO(api): trocar pelo usuário logado
   const [texto, setTexto] = useState("");
   const [visibilidade, setVisibilidade] = useState("Público");
-  const [imagens, setImagens] = useState([]);      // [{uri, width, height}]  // TODO(midia): preencher via ImagePicker
-  const [localizacao, setLocalizacao] = useState(null); // {lat, lng, nome}   // TODO(geo): preencher via Expo Location
-  const [mencoes, setMencoes] = useState([]);      // ["@bruno", ...]         // TODO(typeahead): buscar /usuarios?query=
+  const [imagens, setImagens] = useState([]); // TODO(midia): preencher via ImagePicker
+  const [localizacao, setLocalizacao] = useState(null); // TODO(geo): preencher via Expo Location
+  const [mencoes, setMencoes] = useState([]); // TODO(typeahead): buscar /usuarios?query=
   const [enviando, setEnviando] = useState(false);
 
   const podeEnviar = useMemo(() => texto.trim().length > 0 || imagens.length > 0, [texto, imagens]);
 
-  // ações
   const abrirGaleria = useCallback(async () => {
     // TODO(midia): usar expo-image-picker
-    // const res = await ImagePicker.launchImageLibraryAsync({ allowsMultipleSelection: true, quality: 0.8 });
-    // if (!res.canceled) setImagens([...imagens, ...res.assets]);
     Alert.alert("Galeria", "TODO(midia): integrar expo-image-picker");
   }, [imagens]);
 
   const pegarLocalizacao = useCallback(async () => {
-    // TODO(geo): usar expo-location (permissões + Location.getCurrentPositionAsync)
-    // depois converter para endereço com Location.reverseGeocodeAsync
+    // TODO(geo): usar expo-location
     Alert.alert("Localização", "TODO(geo): integrar expo-location");
   }, []);
 
   const abrirMencionar = useCallback(() => {
-    // TODO(typeahead): abrir modal com busca de usuários e adicionar no array `mencoes`
+    // TODO(typeahead): abrir seletor de usuários
     Alert.alert("Mencionar", "TODO(typeahead): abrir seletor de usuários (@)");
   }, []);
 
@@ -41,24 +36,15 @@ export default function NovoPost({ navigation }) {
     try {
       setEnviando(true);
 
-      // TODO(upload): se houver imagens, enviar primeiro para /arquivos e obter urls
-      // const urlsMidias = await enviarImagens(imagens);
-
-      // TODO(api): POST /posts
-      // const payload = {
-      //   texto,
-      //   visibilidade: visibilidade.toLowerCase(), // "público" -> "público" (ou mapear)
-      //   mencoes,
-      //   localizacao,   // {lat,lng,nome}
-      //   midias: urlsMidias, // []
-      // };
-      // await api.post("/posts", payload);
+      // TODO(upload): enviar imagens e obter URLs
+      // TODO(api): enviar post via POST /posts
 
       Alert.alert("Sucesso", "Post enviado (TODO api).");
-      // limpar tudo
-      setTexto(""); setImagens([]); setLocalizacao(null); setMencoes([]); setVisibilidade("Público");
-      // opcional: voltar
-      // navigation?.goBack?.();
+      setTexto("");
+      setImagens([]);
+      setLocalizacao(null);
+      setMencoes([]);
+      setVisibilidade("Público");
     } catch (e) {
       Alert.alert("Erro", "Não foi possível enviar o post.");
     } finally {
@@ -68,7 +54,6 @@ export default function NovoPost({ navigation }) {
 
   return (
     <View style={estilo.container}>
-      {/* Cabeçalho */}
       <View style={estilo.header}>
         <TouchableOpacity style={estilo.backBtn} onPress={() => navigation?.goBack?.()}>
           <Feather name="arrow-left" size={20} color="#111" />
@@ -77,7 +62,6 @@ export default function NovoPost({ navigation }) {
       </View>
 
       <ScrollView contentContainerStyle={estilo.content}>
-        {/* Usuário */}
         <View style={estilo.usuarioLinha}>
           {usuario.avatarUrl ? (
             <Image source={{ uri: usuario.avatarUrl }} style={estilo.avatar} />
@@ -87,7 +71,6 @@ export default function NovoPost({ navigation }) {
           <Text style={estilo.usuarioNome}>{usuario.nome}</Text>
         </View>
 
-        {/* Caixa de texto */}
         <TextInput
           style={estilo.textarea}
           multiline
@@ -98,7 +81,6 @@ export default function NovoPost({ navigation }) {
           maxLength={1000}
         />
 
-        {/* Ações rápidas */}
         <View style={estilo.acoesLinha}>
           <TouchableOpacity style={estilo.acaoChip} onPress={abrirGaleria}>
             <Feather name="image" size={16} color="#111" />
@@ -116,7 +98,6 @@ export default function NovoPost({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Prévia simples das imagens (se houver) */}
         {imagens.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilo.previewBar}>
             {imagens.map((img, idx) => (
@@ -125,7 +106,6 @@ export default function NovoPost({ navigation }) {
           </ScrollView>
         )}
 
-        {/* Visibilidade */}
         <Text style={estilo.labelSecao}>Visibilidade do post</Text>
         <View style={estilo.visiLinha}>
           {OPCOES_VISIBILIDADE.map((op) => {
@@ -145,7 +125,6 @@ export default function NovoPost({ navigation }) {
           })}
         </View>
 
-        {/* Enviar */}
         <TouchableOpacity
           style={[estilo.enviarBtn, (!podeEnviar || enviando) && estilo.enviarBtnDesabilitado]}
           onPress={onEnviar}
