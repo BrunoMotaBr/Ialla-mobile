@@ -2,11 +2,12 @@ import React, { useState, useMemo, useCallback } from "react";
 import { View, Text, TextInput, TouchableOpacity, Image, Alert, ActivityIndicator, ScrollView } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import estilo from "./novoPost.style";
+import { useAuth } from "../../context/AuthContext";
 
 const OPCOES_VISIBILIDADE = ["Público", "Amigos", "Privado", "Personalizado"];
 
 export default function NovoPost({ navigation }) {
-  const [usuario] = useState({ nome: "", avatarUrl: "" }); // TODO(api): trocar pelo usuário logado
+  const { usuario } = useAuth(); // TODO(api): garantir que AuthContext preencha usuario com { nome, avatarUrl? }
   const [texto, setTexto] = useState("");
   const [visibilidade, setVisibilidade] = useState("Público");
   const [imagens, setImagens] = useState([]); // TODO(midia): preencher via ImagePicker
@@ -35,10 +36,8 @@ export default function NovoPost({ navigation }) {
     if (!podeEnviar || enviando) return;
     try {
       setEnviando(true);
-
       // TODO(upload): enviar imagens e obter URLs
       // TODO(api): enviar post via POST /posts
-
       Alert.alert("Sucesso", "Post enviado (TODO api).");
       setTexto("");
       setImagens([]);
@@ -63,12 +62,12 @@ export default function NovoPost({ navigation }) {
 
       <ScrollView contentContainerStyle={estilo.content}>
         <View style={estilo.usuarioLinha}>
-          {usuario.avatarUrl ? (
+          {usuario?.avatarUrl ? (
             <Image source={{ uri: usuario.avatarUrl }} style={estilo.avatar} />
           ) : (
             <View style={[estilo.avatar, estilo.avatarVazio]} />
           )}
-          <Text style={estilo.usuarioNome}>{usuario.nome}</Text>
+          <Text style={estilo.usuarioNome}>{usuario?.nome || usuario?.usuario || "Usuário"}</Text>
         </View>
 
         <TextInput

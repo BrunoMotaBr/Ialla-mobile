@@ -141,11 +141,6 @@ export default function Home({ navigation }) {
         contentContainerStyle={estilo.storyList}
         showsHorizontalScrollIndicator={false}
       />
-      <TouchableOpacity onPress={navigation.navigate("Debug")}>
-        <Text>
-            Debug tela
-        </Text>
-      </TouchableOpacity>
       <FlatList
         data={feed}
         keyExtractor={(item) => item.uid}

@@ -9,6 +9,8 @@ import FundoInicial from "../../componentes/FundoInicial";
 import estilo from "./login.style";
 import { Feather } from "@expo/vector-icons";
 
+import { api } from "../../src/services/api"; 
+
 function SenhaHint() {
   const [visivel, setVisivel] = useState(false);
 
@@ -17,7 +19,7 @@ function SenhaHint() {
   const toggle = () => setVisivel((v) => !v);
 
   return (
-    <View style={{ alignSelf: "flex-start", marginTop: 6, position:'absolute', top: 70}}>
+    <View style={{ alignSelf: "flex-start", marginTop: 6, position: "absolute", top: 70 }}>
       <Pressable
         onHoverIn={show}
         onHoverOut={hide}
@@ -48,7 +50,8 @@ function SenhaHint() {
   );
 }
 
-const Cadastro = ({ navigation }) => {
+const Cadastro = ({ route, navigation }) => {
+  const email = route?.params?.email ?? "";
   const [nome, setNome] = useState("");
   const [sobreNome, setSobreNome] = useState("");
   const [genero, setGenero] = useState("");
@@ -59,7 +62,7 @@ const Cadastro = ({ navigation }) => {
   const [senha, setSenha] = useState("");
   const [cSenha, setCSenha] = useState("");
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(null);
+  const [value, setValue] = useState(null); 
   const [estados, setEstados] = useState([
     { label: "AC", value: "AC" },
     { label: "AL", value: "AL" },
@@ -90,19 +93,8 @@ const Cadastro = ({ navigation }) => {
     { label: "TO", value: "TO" },
   ]);
 
-  function formatarParaISO(dataBruta) {
-    const dataSemBarra = dataBruta.split("/");
-    return `${dataSemBarra[2]}-${dataSemBarra[1]}-${dataSemBarra[0]}`;
-  }
   function voltarLogin() {
     navigation.navigate("Login");
-  }
-
-  async function irParaEstilosMusicais() {
-    setEstado(value);
-    const dataNova = formatarParaISO(dtNascimento);
-    Alert.alert("Cadastro realizado", `Bem vindo ${nome}`);
-    navigation.navigate("Estilos");
   }
 
   function dtFormatacao(n) {
@@ -115,6 +107,50 @@ const Cadastro = ({ navigation }) => {
       formatado += dataLimpa[i];
     }
     setDtNascimento(formatado);
+  }
+
+  async function irParaEstilosMusicais() {
+    try {
+      const uf = value;
+
+      const form = {
+        nome,
+        sobreNome,
+        genero,
+        dtNascimento,   // "DD/MM/AAAA"
+        cidade,
+        cpf,
+        estado: uf,
+        senha,
+        cSenha,
+        email,
+      };
+
+      if (senha !== cSenha) {
+        Alert.alert("Atenção", "As senhas não conferem.");
+        return;
+      }
+
+      const { data } = await api.post("/usuarios", form);
+
+      const usuarioId =
+        data?.id || data?._id || data?.usuario?.id || data?.usuario?._id;
+
+      Alert.alert("Cadastro realizado", `Bem-vindo, ${nome}!`);
+
+      navigation.navigate("Estilos", { usuarioId });
+    } catch (e) {
+      const status = e?.response?.status;
+      const payload = e?.response?.data;
+
+      if (status === 400) {
+        Alert.alert("Dados inválidos", (payload?.detalhes || []).join("\n"));
+      } else if (status === 409) {
+        Alert.alert(payload?.erro || "Conflito: já cadastrado.");
+      } else {
+        Alert.alert("Erro ao criar conta. Tente novamente.");
+      }
+    }
   }
 
   return (
@@ -184,14 +220,17 @@ const Cadastro = ({ navigation }) => {
             listItemLabelStyle={{ fontSize: 16 }}
           />
         </View>
-        <View style={{position: 'relative', width: "100%", marginBottom: 40}}>
-            <EntradaTexto
-                rotulo="Senha"
-                placeholder="* * * * * * *"
-                aoMudarTexto={setSenha}
-                valor={senha}
-            />
-            <SenhaHint />
+
+        <View style={{ position: "relative", width: "100%", marginBottom: 40 }}>
+          <EntradaTexto
+            rotulo="Senha"
+            placeholder="* * * * * * *"
+            aoMudarTexto={setSenha}
+            valor={senha}
+            seguro               
+            autoCapitalizar="none"
+          />
+          <SenhaHint />
         </View>
 
         <EntradaTexto
@@ -199,6 +238,8 @@ const Cadastro = ({ navigation }) => {
           placeholder="* * * * * * *"
           aoMudarTexto={setCSenha}
           valor={cSenha}
+          seguro            
+          autoCapitalizar="none"
         />
 
         <BotaoGrande titulo="Cadastrar" onPress={irParaEstilosMusicais} />

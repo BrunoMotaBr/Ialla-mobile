@@ -1,7 +1,7 @@
-import {Text, TouchableOpacity, View, Alert, Image, Pressable, StyleSheet} from 'react-native';
+import {Text, View, Alert, Image, Pressable, StyleSheet} from 'react-native';
 import { useState, useMemo } from 'react';
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
-//import { salvarEstilos } from '../../src/services/auth';
+import { api } from "../../src/services/api";
 import FundoInicial from '../../componentes/FundoInicial';
 import estilo from './login.style';
 
@@ -21,9 +21,9 @@ const MIN_SELECOES = 3;
 const MAX_SELECOES = 5;
 const TAM_BOLA = 92;
 
-const Estilos = ({ navigation}) => {
+const Estilos = ({ navigation, route }) => {
   const [selecionadas, setSelecionadas] = useState([]);
-  //const { idUsuario } = route.params;
+  const usuarioId = route?.params?.usuarioId;
   const alternarSelecao = (id) => {
     setSelecionadas((ant) =>
       ant.includes(id)
@@ -45,10 +45,20 @@ const Estilos = ({ navigation}) => {
   const aoConfirmar = async () => {
     try {
       const estilos = podeContinuar ? selecionadas : [];
-      //await salvarEstilos(idUsuario, estilos);
-      navigation.navigate('Menu', { categorias: estilos });
+
+      const userIdParam =
+        typeof usuarioId === "string"
+          ? usuarioId
+          : usuarioId?.id || usuarioId?._id || usuarioId?.$oid;
+
+      if (userIdParam) {
+        await api.put(`/usuarios/${userIdParam}/estilos`, { estilos });
+      }
+
+      navigation.navigate("Menu");
     } catch (erro) {
-      Alert.alert('Erro ao salvar preferências', erro.message);
+      console.log("Salvar estilos ERRO:", erro?.response?.data || erro?.message);
+      Alert.alert("Erro ao salvar preferências", erro?.response?.data?.erro || erro.message);
     }
   };
 

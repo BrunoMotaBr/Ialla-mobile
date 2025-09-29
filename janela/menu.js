@@ -14,7 +14,6 @@ import { SquareUser } from "lucide-react-native";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
 
-import DebugNavigator from "./DebugNavigator";
 import QRCode from "./dentroDoEvento/qrcode";
 import Home from "./feed/home";
 import Eventos from "./eventos/eventos";
@@ -181,7 +180,6 @@ export default function Menu() {
   return (
     <NavigationIndependentTree>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Debug" component={DebugNavigator} />
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="AltEmail" component={AltEmail} />
         <Stack.Screen name="AltSenha" component={AltSenha} />

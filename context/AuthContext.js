@@ -1,9 +1,15 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { fazerLogin } from "../src/services/auth";
 import { lerSessao, salvarSessao, limparSessao } from "../lib/sessao/sessao";
 import { setAuthToken } from "../src/services/api";
 
-const AuthContext = createContext();
+const AuthContext = createContext({
+  usuario: null,
+  token: null,
+  carregando: true,
+  login: async (_creds) => {},
+  logout: async () => {},
+});
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null);
@@ -14,9 +20,9 @@ export function AuthProvider({ children }) {
     (async () => {
       try {
         const sessao = await lerSessao();
-        if (sessao?.token && sessao?.usuario) {
+        if (sessao?.usuario) setUsuario(sessao.usuario);
+        if (sessao?.token) {
           setToken(sessao.token);
-          setUsuario(sessao.usuario);
           setAuthToken(sessao.token);
         } else {
           setAuthToken(null);
@@ -31,10 +37,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function login({ email, senha }) {
-    // usa o serviço oficial (axios)
-    const { token: novoToken, usuario: usuarioAPI } = await fazerLogin(email, senha);
-    setToken(novoToken);
+    const { token: novoToken = null, usuario: usuarioAPI } = await fazerLogin(email, senha);
     setUsuario(usuarioAPI);
+    setToken(novoToken);
     setAuthToken(novoToken);
     await salvarSessao({ token: novoToken, usuario: usuarioAPI });
   }
@@ -46,11 +51,9 @@ export function AuthProvider({ children }) {
     await limparSessao();
   }
 
-  return (
-    <AuthContext.Provider value={{ usuario, token, carregando, login, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const value = useMemo(() => ({ usuario, token, carregando, login, logout }), [usuario, token, carregando]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
