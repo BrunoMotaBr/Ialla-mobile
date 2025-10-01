@@ -1,16 +1,43 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
 import { FontAwesome, MaterialIcons, MaterialCommunityIcons } from "@expo/vector-icons";
-import estilo from "../../janela/feed/feed.style"; 
-import estilosCompartilhados from "../../estilo/estilosCompartilhados"; 
+import estilo from "../../janela/feed/feed.style";
+import estilosCompartilhados from "../../estilo/estilosCompartilhados";
+import { api } from "../../src/services/api";               // <- API (ajuste caminho se preciso)
+import { useAuth } from "../../context/AuthContext";        // <- usuário logado
 
 export default function PostCard({
   item,
   menuAbertoId,
   onToggleMenu,
   onAbrirComentarios,
-  onCurtir,
+  onCurtir, 
 }) {
+  const { usuario } = useAuth();
+  const userId = String(
+    usuario?.usuario || usuario?.id || usuario?.email || "anon"
+  ).trim().toLowerCase();
+
+  const [corBotao, setCorBotao] = useState("#1c1c1c");
+  React.useEffect(() => {
+    setCorBotao(item?._curtiuLocal ? "#FF0000" : "#1c1c1c");
+  }, [item?._curtiuLocal]);
+
+  async function curtida() {
+    const vaiCurtir = corBotao === "#1c1c1c";        
+    setCorBotao(vaiCurtir ? "#FF5555" : "#1c1c1c");  
+    onCurtir?.(item.uid);                            
+
+    try {
+      const rota = vaiCurtir ? "like" : "unlike";
+      await api.post(`/posts/${item.uid}/${rota}`, { user_id: userId });
+    } catch (e) {
+      console.log("[LIKE ERRO]", e?.response?.status, e?.response?.data || e?.message);
+      setCorBotao(vaiCurtir ? "#1c1c1c" : "#FF5555");
+      onCurtir?.(item.uid);
+    }
+  }
+
   return (
     <View style={estilo.post}>
       <View style={estilo.postHeader}>
@@ -31,7 +58,6 @@ export default function PostCard({
 
         {menuAbertoId === item?.uid && (
           <View style={estilo.menuAcoesPost}>
-            {/* TODO(nav): ações de menu (deixar de seguir, silenciar, bloquear, denunciar) */}
             <TouchableOpacity style={estilosCompartilhados.botoesAcoesPosts}>
               <Text style={estilosCompartilhados.textoAcoesPosts}>Deixar de seguir</Text>
             </TouchableOpacity>
@@ -56,10 +82,9 @@ export default function PostCard({
         {!!item?.texto && <Text style={estilo.postTexto}>{item.texto}</Text>}
 
         <View style={{ flexDirection: "row", gap: 20 }}>
-          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center" }} onPress={onCurtir}>
-            <FontAwesome name="heart-o" size={24} color="#000" />
+          <TouchableOpacity style={{ flexDirection: "row", alignItems: "center" }} onPress={curtida}>
+            <FontAwesome name="heart-o" size={24} color={corBotao} />
             <Text style={{ paddingHorizontal: 5 }}>
-              {/* TODO(ui): refletir contagem localmente após curtir */}
               {item?.curtidas ?? 0} curtidas
             </Text>
           </TouchableOpacity>
@@ -72,7 +97,6 @@ export default function PostCard({
           </TouchableOpacity>
 
           <TouchableOpacity>
-            {/* TODO(compartilhar): ação para compartilhar post */}
             <MaterialIcons name="share" size={24} color="#000" />
           </TouchableOpacity>
         </View>

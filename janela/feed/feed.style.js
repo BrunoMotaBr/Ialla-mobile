@@ -124,6 +124,8 @@ const estilo = StyleSheet.create({
   },
   postImagem: {
     width: "80%",
+    marginBottom: 25,
+    marginTop: 5,
     aspectRatio: 1,
     backgroundColor: "#D1D5DB",
   },

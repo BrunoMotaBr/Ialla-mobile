@@ -1,3 +1,4 @@
+// AuthContext.js
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { fazerLogin } from "../src/services/auth";
 import { lerSessao, salvarSessao, limparSessao } from "../lib/sessao/sessao";
@@ -9,6 +10,7 @@ const AuthContext = createContext({
   carregando: true,
   login: async (_creds) => {},
   logout: async () => {},
+  atualizarUsuario: (_partial) => {},
 });
 
 export function AuthProvider({ children }) {
@@ -20,15 +22,14 @@ export function AuthProvider({ children }) {
     (async () => {
       try {
         const sessao = await lerSessao();
-        if (sessao?.usuario) setUsuario(sessao.usuario);
+        if (sessao?.usuario) setUsuario(sessao.usuario);        // usuario completo
         if (sessao?.token) {
           setToken(sessao.token);
           setAuthToken(sessao.token);
         } else {
           setAuthToken(null);
         }
-      } catch (e) {
-        console.warn("Erro ao restaurar sessão:", e?.message);
+      } catch {
         setAuthToken(null);
       } finally {
         setCarregando(false);
@@ -36,12 +37,23 @@ export function AuthProvider({ children }) {
     })();
   }, []);
 
+  function extrairUsuarioCompleto(resp) {
+    // aceita { token, usuario } OU { token, ...camposDoUsuario }
+    if (resp?.usuario && typeof resp.usuario === "object") return resp.usuario;
+    const { token: _t, ...userFlat } = resp || {};
+    return userFlat && Object.keys(userFlat).length ? userFlat : null;
+  }
+
   async function login({ email, senha }) {
-    const { token: novoToken = null, usuario: usuarioAPI } = await fazerLogin(email, senha);
-    setUsuario(usuarioAPI);
+    const resp = await fazerLogin(email, senha);
+    const novoToken = resp?.token ?? null;
+    const usuarioAPI = extrairUsuarioCompleto(resp);
+
+    setUsuario(usuarioAPI || null);
     setToken(novoToken);
     setAuthToken(novoToken);
-    await salvarSessao({ token: novoToken, usuario: usuarioAPI });
+
+    await salvarSessao({ token: novoToken, usuario: usuarioAPI || null });
   }
 
   async function logout() {
@@ -51,7 +63,19 @@ export function AuthProvider({ children }) {
     await limparSessao();
   }
 
-  const value = useMemo(() => ({ usuario, token, carregando, login, logout }), [usuario, token, carregando]);
+  function atualizarUsuario(partial) {
+    setUsuario((prev) => {
+      const next = { ...(prev || {}), ...(partial || {}) };
+      // persiste na sessão
+      salvarSessao({ token, usuario: next }).catch(() => {});
+      return next;
+    });
+  }
+
+  const value = useMemo(
+    () => ({ usuario, token, carregando, login, logout, atualizarUsuario }),
+    [usuario, token, carregando]
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
