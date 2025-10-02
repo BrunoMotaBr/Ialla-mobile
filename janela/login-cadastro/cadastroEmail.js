@@ -7,6 +7,7 @@ import { abrirLink } from './funcoes-login-cadastro';
 import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
 import FundoInicial from '../../componentes/FundoInicial';
 import estilo from './login.style';
+import { AntDesign} from "@expo/vector-icons";
 
 import { api } from "../../src/services/api";
 
@@ -73,14 +74,14 @@ const CadastroEmail = ({ navigation }) => {
         <Text style={estilo.textoClaro}>ou</Text>
 
         <BotaoGrande
-          titulo="Continuar com o Google "
-          onPress={() => Alert.alert("Google", "Em breve.")}
+          titulo="Continuar com o Google"
           claro
+          imagem={require("../../assets/google_g_32px.png")}
         />
-
+        
         <BotaoGrande
-          titulo="Continuar com a Apple "
-          onPress={() => Alert.alert("Apple", "Em breve.")}
+          titulo="Continuar com a Apple"
+          iconeEsquerda={<AntDesign name="apple" size={28} color="#000" />}
           claro
         />
 

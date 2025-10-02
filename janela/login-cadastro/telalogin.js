@@ -69,7 +69,7 @@ export default function TelaLogin({ navigation }) {
           keyboardType="email-address"
         />
 
-        <View style={{ position: "relative", width: "100%" }}>
+        <View style={{ position: "relative", maxWidth: "100%", minWidth: '80%'}}>
           <EntradaTexto
             placeholder="* * * * * * * * * "
             aoMudarTexto={(t) => { setSenha(t); if (open) setOpen(false); }}
