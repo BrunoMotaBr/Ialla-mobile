@@ -33,7 +33,7 @@ export default function TelaLogin({ navigation }) {
     const e = email.trim().toLowerCase();
 
     if (!emailOk(e) || !senha) {
-      setMsgErro(!emailOk(e) ? "E-mail inválido." : "Informe a senha.");
+      setMsgErro(!emailOk(e) ? "E-mail ou Senha inválido." : "Informe a senha.");
       setOpen(true);
       return;
     }

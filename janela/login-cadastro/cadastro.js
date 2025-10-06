@@ -8,12 +8,10 @@ import { useState } from "react";
 import FundoInicial from "../../componentes/FundoInicial";
 import estilo from "./login.style";
 import { Feather } from "@expo/vector-icons";
-
-import { api } from "../../src/services/api"; 
+import { api } from "../../src/services/api";
 
 function SenhaHint() {
   const [visivel, setVisivel] = useState(false);
-
   const show = () => setVisivel(true);
   const hide = () => setVisivel(false);
   const toggle = () => setVisivel((v) => !v);
@@ -29,19 +27,10 @@ function SenhaHint() {
       >
         <Feather name="info" size={16} color="#666" />
         {visivel && (
-          <View
-            style={{
-              backgroundColor: "#111",
-              paddingHorizontal: 10,
-              paddingVertical: 8,
-              borderRadius: 8,
-              maxWidth: 300,
-            }}
-          >
+          <View style={{ backgroundColor: "#111", paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, maxWidth: 300 }}>
             <Text style={{ color: "#fff", fontSize: 12, lineHeight: 16 }}>
-              Sua senha deve conter no mínimo 8 caracteres, incluindo letras
-              maiúsculas, minúsculas, números e caractere especial. Mantenha-a
-              em sigilo.
+              Sua senha deve conter no mínimo 8 caracteres, incluindo letras maiúsculas,
+              minúsculas, números e caractere especial.
             </Text>
           </View>
         )}
@@ -52,45 +41,28 @@ function SenhaHint() {
 
 const Cadastro = ({ route, navigation }) => {
   const email = route?.params?.email ?? "";
+
   const [nome, setNome] = useState("");
   const [sobreNome, setSobreNome] = useState("");
-  const [genero, setGenero] = useState("");
+  const [genero, setGenero] = useState("");               // "f" | "m" | "o"
   const [dtNascimento, setDtNascimento] = useState("");
   const [cidade, setCidade] = useState("");
   const [cpf, setCpf] = useState("");
-  const [estado, setEstado] = useState("");
+  const [estado, setEstado] = useState(null);             // UF selecionada
   const [senha, setSenha] = useState("");
   const [cSenha, setCSenha] = useState("");
+
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState(null); 
   const [estados, setEstados] = useState([
-    { label: "AC", value: "AC" },
-    { label: "AL", value: "AL" },
-    { label: "AP", value: "AP" },
-    { label: "AM", value: "AM" },
-    { label: "BA", value: "BA" },
-    { label: "CE", value: "CE" },
-    { label: "DF", value: "DF" },
-    { label: "ES", value: "ES" },
-    { label: "GO", value: "GO" },
-    { label: "MA", value: "MA" },
-    { label: "MT", value: "MT" },
-    { label: "MS", value: "MS" },
-    { label: "MG", value: "MG" },
-    { label: "PA", value: "PA" },
-    { label: "PB", value: "PB" },
-    { label: "PR", value: "PR" },
-    { label: "PE", value: "PE" },
-    { label: "PI", value: "PI" },
-    { label: "RJ", value: "RJ" },
-    { label: "RN", value: "RN" },
-    { label: "RS", value: "RS" },
-    { label: "RO", value: "RO" },
-    { label: "RR", value: "RR" },
-    { label: "SC", value: "SC" },
-    { label: "SP", value: "SP" },
-    { label: "SE", value: "SE" },
-    { label: "TO", value: "TO" },
+    { label: "AC", value: "AC" }, { label: "AL", value: "AL" }, { label: "AP", value: "AP" },
+    { label: "AM", value: "AM" }, { label: "BA", value: "BA" }, { label: "CE", value: "CE" },
+    { label: "DF", value: "DF" }, { label: "ES", value: "ES" }, { label: "GO", value: "GO" },
+    { label: "MA", value: "MA" }, { label: "MT", value: "MT" }, { label: "MS", value: "MS" },
+    { label: "MG", value: "MG" }, { label: "PA", value: "PA" }, { label: "PB", value: "PB" },
+    { label: "PR", value: "PR" }, { label: "PE", value: "PE" }, { label: "PI", value: "PI" },
+    { label: "RJ", value: "RJ" }, { label: "RN", value: "RN" }, { label: "RS", value: "RS" },
+    { label: "RO", value: "RO" }, { label: "RR", value: "RR" }, { label: "SC", value: "SC" },
+    { label: "SP", value: "SP" }, { label: "SE", value: "SE" }, { label: "TO", value: "TO" },
   ]);
 
   function voltarLogin() {
@@ -98,12 +70,10 @@ const Cadastro = ({ route, navigation }) => {
   }
 
   function dtFormatacao(n) {
-    let dataLimpa = n.replace(/\D/g, "");
+    let dataLimpa = (n || "").replace(/\D/g, "");
     let formatado = "";
     for (let i = 0; i < dataLimpa.length && i < 8; i++) {
-      if (i > 0 && i % 2 === 0 && i < 6) {
-        formatado += "/";
-      }
+      if (i > 0 && i % 2 === 0 && i < 6) formatado += "/";
       formatado += dataLimpa[i];
     }
     setDtNascimento(formatado);
@@ -111,40 +81,40 @@ const Cadastro = ({ route, navigation }) => {
 
   async function irParaEstilosMusicais() {
     try {
-      const uf = value;
-
-      const form = {
-        nome,
-        sobreNome,
-        genero,
-        dtNascimento,   // "DD/MM/AAAA"
-        cidade,
-        cpf,
-        estado: uf,
-        senha,
-        cSenha,
-        email,
-      };
-
       if (senha !== cSenha) {
         Alert.alert("Atenção", "As senhas não conferem.");
         return;
       }
 
+      const generoAPI =
+        genero === "f" ? "feminino" :
+        genero === "m" ? "masculino" :
+        "prefiro_nao_informar";
+
+      const form = {
+        nome: (nome || "").trim(),
+        genero: generoAPI,
+        dtNascimento,                          // "DD/MM/AAAA"
+        cidade: (cidade || "").trim(),
+        cpf,                                   
+        estado: (estado || "").toString().toUpperCase(), // UF
+        senha,
+        cSenha,
+        email,
+        ...(sobreNome ? { sobreNome: (sobreNome || "").trim() } : {}),
+      };
+
       const { data } = await api.post("/usuarios", form);
 
-      const usuarioId =
-        data?.id || data?._id || data?.usuario?.id || data?.usuario?._id;
-
-      Alert.alert("Cadastro realizado", `Bem-vindo, ${nome}!`);
-
+      const usuarioId = data?.id || data?._id || data?.usuario?.id || data?.usuario?._id;
+      Alert.alert("Cadastro realizado", `Bem-vindo, ${nome || "usuário"}!`);
       navigation.navigate("Estilos", { usuarioId });
     } catch (e) {
       const status = e?.response?.status;
       const payload = e?.response?.data;
-
       if (status === 400) {
-        Alert.alert("Dados inválidos", (payload?.detalhes || []).join("\n"));
+        const msgs = Array.isArray(payload?.detalhes) ? payload.detalhes.join("\n") : (payload?.erro || "Dados inválidos");
+        Alert.alert("Dados inválidos", msgs);
       } else if (status === 409) {
         Alert.alert(payload?.erro || "Conflito: já cadastrado.");
       } else {
@@ -159,23 +129,16 @@ const Cadastro = ({ route, navigation }) => {
 
       <View style={{ alignItems: "center" }}>
         <EntradaTexto rotulo="Nome" valor={nome} aoMudarTexto={setNome} />
-
         <EntradaTexto rotulo="Sobrenome" valor={sobreNome} aoMudarTexto={setSobreNome} />
-
         <EntradaTexto rotulo="CPF" valor={cpf} aoMudarTexto={setCpf} />
 
         <View>
           <Text style={estilo.textoClaro}>Gênero</Text>
           <RadioButton.Group style={estilos.campo} onValueChange={setGenero} value={genero}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <RadioButton value="f" />
-              <Text style={{ color: "#888888" }}>Feminino</Text>
-
-              <RadioButton value="m" />
-              <Text style={{ color: "#888888", marginLeft: 8 }}>Masculino</Text>
-
-              <RadioButton value="o" />
-              <Text style={{ color: "#888888", marginLeft: 8 }}>Prefiro não dizer</Text>
+              <RadioButton value="f" /><Text style={{ color: "#888888" }}>Feminino</Text>
+              <RadioButton value="m" /><Text style={{ color: "#888888", marginLeft: 8 }}>Masculino</Text>
+              <RadioButton value="o" /><Text style={{ color: "#888888", marginLeft: 8 }}>Prefiro não dizer</Text>
             </View>
           </RadioButton.Group>
         </View>
@@ -184,7 +147,7 @@ const Cadastro = ({ route, navigation }) => {
           rotulo="Data de Nascimento"
           placeholder="DD/ MM/ AAAA"
           valor={dtNascimento}
-          aoMudarTexto={(n) => dtFormatacao(n)}
+          aoMudarTexto={dtFormatacao}
         />
 
         <EntradaTexto rotulo="Cidade" valor={cidade} aoMudarTexto={setCidade} />
@@ -194,27 +157,18 @@ const Cadastro = ({ route, navigation }) => {
           <DropDownPicker
             listMode="MODAL"
             open={open}
-            value={value}
+            value={estado}
             items={estados}
             setOpen={setOpen}
-            setValue={setValue}
+            setValue={setEstado}
             setItems={setEstados}
             placeholder="Selecione a UF"
             style={[estilos.campo, { marginBottom: 7 }]}
             modalTitle="Escolha seu estado"
-            modalProps={{
-              animationType: "slide",
-              transparent: true,
-              presentationStyle: "overFullScreen",
-            }}
+            modalProps={{ animationType: "slide", transparent: true, presentationStyle: "overFullScreen" }}
             modalContentContainerStyle={{
-              flex: 1,
-              backgroundColor: "rgba(255, 255, 255, 0.5)",
-              justifyContent: "center",
-              padding: 16,
-              top: 110,
-              borderTopLeftRadius: 56,
-              borderTopRightRadius: 0,
+              flex: 1, backgroundColor: "rgba(255, 255, 255, 0.5)", justifyContent: "center",
+              padding: 16, top: 110, borderTopLeftRadius: 56, borderTopRightRadius: 0,
             }}
             listItemContainerStyle={{ paddingVertical: 6 }}
             listItemLabelStyle={{ fontSize: 16 }}
@@ -227,7 +181,7 @@ const Cadastro = ({ route, navigation }) => {
             placeholder="* * * * * * *"
             aoMudarTexto={setSenha}
             valor={senha}
-            seguro               
+            seguro
             autoCapitalizar="none"
           />
           <SenhaHint />
@@ -238,7 +192,7 @@ const Cadastro = ({ route, navigation }) => {
           placeholder="* * * * * * *"
           aoMudarTexto={setCSenha}
           valor={cSenha}
-          seguro            
+          seguro
           autoCapitalizar="none"
         />
 
@@ -246,8 +200,7 @@ const Cadastro = ({ route, navigation }) => {
 
         <TouchableOpacity onPress={voltarLogin} style={{ marginBottom: 85 }}>
           <Text style={estilo.textoClaro}>
-            Já possui uma conta?
-            <Text style={{ fontWeight: "800" }}> Entrar</Text>
+            Já possui uma conta?<Text style={{ fontWeight: "800" }}> Entrar</Text>
           </Text>
         </TouchableOpacity>
       </View>

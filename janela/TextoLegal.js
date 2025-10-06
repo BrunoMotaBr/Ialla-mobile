@@ -7,29 +7,90 @@ const TEXTOS_FIXOS = {
   conformidade: {
     titulo: "Conformidade e LGPD",
     conteudo:
-      "Esta aplicação observa os princípios e bases legais da Lei Geral de Proteção de Dados (LGPD). " +
-      "Coletamos dados mínimos necessários para prestação do serviço, com finalidades claras e legítimas. " +
-      "Direitos do titular: confirmação de tratamento, acesso, correção, anonimização, portabilidade e exclusão, quando aplicável. " +
-      "\n\nMedidas de segurança: controles de acesso, criptografia em repouso e em trânsito, revisão periódica de permissões e treinamento da equipe. " +
-      "Em caso de dúvidas ou solicitações, entre em contato pelo nosso canal de privacidade.",
+    `
+    
+      O IALLA está em total conformidade com a Lei Geral de Proteção de Dados (LGPD). Garantimos:
+      Consentimento: solicitamos sua permissão antes de coletar ou usar qualquer dado.
+      Transparência: explicamos claramente como seus dados são usados.
+      Controle: você pode revisar, corrigir ou excluir seus dados a qualquer momento.
+      Segurança: protegemos seus dados com rigor.
+      📩 DPO – Encarregado de Proteção de Dados
+      Se quiser exercer seus direitos de acesso, correção ou exclusão de dados, entre em contato com nosso Encarregado:
+      Nome: [Bruno Mota ou outro responsável]
+      E-mail: privacidade@ialla.com.br
+      Prazo de resposta: até 15 dias úteis
+      ⚙️ Permissões no Dispositivo
+      Ao instalar o aplicativo IALLA, você poderá ser solicitado a autorizar:
+      Permissão	Finalidade
+      Localização	Mostrar eventos próximos e check-in geolocalizado
+      Câmera	Escanear QR Codes, registrar stories e fotos
+      Microfone	Enviar áudios e participar de interações futuras
+      Notificações Push	Receber avisos de eventos, ingressos e mensagens
+      Armazenamento	Salvar arquivos de mídia e capturas temporárias
+    
+    `
+      ,
   },
   termos: {
     titulo: "Termos de Uso",
     conteudo:
-      "Ao utilizar este aplicativo, você concorda com estes Termos de Uso. " +
-      "O usuário compromete-se a fornecer informações verdadeiras, não violar direitos de terceiros e respeitar as leis vigentes. " +
-      "Reservamo-nos o direito de suspender contas por uso indevido ou fraude. " +
-      "\n\nLimitação de responsabilidade: não garantimos disponibilidade ininterrupta do serviço e não nos responsabilizamos por danos indiretos. " +
-      "Atualizações destes termos podem ocorrer a qualquer momento, com comunicação apropriada.",
+      `
+      
+        1. Aceitação
+        Ao usar o IALLA, você concorda com estes Termos. Se não concordar, não utilize a plataforma.
+        2. Regras de Uso
+        Não é permitido conteúdo ofensivo, discriminatório, ilegal ou que infrinja direitos autorais.
+        A criação de eventos deve seguir leis locais e diretrizes do IALLA.
+        Cada conta é pessoal e intransferível.
+        O uso indevido pode resultar em suspensão ou exclusão da conta.
+        3. Propriedade Intelectual
+        A marca IALLA, o logo, o design do app e funcionalidades são protegidos por direitos autorais. É proibida a reprodução sem autorização.
+
+      `,
   },
   privacidade: {
     titulo: "Política de Privacidade",
     conteudo:
-      "Descrevemos aqui como coletamos, utilizamos e armazenamos seus dados. " +
-      "Categorias coletadas: dados de conta, uso do app e, quando autorizado, dados de localização para melhorar recomendações. " +
-      "Compartilhamento: apenas com operadores contratados, sob obrigações de confidencialidade e segurança. " +
-      "\n\nRetenção: mantemos dados pelo tempo necessário às finalidades e exigências legais. " +
-      "Você pode gerenciar consentimentos nas configurações e solicitar remoção dos dados conforme a lei.",
+      `
+      A privacidade dos nossos usuários é prioridade no IALLA, uma plataforma que conecta pessoas e empresas em experiências sociais e eventos. Esta Política de Privacidade explica como tratamos seus dados pessoais, em conformidade com a LGPD (Lei nº 13.709/2018).
+      1. Dados Coletados
+      O IALLA coleta os seguintes dados:
+      a) Dados Pessoais
+      Nome, e-mail, telefone, CPF/CNPJ, data de nascimento, gênero, foto de perfil.
+      b) Dados de Interação
+      Curtidas, comentários, eventos confirmados, check-ins, stories assistidos, mensagens enviadas.
+      c) Geolocalização
+      Coletamos sua localização com seu consentimento, para sugerir eventos próximos e mostrar pessoas na sua região.
+      d) Câmera e Microfone
+      Solicitamos acesso para:
+      Escanear QR Codes de eventos;
+      Registrar stories e fotos de perfil;
+      Enviar mensagens em vídeo ou áudio (futuras funcionalidades);
+      Participar de lives e interações com organizadores.
+      e) Cookies e Tecnologias de Rastreamento
+      Usamos cookies para lembrar preferências, armazenar sessões e otimizar seu uso na plataforma web.
+      f) Push Notifications
+      Enviamos notificações sobre eventos, mensagens, alertas de check-in e promoções, sempre com seu consentimento.
+      2. Finalidade do Uso dos Dados
+      Usamos os dados coletados para:
+      Criar e gerenciar sua conta;
+      Personalizar o feed e recomendações de eventos;
+      Mostrar interações sociais relevantes;
+      Processar compra de ingressos e check-ins;
+      Notificar sobre atividades importantes;
+      Prevenir fraudes, spam e uso indevido;
+      Cumprir obrigações legais.
+      3. Compartilhamento de Dados
+      Seus dados só são compartilhados com:
+      Organizadores dos eventos que você interage;
+      Plataformas de pagamento;
+      Serviços de hospedagem, autenticação, notificações, analytics;
+      Autoridades legais, quando exigido.
+      4. Armazenamento e Segurança
+      Os dados são armazenados em servidores seguros e criptografados.
+      Seguimos padrões rigorosos de segurança, controle de acesso e backups regulares.  
+
+      `,
   },
 };
 

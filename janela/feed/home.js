@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { View, Text, TextInput, FlatList, RefreshControl, TouchableOpacity } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons, Feather } from "@expo/vector-icons";
+import { useFocusEffect } from "@react-navigation/native";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import estilo from "./feed.style";
 import { postsListar, storiesListar, postsLikedBy } from "../../src/services/api";
@@ -42,6 +43,7 @@ export default function Home({ navigation }) {
 
   const { pedirPermissao } = useLocation();
 
+  // Permissões de localização (uma vez)
   useEffect(() => {
     (async () => {
       try {
@@ -54,65 +56,89 @@ export default function Home({ navigation }) {
     })();
   }, [pedirPermissao]);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        // STORIES
-        const st = await storiesListar({ viewer_id: viewerId });
-        const storiesAdaptados = (st?.itens || []).map((a) => ({
-          id: a.autor_id,
-          nome: a.autor_nome || a.autor_id,
-          avatar: a.avatar_url || null,
-          visto: (a.segmentos || []).every((s) => s.ja_visto),
-          seg: (a.segmentos || []).map((s) => ({
-            id: String(s._id || s.id),
-            imagem: s.imagem_url,
-            visto: !!s.ja_visto,
-          })),
-        }));
-        const addBubble = {
-          id: "add",
-          nome: "Adicionar",
-          avatar: viewerAvatar,
-          visto: true,
-          seg: [],
-        };
-        setStories([addBubble, ...storiesAdaptados]);
-
-        const LIMIT = 10;
-        const pf = await postsListar({ page: 1, limit: LIMIT });
-
-        // pega ids curtidos pelo usuário logado
-        const liked = await postsLikedBy(viewerId);
-        const likedSet = new Set(liked?.ids || []);
-
-        const feedAdaptado = (pf?.itens || []).map((p) => {
-          const uid = String(p._id || p.id || p.uid);
-          return {
-            uid,
-            autor: p.autor_nome || p.autor_id,
-            avatar: p.avatar_url || null,
-            imagem: p.imagem_url || null,
-            texto: p.texto || "",
-            tempo: "",
-            curtidas: p.curtidas ?? 0,
-            _curtiuLocal: likedSet.has(uid), // <<< AQUI
-            comentarios: (p.comentarios || []).map((c) => ({
-              id: c.id,
-              autor: c.autor_nome || c.autor_id,
-              avatar: c.avatar_url || null,
-              texto: c.texto,
-              tempo: "",
-            })),
-          };
-        });
-        setFeed(feedAdaptado);
-        setTemMais(feedAdaptado.length === LIMIT);
-        setOffset(feedAdaptado.length);
-      } catch {}
-    })();
+  // ---- Carregadores ---------------------------------------------------------
+  const carregarStories = useCallback(async () => {
+    const st = await storiesListar({ viewer_id: viewerId });
+    const storiesAdaptados = (st?.itens || []).map((a) => ({
+      id: a.autor_id,
+      nome: a.autor_nome || a.autor_id,
+      avatar: a.avatar_url || null,
+      visto: (a.segmentos || []).every((s) => s.ja_visto),
+      seg: (a.segmentos || []).map((s) => ({
+        id: String(s._id || s.id),
+        imagem: s.imagem_url,
+        visto: !!s.ja_visto,
+      })),
+    }));
+    const addBubble = {
+      id: "add",
+      nome: "Adicionar",
+      avatar: viewerAvatar,
+      visto: true,
+      seg: [],
+    };
+    setStories([addBubble, ...storiesAdaptados]);
   }, [viewerId, viewerAvatar]);
 
+  const carregarFeed = useCallback(
+    async (novoOffset = 0, acumular = false) => {
+      const LIMIT = 10;
+      const page = Math.floor(novoOffset / LIMIT) + 1;
+
+      const [r, liked] = await Promise.all([postsListar({ page, limit: LIMIT }), postsLikedBy(viewerId)]);
+      const likedSet = new Set(liked?.ids || []);
+
+      const itens = (r?.itens || []).map((p) => {
+        const uid = String(p._id || p.id || p.uid);
+        return {
+          uid,
+          autor: p.autor_nome || p.autor_id,
+          avatar: p.avatar_url || null,
+          imagem: p.imagem_url || null,
+          texto: p.texto || "",
+          tempo: "",
+          curtidas: p.curtidas ?? 0,
+          _curtiuLocal: likedSet.has(uid),
+          comentarios: (p.comentarios || []).map((c) => ({
+            id: c.id,
+            autor: c.autor_nome || c.autor_id,
+            avatar: c.avatar_url || null,
+            texto: c.texto,
+            tempo: "",
+          })),
+        };
+      });
+
+      setTemMais(itens.length === LIMIT);
+      setOffset(novoOffset + itens.length);
+      setFeed((prev) => (acumular ? [...prev, ...itens] : itens));
+    },
+    [viewerId]
+  );
+
+  const recarregarTudo = useCallback(async () => {
+    setAtualizando(true);
+    try {
+      await Promise.all([carregarStories(), carregarFeed(0, false)]);
+    } finally {
+      setAtualizando(false);
+    }
+  }, [carregarStories, carregarFeed]);
+
+  // Recarrega ao ganhar foco
+  useFocusEffect(
+    useCallback(() => {
+      recarregarTudo();
+    }, [recarregarTudo])
+  );
+
+  // Se o usuário mudar enquanto a tela está focada, também recarrega
+  useEffect(() => {
+    recarregarTudo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewerId]);
+
+  // ---- UI handlers ----------------------------------------------------------
   const abrirStory = (item) => {
     if (item?.id === "add") {
       navigation.navigate("NovoStory");
@@ -210,55 +236,14 @@ export default function Home({ navigation }) {
   };
 
   const curtirPost = (postId) => {
-    setFeed(prev => prev.map(p => {
-      if (p.uid !== postId) return p;
-      const novo = !p._curtiuLocal;
-      const curtidas = (p.curtidas || 0) + (novo ? 1 : -1);
-      return { ...p, _curtiuLocal: novo, curtidas: Math.max(0, curtidas) };
-    }));
-  };
-
-  const carregarFeed = useCallback(async (novoOffset = 0, acumular = false) => {
-    const LIMIT = 10;
-    const page = Math.floor(novoOffset / LIMIT) + 1;
-
-    // busca posts + ids curtidos pelo usuário
-    const [r, liked] = await Promise.all([
-      postsListar({ page, limit: LIMIT }),
-      postsLikedBy(viewerId),
-    ]);
-    const likedSet = new Set(liked?.ids || []);
-
-    const itens = (r?.itens || []).map((p) => {
-      const uid = String(p._id || p.id || p.uid);
-      return {
-        uid,
-        autor: p.autor_nome || p.autor_id,
-        avatar: p.avatar_url || null,
-        imagem: p.imagem_url || null,
-        texto: p.texto || "",
-        tempo: "",
-        curtidas: p.curtidas ?? 0,
-        _curtiuLocal: likedSet.has(uid), // <- mantém o coração vermelho
-        comentarios: (p.comentarios || []).map((c) => ({
-          id: c.id,
-          autor: c.autor_nome || c.autor_id,
-          avatar: c.avatar_url || null,
-          texto: c.texto,
-          tempo: "",
-        })),
-      };
-    });
-
-    setTemMais(itens.length === LIMIT);
-    setOffset(novoOffset + itens.length);
-    setFeed((prev) => (acumular ? [...prev, ...itens] : itens));
-  }, [viewerId]);
-
-  const recarregarFeed = async () => {
-    setAtualizando(true);
-    await carregarFeed(0, false);
-    setAtualizando(false);
+    setFeed((prev) =>
+      prev.map((p) => {
+        if (p.uid !== postId) return p;
+        const novo = !p._curtiuLocal;
+        const curtidas = (p.curtidas || 0) + (novo ? 1 : -1);
+        return { ...p, _curtiuLocal: novo, curtidas: Math.max(0, curtidas) };
+      })
+    );
   };
 
   const carregarMais = async () => {
@@ -268,6 +253,7 @@ export default function Home({ navigation }) {
     setCarregandoMais(false);
   };
 
+  // ---- Render ----------------------------------------------------------------
   return (
     <View style={estilo.container}>
       <Text style={estilosCompartilhados.tituloIALLA}>IALLA</Text>
@@ -313,7 +299,9 @@ export default function Home({ navigation }) {
         )}
         onEndReached={carregarMais}
         onEndReachedThreshold={0.5}
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={recarregarFeed} />}
+        refreshControl={
+          <RefreshControl refreshing={atualizando} onRefresh={recarregarTudo} />
+        }
         contentContainerStyle={estilo.feedList}
       />
 
