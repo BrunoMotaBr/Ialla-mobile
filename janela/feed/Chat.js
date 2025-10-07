@@ -2,10 +2,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { View, Text, FlatList, TextInput, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Platform } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import estilo from "./chat.style";
-import io from "socket.io-client";
+// REMOVIDO: import io from "socket.io-client"; // TODO(realtime): reativar quando integrar websockets
+// REMOVIDO: const API_URL = "https://ialla-api.onrender.com"; // TODO(api): mover para env/config
 import { useAuth } from "../../context/AuthContext";
-
-const API_URL = "https://ialla-api.onrender.com";
 
 export default function Chat({ route, navigation }) {
   const { salaId, titulo, tipo } = route.params || {};
@@ -14,83 +13,66 @@ export default function Chat({ route, navigation }) {
   const [mensagens, setMensagens] = useState([]);
   const [texto, setTexto] = useState("");
   const [paginando, setPaginando] = useState(false);
-  const ioRef = useRef(null);
   const ultimoCarregadoRef = useRef(null);
   const { usuario } = useAuth();
 
   const usuarioLogado = useMemo(
-    () => ({ id: usuario?.id, nome: usuario?.nome }),
+    () => ({ id: usuario?.id || "me", nome: usuario?.nome || "Você" }),
     [usuario]
   );
 
-  useEffect(() => {
-    const sock = io(API_URL, { transports: ["websocket"] });
-    ioRef.current = sock;
+  // TODO(api): carregar histórico do backend
+  const carregarHistorico = useCallback(async (antesDe = null) => {
+    try {
+      // Exemplo quando integrar:
+      // const url = new URL(`${API_URL}/chat/${encodeURIComponent(salaId)}/historico`);
+      // if (antesDe) url.searchParams.set("antesDe", antesDe);
+      // const resp = await fetch(url.toString());
+      // const data = await resp.json();
 
-    sock.on("connect", () => {
-      sock.emit("entrar_sala", { salaId });
-    });
+      // Modo offline: mock simples
+      const data = !antesDe
+        ? [
+            { id: "m1", salaId, usuarioLogadoId: "u2", usuarioLogadoNome: "Alex", conteudo: "Bem-vindo ao chat!", criadoEm: new Date(Date.now() - 600000).toISOString() },
+            { id: "m2", salaId, usuarioLogadoId: "u3", usuarioLogadoNome: "Pat", conteudo: "Bora combinar?", criadoEm: new Date(Date.now() - 300000).toISOString() },
+          ]
+        : [];
 
-    sock.on("connect_error", () => {});
+      const blocoAsc = [...data].reverse().map(normalizarMensagem);
+      setMensagens((ant) => (antesDe ? [...blocoAsc, ...ant] : blocoAsc));
 
-    sock.on("mensagem_nova", (msg) => {
-      setMensagens((ant) => {
-        if (ant.some((m) => m.id === msg.id)) return ant;
-        return [...ant, normalizarMensagem(msg)];
-      });
-    });
-
-    return () => {
-      sock.disconnect();
-      ioRef.current = null;
-    };
-  }, [salaId]);
-
-  const carregarHistorico = useCallback(
-    async (antesDe = null) => {
-      try {
-        const url = new URL(`${API_URL}/chat/${encodeURIComponent(salaId)}/historico`);
-        if (antesDe) url.searchParams.set("antesDe", antesDe);
-        const resp = await fetch(url.toString());
-        const data = await resp.json();
-
-        const blocoAsc = [...data].reverse().map(normalizarMensagem);
-        setMensagens((ant) => {
-          if (antesDe) return [...blocoAsc, ...ant];
-          return blocoAsc;
-        });
-
-        if (data.length > 0) {
-          // servidor retorna "criadoEm"
-          ultimoCarregadoRef.current = data[data.length - 1].criadoEm || data[data.length - 1].criado_em;
-        }
-      } catch (e) {
-      } finally {
-        setCarregando(false);
-        setPaginando(false);
+      if (data.length > 0) {
+        ultimoCarregadoRef.current = data[data.length - 1].criadoEm || data[data.length - 1].criado_em;
       }
-    },
-    [salaId]
-  );
+    } finally {
+      setCarregando(false);
+      setPaginando(false);
+    }
+  }, [salaId]);
 
   useEffect(() => {
     carregarHistorico();
     navigation?.setOptions?.({ title: titulo || (tipo === "grupo" ? "Grupo" : "Chat") });
   }, [carregarHistorico, navigation, titulo, tipo]);
 
+  // TODO(realtime): enviar via websocket (io.emit) ou POST no backend
   const enviar = useCallback(() => {
     const conteudo = (texto || "").trim();
     if (!conteudo) return;
     setEnviando(true);
     try {
-      const dados = {
+      const nova = normalizarMensagem({
+        id: `tmp-${Date.now()}-${Math.random().toString(36).slice(2)}`,
         salaId,
         usuarioLogadoId: usuarioLogado.id,
         usuarioLogadoNome: usuarioLogado.nome,
         conteudo,
-      };
-      ioRef.current?.emit("enviar_mensagem", dados);
+        criadoEm: new Date().toISOString(),
+      });
+      // Em UI invertida, a lista renderiza [...mensagens].reverse(); então adicionamos ao final:
+      setMensagens((ant) => [...ant, nova]);
       setTexto("");
+      // TODO(realtime/api): confirmar envio e reconciliar id/horário do servidor
     } finally {
       setEnviando(false);
     }
@@ -155,6 +137,7 @@ export default function Chat({ route, navigation }) {
           onEndReachedThreshold={0.1}
           onEndReached={onEndReachedTop}
           inverted
+          ListFooterComponent={paginando ? <ActivityIndicator style={{ marginVertical: 8 }} /> : null}
         />
 
         <View style={estilo.caixaEnvio}>

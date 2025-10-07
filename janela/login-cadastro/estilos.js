@@ -1,7 +1,6 @@
 import {Text, View, Alert, Image, Pressable, StyleSheet} from 'react-native';
 import { useState, useMemo } from 'react';
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
-import { api } from "../../src/services/api";
 import FundoInicial from '../../componentes/FundoInicial';
 import estilo from './login.style';
 
@@ -23,7 +22,9 @@ const TAM_BOLA = 92;
 
 const Estilos = ({ navigation, route }) => {
   const [selecionadas, setSelecionadas] = useState([]);
-  const usuarioId = route?.params?.usuarioId;
+  const [dica, setDica] = useState(false)
+  const usuarioId = route?.params?.usuarioId; // TODO(nav): confirmar origem desse id
+
   const alternarSelecao = (id) => {
     setSelecionadas((ant) =>
       ant.includes(id)
@@ -41,25 +42,16 @@ const Estilos = ({ navigation, route }) => {
     [selecionadas]
   );
 
-
-  const aoConfirmar = async () => {
-    try {
-      const estilos = podeContinuar ? selecionadas : [];
-
-      const userIdParam =
-        typeof usuarioId === "string"
-          ? usuarioId
-          : usuarioId?.id || usuarioId?._id || usuarioId?.$oid;
-
-      if (userIdParam) {
-        await api.put(`/usuarios/${userIdParam}/estilos`, { estilos });
-      }
-
-      navigation.navigate("Menu");
-    } catch (erro) {
-      console.log("Salvar estilos ERRO:", erro?.response?.data || erro?.message);
-      Alert.alert("Erro ao salvar preferências", erro?.response?.data?.erro || erro.message);
+  const aoConfirmar = () => {
+    // TODO(api): enviar estilos selecionados para PUT /usuarios/:id/estilos
+    //   endpoint: /usuarios/{usuarioId}/estilos
+    //   payload: { estilos: selecionadas }
+    if (!podeContinuar || !dica) {
+      Alert.alert("Dica", `Escolha pelo menos ${MIN_SELECOES} categorias para personalizar melhor seu feed.`);
+      setDica(true)
+      return;
     }
+    navigation.navigate("Menu");
   };
 
   return (
@@ -89,6 +81,7 @@ const Estilos = ({ navigation, route }) => {
             );
           })}
         </View>
+
         <View style={{marginBottom: 100}}>
           <BotaoGrande
             onPress={aoConfirmar}
@@ -140,7 +133,6 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 8,
-    
   },
   celula: {
     width: '32%',

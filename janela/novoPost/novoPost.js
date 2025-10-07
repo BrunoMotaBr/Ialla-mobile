@@ -5,10 +5,22 @@ import * as Location from "expo-location";
 import { Feather } from "@expo/vector-icons";
 import estilo from "./novoPost.style";
 import { useAuth } from "../../context/AuthContext";
-import { api } from "../../src/services/api";
 import { useLocation } from "../../context/LocationContext";
+import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 
 const OPCOES_VISIBILIDADE = ["Público", "Amigos", "Privado", "Personalizado"];
+
+// ========================= MOCKS (offline) =========================
+// TODO(api): substituir por chamadas reais quando integrar
+const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
+
+async function mockEnviarPost(formData) {
+  await delay(600);
+  return {
+    ok: true,
+    id: "post_" + Date.now(),
+  };
+}
 
 function guessImageMime(uri) {
   const u = (uri || "").split("?")[0].toLowerCase();
@@ -34,7 +46,6 @@ export default function NovoPost({ navigation }) {
 
   const abrirGaleria = useCallback(async () => {
     try {
-      // Mobile precisa de permissão
       if (Platform.OS !== "web") {
         const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (perm.status !== "granted") {
@@ -43,28 +54,27 @@ export default function NovoPost({ navigation }) {
         }
       }
 
-      // Fallback entre API nova e antiga (evita TypeError)
       const MEDIA_IMAGES =
         (ImagePicker?.MediaType && (ImagePicker.MediaType.Images || ImagePicker.MediaType.images)) ||
         (ImagePicker?.MediaTypeOptions && (ImagePicker.MediaTypeOptions.Images || ImagePicker.MediaTypeOptions.images)) ||
-        "images"; // último recurso
+        "images";
 
       const isAndroid = Platform.OS === "android";
 
       const res = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: MEDIA_IMAGES,               // <— aqui está o fallback
+        mediaTypes: MEDIA_IMAGES,
         quality: 1,
-        allowsMultipleSelection: !isAndroid,    // Android normalmente não suporta múltipla seleção
+        allowsMultipleSelection: !isAndroid,
         selectionLimit: isAndroid ? 1 : 6,
       });
 
       if (res.canceled) return;
 
       const novos = (res.assets || [])
-        .filter(a => a?.uri)
-        .map(a => ({ uri: a.uri, mime: a.mimeType || guessImageMime(a.uri) }));
+        .filter((a) => a?.uri)
+        .map((a) => ({ uri: a.uri, mime: a.mimeType || guessImageMime(a.uri) }));
 
-      setImagens(prev => [...prev, ...novos]);
+      setImagens((prev) => [...prev, ...novos]);
     } catch (err) {
       console.log("[ImagePicker] erro:", err);
       Alert.alert("Erro", `Não foi possível abrir a galeria.\n${err?.message || ""}`.trim());
@@ -105,7 +115,8 @@ export default function NovoPost({ navigation }) {
   }, [pedirPermissao, obterAtual]);
 
   const abrirMencionar = useCallback(() => {
-    Alert.alert("Mencionar", "TODO: abrir seletor de usuários (@).");
+    Alert.alert("Mencionar", "TODO(ui): abrir seletor de usuários (@).");
+    // TODO(api): buscar usuários por termo para mencionar
   }, []);
 
   // Anexa imagem corretamente em cada plataforma
@@ -115,13 +126,11 @@ export default function NovoPost({ navigation }) {
     const name = `img_${Date.now()}_${idx}.${ext}`;
 
     if (Platform.OS === "web") {
-      // No web, precisamos de Blob/File
       const resp = await fetch(img.uri);
       const blob = await resp.blob();
       const file = new File([blob], name, { type: mime });
       fd.append("arquivos", file);
     } else {
-      // No mobile (iOS/Android), o objeto { uri, name, type } funciona
       fd.append("arquivos", { uri: img.uri, name, type: mime });
     }
   }
@@ -146,32 +155,23 @@ export default function NovoPost({ navigation }) {
       if (mencoes?.length) fd.append("mencoes", JSON.stringify(mencoes));
       if (localizacao) fd.append("localizacao", JSON.stringify(localizacao));
 
-      // Anexa todas as imagens
       for (let i = 0; i < imagens.length; i++) {
         await appendImagem(fd, imagens[i], i);
       }
 
-      // Não force "multipart/form-data" no web (deixe o axios definir o boundary)
-      const headers =
-        Platform.OS === "web" ? {} : { "Content-Type": "multipart/form-data" };
+      // TODO(api): enviar para /posts (multipart/form-data)
+      // await api.post("/posts", fd, { headers });
+      const res = await mockEnviarPost(fd); // mock
+      if (!res?.ok) throw new Error("Falha no mock");
 
-      await api.post("/posts", fd, { headers });
-
-      // limpar e voltar
       setTexto("");
       setImagens([]);
       setLocalizacao(null);
       setMencoes([]);
       setVisibilidade("Público");
       navigation?.goBack?.();
-    } catch (e) {
-      const status = e?.response?.status;
-      const payload = e?.response?.data;
-      if (status === 400 && payload?.erro) {
-        Alert.alert("Atenção", payload.erro);
-      } else {
-        Alert.alert("Erro", "Não foi possível enviar o post.");
-      }
+    } catch {
+      Alert.alert("Erro", "Não foi possível enviar o post (modo offline).");
     } finally {
       setEnviando(false);
     }
@@ -179,12 +179,7 @@ export default function NovoPost({ navigation }) {
 
   return (
     <View style={estilo.container}>
-      <View style={estilo.header}>
-        <TouchableOpacity style={estilo.backBtn} onPress={() => navigation?.goBack?.()}>
-          <Feather name="arrow-left" size={20} color="#111" />
-        </TouchableOpacity>
-        <Text style={estilo.headerTitulo}>Novo post</Text>
-      </View>
+      <CabecalhoComSeta titulo="Novo post" corDoTexto="#1c1c1c" margemBaixa={10}/>
 
       <ScrollView contentContainerStyle={estilo.content}>
         <View style={estilo.usuarioLinha}>

@@ -18,6 +18,7 @@ export default StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: 6,
+    marginTop: 15
   },
   tituloApp: { fontSize: 18, fontWeight: "600", color: "#111", textAlign: "center", flex: 1 },
   iconesDireita: { flexDirection: "row", alignItems: "center", gap: 6 },

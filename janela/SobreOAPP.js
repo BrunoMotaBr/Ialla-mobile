@@ -20,6 +20,14 @@ const SobreOAPP = () => {
                     <Text style={estilo.titulo}>Fabricante: </Text>
                     <Text style={estilo.valor}>Synthech</Text>
                 </View>
+                <View style={estilo.linha}>
+                    <Text style={estilo.titulo}>CNPJ: </Text>
+                    <Text style={estilo.valor}>11.111.111/0001-11</Text>
+                </View>
+                <View style={estilo.linha}>
+                    <Text style={estilo.titulo}>Contato: </Text>
+                    <Text style={estilo.valor}>Synthech.suporte@gmail.com</Text>
+                </View>
 
                 <View style={estilo.linha}>
                     <Text style={estilo.titulo}>Distribuição: </Text>
@@ -50,6 +58,7 @@ const estilo = StyleSheet.create({
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
+    marginBottom: 280
   },
 
   // bloco centralizado: logo + versão

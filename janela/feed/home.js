@@ -1,11 +1,12 @@
 import React, { useState, useCallback, useEffect, useMemo } from "react";
-import { View, Text, TextInput, FlatList, RefreshControl, TouchableOpacity } from "react-native";
+import { View, Image, TextInput, FlatList, RefreshControl, TouchableOpacity } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { MaterialCommunityIcons, Feather } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import estilo from "./feed.style";
-import { postsListar, storiesListar, postsLikedBy } from "../../src/services/api";
+// REMOVIDO: imports de serviços reais
+// import { postsListar, storiesListar, postsLikedBy } from "../../src/services/api";
 import { useAuth } from "../../context/AuthContext";
 
 import StoryBubble from "../../componentes/ui/StoryBubble";
@@ -14,8 +15,92 @@ import CommentsSheet from "../../componentes/ui/CommentsSheet";
 import StoryViewer from "../../componentes/ui/StoryViewer";
 
 import { useLocation } from "../../context/LocationContext";
+import { LogoPequena } from "../../componentes/ui/logo";
 
 const CHAVE_FLAG_PERMISSOES = "@ialla:first_home_permissions_v1";
+
+// ========================= MOCKS (offline) =========================
+// TODO(api): substituir todos os mocks por chamadas reais quando integrar
+const IMGS = [
+  "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200",
+  "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?q=80&w=1200",
+  "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200",
+  "https://images.unsplash.com/photo-1507878866276-a947ef722fee?q=80&w=1200",
+  "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1200",
+];
+
+function delay(ms = 500) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function mockStoriesListar({ viewer_id }) {
+  await delay(300);
+  const autores = [
+    { id: "u_alex", nome: "Alex", avatar_url: null },
+    { id: "u_pat", nome: "Pat", avatar_url: null },
+    { id: "u_jo", nome: "Jo", avatar_url: null },
+    { id: "u_maria", nome: "Maria", avatar_url: null },
+  ];
+  return {
+    itens: autores.map((a, idx) => ({
+      autor_id: a.id,
+      autor_nome: a.nome,
+      avatar_url: a.avatar_url,
+      segmentos: [
+        { _id: `${a.id}_s1`, imagem_url: IMGS[idx % IMGS.length], ja_visto: idx % 2 === 0 },
+        { _id: `${a.id}_s2`, imagem_url: IMGS[(idx + 1) % IMGS.length], ja_visto: false },
+      ],
+    })),
+  };
+}
+
+async function mockPostsListar({ page = 1, limit = 10 }) {
+  await delay(400);
+  const start = (page - 1) * limit;
+  const total = 24; // mock total
+  const count = Math.min(limit, Math.max(0, total - start));
+  const itens = Array.from({ length: count }).map((_, i) => {
+    const uid = `p_${start + i + 1}`;
+    return {
+      id: uid,
+      _id: uid,
+      uid,
+      autor_nome: ["Alex", "Pat", "Jo", "Maria"][(start + i) % 4],
+      autor_id: `u_${(start + i) % 4}`,
+      avatar_url: null,
+      imagem_url: IMGS[(start + i) % IMGS.length],
+      texto: `Post #${start + i + 1} — Este é um exemplo de conteúdo do feed para visualização offline.`,
+      curtidas: Math.floor(Math.random() * 100),
+      comentarios: [
+        {
+          id: `c_${uid}_1`,
+          autor_nome: "Convidado",
+          autor_id: "guest",
+          avatar_url: null,
+          texto: "Muito bom!",
+        },
+      ],
+    };
+  });
+  return { itens };
+}
+
+async function mockPostsLikedBy(viewerId) {
+  await delay(200);
+  // marca alguns posts como curtidos
+  return { ids: ["p_2", "p_5", "p_9", "p_12", "p_16"] };
+}
+
+async function mockStoryMarcarVisto(segId, viewerId) {
+  await delay(100);
+  return { ok: true };
+}
+
+async function mockPostsComentar(postId, payload) {
+  await delay(200);
+  return { ok: true, id: `c_${postId}_${Date.now()}` };
+}
+// ==================================================================
 
 export default function Home({ navigation }) {
   const { usuario } = useAuth();
@@ -41,6 +126,9 @@ export default function Home({ navigation }) {
   const [viewerVisivel, setViewerVisivel] = useState(false);
   const [viewerStartIndex, setViewerStartIndex] = useState(0);
 
+  // --- Estado da busca de perfis (somente UI / TODO de integração) ---
+  const [termoBusca, setTermoBusca] = useState("");
+
   const { pedirPermissao } = useLocation();
 
   // Permissões de localização (uma vez)
@@ -56,9 +144,9 @@ export default function Home({ navigation }) {
     })();
   }, [pedirPermissao]);
 
-  // ---- Carregadores ---------------------------------------------------------
+  // ---- Carregadores (usando MOCKS) ------------------------------------------
   const carregarStories = useCallback(async () => {
-    const st = await storiesListar({ viewer_id: viewerId });
+    const st = await mockStoriesListar({ viewer_id: viewerId }); // TODO(api): storiesListar
     const storiesAdaptados = (st?.itens || []).map((a) => ({
       id: a.autor_id,
       nome: a.autor_nome || a.autor_id,
@@ -85,7 +173,8 @@ export default function Home({ navigation }) {
       const LIMIT = 10;
       const page = Math.floor(novoOffset / LIMIT) + 1;
 
-      const [r, liked] = await Promise.all([postsListar({ page, limit: LIMIT }), postsLikedBy(viewerId)]);
+      // TODO(api): substituir por postsListar + postsLikedBy reais
+      const [r, liked] = await Promise.all([mockPostsListar({ page, limit: LIMIT }), mockPostsLikedBy(viewerId)]);
       const likedSet = new Set(liked?.ids || []);
 
       const itens = (r?.itens || []).map((p) => {
@@ -138,6 +227,15 @@ export default function Home({ navigation }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewerId]);
 
+  // ---- Busca de perfis (placeholder) ----------------------------------------
+  const buscarPerfis = useCallback(() => {
+    const termo = (termoBusca || "").trim();
+    if (!termo) return;
+    // TODO(api): GET /usuarios?search=<termo> para buscar perfis
+    // TODO(nav): navegar para "ResultadoBuscaPerfis" com { termo } ou abrir perfil direto se houver match exato
+    // Ex.: navigation.navigate("ResultadoBuscaPerfis", { termo });
+  }, [termoBusca /*, navigation*/]);
+
   // ---- UI handlers ----------------------------------------------------------
   const abrirStory = (item) => {
     if (item?.id === "add") {
@@ -164,8 +262,8 @@ export default function Home({ navigation }) {
       )
     );
     try {
-      const { storyMarcarVisto } = await import("../../src/services/api");
-      await storyMarcarVisto(segId, viewerId);
+      // TODO(api): storyMarcarVisto(segId, viewerId)
+      await mockStoryMarcarVisto(segId, viewerId);
     } catch {}
   };
 
@@ -178,9 +276,9 @@ export default function Home({ navigation }) {
     );
 
     try {
-      const { storyMarcarVisto } = await import("../../src/services/api");
+      // TODO(api): storyMarcarVisto para todos os segmentos
       const naoVistos = (alvo.seg || []).filter((s) => !s.visto);
-      await Promise.all(naoVistos.map((s) => storyMarcarVisto(s.id, viewerId)));
+      await Promise.all(naoVistos.map((s) => mockStoryMarcarVisto(s.id, viewerId)));
     } catch {}
   };
 
@@ -199,8 +297,8 @@ export default function Home({ navigation }) {
     if (!comentPostId || !texto) return;
 
     try {
-      const { postsComentar } = await import("../../src/services/api");
-      await postsComentar(comentPostId, {
+      // TODO(api): postsComentar(comentPostId, payload)
+      await mockPostsComentar(comentPostId, {
         autor_id: viewerId,
         texto,
         autor_nome: viewerNome,
@@ -220,6 +318,7 @@ export default function Home({ navigation }) {
       setComentarios((prev) => [...prev, novo]);
       setComentarioTexto("");
     } catch {
+      // fallback offline (mantém mesmo comportamento)
       const novo = {
         id: "c" + Date.now(),
         autor: viewerNome,
@@ -236,6 +335,7 @@ export default function Home({ navigation }) {
   };
 
   const curtirPost = (postId) => {
+    // TODO(api): enviar like/deslike ao backend
     setFeed((prev) =>
       prev.map((p) => {
         if (p.uid !== postId) return p;
@@ -256,13 +356,19 @@ export default function Home({ navigation }) {
   // ---- Render ----------------------------------------------------------------
   return (
     <View style={estilo.container}>
-      <Text style={estilosCompartilhados.tituloIALLA}>IALLA</Text>
+      <LogoPequena />
 
       <View style={estilosCompartilhados.caixaCabecalho}>
         <TextInput
           style={estilosCompartilhados.barraPesquisa}
-          placeholder="Pesquisar"
+          placeholder="Pesquisar perfis"
           placeholderTextColor={"#9E9E9E"}
+          value={termoBusca}
+          onChangeText={setTermoBusca}
+          returnKeyType="search"
+          onSubmitEditing={buscarPerfis}
+          // TODO(api): buscar perfis no backend enquanto digita (debounce) ou ao enviar
+          // TODO(nav): abrir tela de resultados de perfis / perfil do usuário selecionado
         />
         <View style={estilo.botao}>
           <TouchableOpacity onPress={() => navigation.navigate("Notificacoes")}>
@@ -299,9 +405,7 @@ export default function Home({ navigation }) {
         )}
         onEndReached={carregarMais}
         onEndReachedThreshold={0.5}
-        refreshControl={
-          <RefreshControl refreshing={atualizando} onRefresh={recarregarTudo} />
-        }
+        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={recarregarTudo} />}
         contentContainerStyle={estilo.feedList}
       />
 

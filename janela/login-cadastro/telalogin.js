@@ -6,26 +6,26 @@ import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
 import { EntradaTexto, estilos } from "../../componentes/ui/entradaDeTextoLoginCad";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import FundoInicial from "../../componentes/FundoInicial";
-import { useAuth } from "../../context/AuthContext";
 import { AntDesign, Feather } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || "").trim());
 
 export default function TelaLogin({ navigation }) {
-  const { login } = useAuth();
+  // REMOVIDO: const { login } = useAuth(); // TODO(auth): reativar quando integrar
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [open, setOpen] = useState(false);
   const [msgErro, setMsgErro] = useState("Falha no login!");
-  const [mostrarSenha, setMostrarSenha] = useState(false);
 
   function googleLogin() {
-    Linking.openURL(Linking.createURL("alterar-acesso/senha/ABC123"));
+    // TODO(auth): integrar Google Sign-In + troca por token no backend
+    Linking.openURL(Linking.createURL("auth/google/mock"));
   }
   function appleLogin() {
-    Linking.openURL(Linking.createURL("alterar-acesso/email/ABC123"));
+    // TODO(auth): integrar Apple Sign-In + troca por token no backend
+    Linking.openURL(Linking.createURL("auth/apple/mock"));
   }
 
   async function entrar() {
@@ -40,10 +40,13 @@ export default function TelaLogin({ navigation }) {
 
     try {
       setCarregando(true);
-      await login({ email: e, senha });
+      // TODO(auth): chamar backend para login com { email: e, senha }
+      // Ex.: await login({ email: e, senha });
+      // Em modo offline, apenas navega:
       navigation.replace("Menu");
     } catch (err) {
-      const apiMsg = err?.response?.data?.erro || err?.message || "Falha no login!";
+      // TODO(auth): usar mensagem real do backend
+      const apiMsg = "Falha no login!";
       setMsgErro(apiMsg);
       setOpen(true);
     } finally {
@@ -69,24 +72,15 @@ export default function TelaLogin({ navigation }) {
           keyboardType="email-address"
         />
 
-        <View style={{ position: "relative", maxWidth: "100%", minWidth: '80%'}}>
-          <EntradaTexto
-            placeholder="* * * * * * * * * "
-            aoMudarTexto={(t) => { setSenha(t); if (open) setOpen(false); }}
-            valor={senha}
-            rotulo="Senha"
-            seguro={!mostrarSenha}
-            autoCapitalize="none"
-          />
-
-          <Pressable
-            onPress={() => setMostrarSenha((v) => !v)}
-            hitSlop={10}
-            style={{ position: "absolute", right: 16, top: 38 }}
-          >
-            <Feather name={mostrarSenha ? "eye-off" : "eye"} size={20} color="#666" />
-          </Pressable>
-        </View>
+        <EntradaTexto
+          placeholder="* * * * * * * * * "
+          aoMudarTexto={(t) => { setSenha(t); if (open) setOpen(false); }}
+          valor={senha}
+          rotulo="Senha"
+          seguro
+          autoCapitalize="none"
+          mostrarOlhoSenha
+        />
 
         <TouchableOpacity
           style={{ alignSelf: "flex-end", paddingTop: 5 }}
@@ -112,7 +106,7 @@ export default function TelaLogin({ navigation }) {
 
         <BotaoGrande
           titulo="Continuar com o Google"
-          onPress={googleLogin}
+          onPress={googleLogin}  // TODO(auth): substituir por integração real
           claro
           imagem={require("../../assets/google_g_32px.png")}
         />
@@ -120,7 +114,7 @@ export default function TelaLogin({ navigation }) {
         <BotaoGrande
           titulo="Continuar com a Apple"
           iconeEsquerda={<AntDesign name="apple" size={28} color="#000" />}
-          onPress={appleLogin}
+          onPress={appleLogin}  // TODO(auth): substituir por integração real
           claro
         />
 

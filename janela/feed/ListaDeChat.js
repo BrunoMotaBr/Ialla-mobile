@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, TextInput, FlatList, RefreshControl, Aler
 import { Feather, Entypo, Ionicons } from "@expo/vector-icons";
 import estilo from "./feed.style";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
+import { LogoPequena } from "../../componentes/ui/logo";
 
 export default function ListaDeChat({ navigation }) {
   const [lista, setLista] = useState([]);
@@ -96,7 +97,7 @@ export default function ListaDeChat({ navigation }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#FFF" }}>
-      <Text style={estilosCompartilhados.tituloIALLA}>IALLA</Text>
+      <LogoPequena/>
 
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 16 }}>
         <TouchableOpacity onPress={() => navigation?.goBack?.()}>

@@ -2,13 +2,13 @@ import React, { useCallback, useEffect, useState, useMemo } from "react";
 import { View, Text, TouchableOpacity, FlatList, Image, ScrollView } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Feather } from "@expo/vector-icons";
-import estilo from "./detalheDoEvento.style"; // você pode ajustar o caminho depois
+import estilo from "./detalheDoEvento.style";
 
 export default function Cardapio() {
   const navigation = useNavigation();
   const { idEvento } = useRoute().params || {};
 
-  const [aba, setAba] = useState("comidas"); // comidas | bebidas
+  const [aba, setAba] = useState("comidas");
   const [itens, setItens] = useState([]);
 
   const carregar = useCallback(async () => {

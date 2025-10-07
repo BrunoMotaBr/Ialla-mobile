@@ -36,6 +36,7 @@ import DadosPessoais from "./configuracoes/dadosPessoais";
 import EditarPerfil from "./perfil/EditarPerfil";
 import Explorar from "./explorar";
 import DetalheDoEvento from "./detalhesDoEvento/DetalheEvento";
+import Cardapio from "./detalhesDoEvento/cardapio";
 import Confirmadas from "./detalhesDoEvento/confirmadas";
 import Perfil from "./perfil/Perfil";
 import Stories from "./feed/stories";
@@ -186,6 +187,7 @@ export default function Menu() {
         <Stack.Screen name="AltGenero" component={AltGenero} />
         <Stack.Screen name="AltDataNascimento" component={AltDataNascimento} />
         <Stack.Screen name="Bloqueados" component={Bloqueados} />
+        <Stack.Screen name="Cardapio" component={Cardapio} />
         <Stack.Screen name="ExcluirConta" component={ExcluirConta} />
         <Stack.Screen name="AntesDePartir" component={AntesDePartir} />
         <Stack.Screen name="FaleConosco" component={FaleConosco} />

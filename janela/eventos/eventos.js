@@ -4,10 +4,64 @@ import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import estiloExplorar from "./eventos.style";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import FiltroEventosModal from "./FiltroEventosModal";
+import { LogoPequena } from "../../componentes/ui/logo";
 
 const UI_OPCOES = ["Eu vou", "Talvez", "Não vou"];
 const MAP_API_TO_UI = { vou: "Eu vou", interessado: "Talvez", nao_vou: "Não vou" };
 const MAP_UI_TO_API = { "Eu vou": "vou", "Talvez": "interessado", "Não vou": "nao_vou" };
+
+// ========================= MOCKS (offline) =========================
+// TODO(api): substituir por chamadas reais quando integrar
+const CATEGORIAS = ["Show", "Festa", "Teatro", "Stand-up", "Workshop", "Festival"];
+const MODALIDADES = ["presencial", "online"];
+
+function gerarMocksEventos({ q = "", filtros = {}, total = 18 }) {
+  const itens = Array.from({ length: total }).map((_, i) => {
+    const id = `ev_${i + 1}`;
+    const cat = CATEGORIAS[i % CATEGORIAS.length];
+    const modalidade = MODALIDADES[i % MODALIDADES.length];
+    const preco = (i % 5 === 0) ? 0 : 20 + (i * 7) % 180; // alguns grátis
+    const distanciaKm = 1 + (i * 3) % 50;
+
+    return {
+      id,
+      titulo: `${cat} ${i + 1}`,
+      categoria: cat,
+      modalidade,
+      preco,
+      distanciaKm,
+      dataISO: `2025-10-${String((i % 28) + 1).padStart(2, "0")}T20:00:00`,
+      interesse: i % 6 === 0 ? "vou" : i % 6 === 1 ? "interessado" : i % 6 === 2 ? "nao_vou" : null,
+    };
+  });
+
+  // filtros simples no mock
+  let filtrados = itens;
+  const termo = (q || "").trim().toLowerCase();
+  if (termo) {
+    filtrados = filtrados.filter((ev) =>
+      ev.titulo.toLowerCase().includes(termo) || ev.categoria.toLowerCase().includes(termo)
+    );
+  }
+  if (filtros?.categorias?.length) {
+    const setCat = new Set(filtros.categorias);
+    filtrados = filtrados.filter((ev) => setCat.has(ev.categoria));
+  }
+  if (filtros?.modalidade?.length) {
+    const setMod = new Set(filtros.modalidade);
+    filtrados = filtrados.filter((ev) => setMod.has(ev.modalidade));
+  }
+  if (filtros?.distanciaKm) {
+    filtrados = filtrados.filter((ev) => ev.distanciaKm <= filtros.distanciaKm);
+  }
+  const min = filtros?.precoMin ? Number(filtros.precoMin) : null;
+  const max = filtros?.precoMax ? Number(filtros.precoMax) : null;
+  if (min != null && !Number.isNaN(min)) filtrados = filtrados.filter((ev) => ev.preco >= min);
+  if (max != null && !Number.isNaN(max)) filtrados = filtrados.filter((ev) => ev.preco <= max);
+
+  return filtrados;
+}
+// ==================================================================
 
 export default function Eventos() {
   const [busca, setBusca] = useState("");
@@ -25,7 +79,8 @@ export default function Eventos() {
 
   const carregar = useCallback(async () => {
     // TODO(api): buscar eventos da API com paginação e filtros
-    setLista([]);
+    const dados = gerarMocksEventos({ q: busca, filtros });
+    setLista(dados);
   }, [busca, filtros]);
 
   useEffect(() => { carregar(); }, [carregar]);
@@ -107,13 +162,15 @@ export default function Eventos() {
             <Text style={estiloExplorar.btnIconTxt}>Compartilhar</Text>
           </TouchableOpacity>
         </View>
+
+        {/* TODO(ui): exibir chips com {item.categoria}, {item.modalidade}, preço e distância */}
       </View>
     );
   };
 
   return (
     <View style={estiloExplorar.container}>
-      <Text style={estilosCompartilhados.tituloIALLA}>IALLA</Text>
+      <LogoPequena/>
 
       <View style={estiloExplorar.topo}>
         <TextInput
@@ -123,6 +180,7 @@ export default function Eventos() {
           value={busca}
           onChangeText={setBusca}
           onSubmitEditing={carregar}
+          // TODO(api): busca no backend com debounce
         />
         <TouchableOpacity style={estiloExplorar.topBtn} onPress={() => setFiltrosVisivel(true)}>
           <Feather name="sliders" size={16} color="#111" />
@@ -141,6 +199,11 @@ export default function Eventos() {
           await carregar();
           setAtualizando(false);
         }}
+        ListEmptyComponent={
+          <Text style={{ textAlign: "center", paddingVertical: 24, color: "#666" }}>
+            Nenhum evento encontrado nos mocks.
+          </Text>
+        }
       />
 
       <FiltroEventosModal

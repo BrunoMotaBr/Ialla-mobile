@@ -133,6 +133,7 @@ const estilo = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 12,
     fontSize: 13,
+    width: '80%',
     color: "#1F2937",
   },
 

@@ -7,7 +7,6 @@ import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
 import FundoInicial from '../../componentes/FundoInicial';
 import estilo from './login.style';
 import { AntDesign } from "@expo/vector-icons";
-import { api } from "../../src/services/api";
 
 const CadastroEmail = ({ navigation }) => {
   const [email, setEmail] = useState('');
@@ -38,21 +37,26 @@ const CadastroEmail = ({ navigation }) => {
       setCarregando(true);
       Keyboard.dismiss();
 
-      const { data } = await api.get("/usuarios/disponivel", {
-        params: { email: emailNormalizado }
-      });
+      // TODO(api): verificar disponibilidade do e-mail no backend (GET /usuarios/disponivel?email=...)
+      // TODO(api): se disponível -> navegar para 'Cadastro'
+      // TODO(api): se já cadastrado -> setOpen(true) para exibir alerta
 
-      if (data?.disponivel) {
-        navigation.navigate('Cadastro', { email: emailNormalizado });
-      } else {
-        setOpen(true);
-      }
+      navigation.navigate('Cadastro', { email: emailNormalizado }); // modo offline (sem API)
     } catch (e) {
-      Alert.alert("Erro", e?.response?.data?.erro || e?.message || "Falha ao verificar e-mail.");
+      Alert.alert("Erro", "Falha ao verificar e-mail."); // TODO(api): exibir mensagem vinda do backend
     } finally {
       setCarregando(false);
     }
   }, [emailValido, carregando, emailNormalizado, navigation]);
+
+  // TODO(auth): implementar login social (Google/Apple) via SDK apropriado e troca por token do backend
+  const continuarComGoogle = useCallback(() => {
+    Alert.alert("Google (offline)", "TODO(auth): integrar Google Sign-In.");
+  }, []);
+
+  const continuarComApple = useCallback(() => {
+    Alert.alert("Apple (offline)", "TODO(auth): integrar Apple Sign-In.");
+  }, []);
 
   return (
     <FundoInicial>
@@ -74,7 +78,7 @@ const CadastroEmail = ({ navigation }) => {
           placeholder="Digite seu Email"
           valor={email}
           aoMudarTexto={setEmail}
-          autoCapitalizar="none"            // <- compatível com seu componente
+          autoCapitalizar="none"
           keyboardType="email-address"
           onSubmitEditing={verificarEmailContinuarCadastro}
           returnKeyType="go"
@@ -94,6 +98,7 @@ const CadastroEmail = ({ navigation }) => {
           claro
           imagem={require("../../assets/google_g_32px.png")}
           desabilitado={carregando}
+          onPress={continuarComGoogle} // TODO(auth): substituir por integração real
         />
 
         <BotaoGrande
@@ -101,6 +106,7 @@ const CadastroEmail = ({ navigation }) => {
           iconeEsquerda={<AntDesign name="apple" size={28} color="#000" />}
           claro
           desabilitado={carregando}
+          onPress={continuarComApple} // TODO(auth): substituir por integração real
         />
 
         <View>
@@ -132,7 +138,7 @@ const CadastroEmail = ({ navigation }) => {
       </View>
 
       <AlertaEscolha
-        visivel={open}
+        visivel={open} // TODO(api): abrir este alerta quando backend indicar e-mail já cadastrado
         modo="ok"
         linhas={[
           "Cadastro:",

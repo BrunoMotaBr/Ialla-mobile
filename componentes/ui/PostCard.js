@@ -1,41 +1,37 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
 import { FontAwesome, MaterialIcons, MaterialCommunityIcons } from "@expo/vector-icons";
 import estilo from "../../janela/feed/feed.style";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
-import { api } from "../../src/services/api";               // <- API (ajuste caminho se preciso)
-import { useAuth } from "../../context/AuthContext";        // <- usuário logado
+
+// REMOVIDO: import da API e useAuth
+// import { api } from "../../src/services/api";
+// import { useAuth } from "../../context/AuthContext";
 
 export default function PostCard({
   item,
   menuAbertoId,
   onToggleMenu,
   onAbrirComentarios,
-  onCurtir, 
+  onCurtir,
 }) {
-  const { usuario } = useAuth();
-  const userId = String(
-    usuario?.usuario || usuario?.id || usuario?.email || "anon"
-  ).trim().toLowerCase();
-
   const [corBotao, setCorBotao] = useState("#1c1c1c");
-  React.useEffect(() => {
+
+  useEffect(() => {
     setCorBotao(item?._curtiuLocal ? "#FF0000" : "#1c1c1c");
   }, [item?._curtiuLocal]);
 
   async function curtida() {
-    const vaiCurtir = corBotao === "#1c1c1c";        
-    setCorBotao(vaiCurtir ? "#FF5555" : "#1c1c1c");  
-    onCurtir?.(item.uid);                            
+    const vaiCurtir = corBotao === "#1c1c1c";
+    // Otimista no UI
+    setCorBotao(vaiCurtir ? "#FF5555" : "#1c1c1c");
+    onCurtir?.(item.uid);
 
-    try {
-      const rota = vaiCurtir ? "like" : "unlike";
-      await api.post(`/posts/${item.uid}/${rota}`, { user_id: userId });
-    } catch (e) {
-      console.log("[LIKE ERRO]", e?.response?.status, e?.response?.data || e?.message);
-      setCorBotao(vaiCurtir ? "#1c1c1c" : "#FF5555");
-      onCurtir?.(item.uid);
-    }
+    // TODO(api): sincronizar like/unlike no backend
+    // endpoint sugerido: POST /posts/:id/like | /posts/:id/unlike
+    // body sugerido: { user_id }
+    // Em caso de erro, desfazer otimista:
+    // try { ... } catch { setCorBotao(vaiCurtir ? "#1c1c1c" : "#FF5555"); onCurtir?.(item.uid); }
   }
 
   return (
@@ -58,6 +54,7 @@ export default function PostCard({
 
         {menuAbertoId === item?.uid && (
           <View style={estilo.menuAcoesPost}>
+            {/* TODO(ui): ligar ações do menu quando integrar */}
             <TouchableOpacity style={estilosCompartilhados.botoesAcoesPosts}>
               <Text style={estilosCompartilhados.textoAcoesPosts}>Deixar de seguir</Text>
             </TouchableOpacity>
@@ -97,6 +94,7 @@ export default function PostCard({
           </TouchableOpacity>
 
           <TouchableOpacity>
+            {/* TODO(action): compartilhar post */}
             <MaterialIcons name="share" size={24} color="#000" />
           </TouchableOpacity>
         </View>

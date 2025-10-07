@@ -14,7 +14,33 @@ import { useRoute, useNavigation } from "@react-navigation/native";
 import estilo from "./perfil.style";
 import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "../../context/AuthContext";
-import { api } from "../../src/services/api";
+// REMOVIDO: chamada real
+// import { api } from "../../src/services/api";
+
+// ========================= MOCKS (offline) =========================
+// TODO(api): substituir por chamadas reais quando integrar
+const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
+
+const TOTAL_FOTOS = 36;
+function gerarMockFotos(offset = 0, limit = 12) {
+  const restante = Math.max(0, TOTAL_FOTOS - offset);
+  const qtd = Math.min(limit, restante);
+  return Array.from({ length: qtd }).map((_, i) => {
+    const idx = offset + i + 1;
+    return {
+      id: `f_${idx}`,
+      uri: `https://picsum.photos/seed/ialla_${idx}/600/600`,
+    };
+  });
+}
+
+async function mockUploadAvatar(fileLike) {
+  await delay(600);
+  // retorna uma URL qualquer para simular novo avatar
+  const seed = Math.floor(Math.random() * 70) + 1;
+  return { ok: true, avatar_url: `https://i.pravatar.cc/200?img=${seed}` };
+}
+// ==================================================================
 
 export default function Perfil() {
   const navigation = useNavigation();
@@ -60,12 +86,10 @@ export default function Perfil() {
   );
 
   const cidadeUF = useMemo(() => {
-    if (usuario?.cidade && usuario?.estado)
-      return `${usuario.cidade} - ${usuario.estado}`;
+    if (usuario?.cidade && usuario?.estado) return `${usuario.cidade} - ${usuario.estado}`;
     return usuario?.cidade || usuario?.estado || null;
   }, [usuario?.cidade, usuario?.estado]);
 
-  // ⚠️ IMPORTANTE: memoizar para não recriar [] a cada render
   const meusEstilos = useMemo(
     () => (Array.isArray(usuario?.estilos) ? usuario.estilos : []),
     [usuario?.estilos]
@@ -88,8 +112,10 @@ export default function Perfil() {
     if (Platform.OS === "web") {
       const resp = await fetch(pick.uri);
       const blob = await resp.blob();
+      // TODO(api): enviar File real via fetch/axios
       fd.append("arquivo", new File([blob], name, { type: mime }));
     } else {
+      // TODO(api): enviar { uri, name, type } via multipart
       fd.append("arquivo", { uri: pick.uri, name, type: mime });
     }
   }
@@ -106,10 +132,7 @@ export default function Perfil() {
         : await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (perm.status !== "granted") {
-      Alert.alert(
-        "Permissão negada",
-        "Conceda acesso à galeria para escolher uma foto."
-      );
+      Alert.alert("Permissão negada", "Conceda acesso à galeria para escolher uma foto.");
       return;
     }
 
@@ -127,63 +150,75 @@ export default function Perfil() {
     try {
       const fd = new FormData();
       await appendArquivo(fd, pick);
-      const headers =
-        Platform.OS === "web" ? {} : { "Content-Type": "multipart/form-data" };
-      const { data } = await api.put(`/usuarios/${uid}/avatar`, fd, { headers });
 
-      const novoAvatar = data?.avatar_url || null;
+      // TODO(api): PUT /usuarios/:uid/avatar (multipart/form-data)
+      // const headers = Platform.OS === "web" ? {} : { "Content-Type": "multipart/form-data" };
+      // const { data } = await api.put(`/usuarios/${uid}/avatar`, fd, { headers });
+      // const novoAvatar = data?.avatar_url || null;
+
+      const mock = await mockUploadAvatar(fd); // mock
+      const novoAvatar = mock?.avatar_url || null;
+
       if (typeof setUsuario === "function") {
         setUsuario((prev) => ({ ...(prev || {}), avatar_url: novoAvatar }));
       } else if (typeof refreshUsuario === "function") {
         try {
-          await refreshUsuario();
+          await refreshUsuario(); // TODO(api): atualizar contexto a partir do backend
         } catch {}
       }
-      Alert.alert("Pronto!", "Foto de perfil atualizada.");
+      Alert.alert("Pronto!", "Foto de perfil atualizada (modo offline).");
     } catch {
-      Alert.alert("Erro", "Não foi possível atualizar o avatar.");
+      Alert.alert("Erro", "Não foi possível atualizar o avatar (modo offline).");
     } finally {
       setSubindoAvatar(false);
     }
   }, [uid, setUsuario, refreshUsuario]);
 
-  // —— Carrega informações do perfil sem mexer no estilo —— //
+  // —— Carrega perfil e grid (mocks) —— //
   useEffect(() => {
     let vivo = true;
     (async () => {
       try {
         setCarregando(true);
 
-        if (tipo === "pessoal") {
-          const p = {
-            id: uid,
-            nome,
-            handle,
-            email,
-            avatarUrl,
-            cidadeUF,
-            estilos: meusEstilos,
-            status: usuario?.status || null,
-            seguidores: usuario?.seguidores ?? 0,
-            eventos: usuario?.eventos ?? 0,
-          };
+        // TODO(api): quando for "produtor" ou "usuario" (outro perfil), buscar pelo id
+        const p =
+          tipo === "pessoal"
+            ? {
+                id: uid,
+                nome,
+                handle,
+                email,
+                avatarUrl,
+                cidadeUF,
+                estilos: meusEstilos,
+                status: usuario?.status || null,
+                seguidores: usuario?.seguidores ?? 0,
+                eventos: usuario?.eventos ?? 0,
+              }
+            : {
+                id: id || "externo_1",
+                nome: "Produtor Exemplo",
+                handle: "@produtor",
+                email: null,
+                avatarUrl: null,
+                cidadeUF: "São Paulo - SP",
+                estilos: [],
+                status: null,
+                seguidores: 1280,
+                eventos: 42,
+              };
 
-          if (vivo) {
-            setPerfil(p);
-            // grid vazio por enquanto (mantendo layout)
-            setFotos([]);
-            setHasMais(false);
-          }
-        } else {
-          // Mantém como está (sem alterar estilo/fluxo dessa tela)
-          if (vivo) {
-            setPerfil(null);
-            setFotos([]);
-            setHasMais(false);
-          }
+        await delay(250);
+        const primeiraPagina = gerarMockFotos(0, 12);
+
+        if (vivo) {
+          setPerfil(p);
+          setFotos(primeiraPagina);
+          setHasMais(primeiraPagina.length < TOTAL_FOTOS);
         }
       } catch {
-        if (vivo) Alert.alert("Erro", "Não foi possível carregar o perfil.");
+        if (vivo) Alert.alert("Erro", "Não foi possível carregar o perfil (modo offline).");
       } finally {
         if (vivo) setCarregando(false);
       }
@@ -192,29 +227,21 @@ export default function Perfil() {
     return () => {
       vivo = false;
     };
-  }, [
-    tipo,
-    uid,
-    nome,
-    handle,
-    email,
-    avatarUrl,
-    cidadeUF,
-    meusEstilos,
-    usuario?.status,
-    usuario?.seguidores,
-    usuario?.eventos,
-  ]);
+  }, [tipo, id, uid, nome, handle, email, avatarUrl, cidadeUF, meusEstilos, usuario?.status, usuario?.seguidores, usuario?.eventos]);
 
   const carregarMais = useCallback(async () => {
     if (!hasMais || paginando) return;
     try {
       setPaginando(true);
-      // TODO(api): paginação (offset = fotos.length)
+      // TODO(api): paginação real (offset = fotos.length)
+      await delay(300);
+      const mais = gerarMockFotos(fotos.length, 12);
+      setFotos((prev) => [...prev, ...mais]);
+      setHasMais(prev => fotos.length + mais.length < TOTAL_FOTOS);
     } finally {
       setPaginando(false);
     }
-  }, [hasMais, paginando]);
+  }, [hasMais, paginando, fotos.length]);
 
   const abrirMenu = useCallback(() => {
     navigation.navigate("Configuracoes");
@@ -226,23 +253,28 @@ export default function Perfil() {
 
   const seguir = useCallback(() => {
     // TODO(api): seguir produtor/usuário
+    Alert.alert("Seguimento", "TODO(api): seguir usuário/produtor.");
   }, []);
 
   const abrirSeguidores = useCallback(() => {
     // TODO(nav): seguidores
-  }, []);
+    navigation.navigate("Seguidores", { idUsuario: perfil?.id });
+  }, [navigation, perfil?.id]);
 
   const abrirEventos = useCallback(() => {
     // TODO(nav): eventos
-  }, []);
+    navigation.navigate("EventosDoUsuario", { idUsuario: perfil?.id });
+  }, [navigation, perfil?.id]);
 
   const abrirBadges = useCallback(() => {
     // TODO(nav): badges
-  }, []);
+    navigation.navigate("Badges");
+  }, [navigation]);
 
   const abrirPost = useCallback((idPost) => {
     // TODO(nav): detalhe do post
-  }, []);
+    navigation.navigate("DetalhePost", { idPost });
+  }, [navigation]);
 
   const Header = useMemo(() => {
     if (!perfil) return null;
@@ -250,7 +282,6 @@ export default function Perfil() {
     return (
       <>
         <View style={estilo.topoLinha}>
-          {/* avatar clicável para trocar foto – estilos intactos */}
           <TouchableOpacity activeOpacity={0.8} onPress={trocarAvatar}>
             {perfil.avatarUrl ? (
               <Image source={{ uri: perfil.avatarUrl }} style={estilo.avatar} />
@@ -281,9 +312,7 @@ export default function Perfil() {
           </View>
         </View>
 
-        {!!perfil.status && (
-          <Text style={estilo.statusTxt}>Status: {perfil.status}</Text>
-        )}
+        {!!perfil.status && <Text style={estilo.statusTxt}>Status: {perfil.status}</Text>}
 
         <View style={estilo.metricasLinha}>
           <TouchableOpacity style={estilo.metrica} onPress={abrirSeguidores}>
@@ -305,17 +334,7 @@ export default function Perfil() {
         </View>
       </>
     );
-  }, [
-    perfil,
-    tipo,
-    trocarAvatar,
-    subindoAvatar,
-    editarPerfil,
-    abrirMenu,
-    abrirSeguidores,
-    abrirEventos,
-    abrirBadges,
-  ]);
+  }, [perfil, tipo, trocarAvatar, subindoAvatar, editarPerfil, abrirMenu, abrirSeguidores, abrirEventos, abrirBadges]);
 
   const renderItem = ({ item }) => (
     <TouchableOpacity
@@ -344,9 +363,7 @@ export default function Perfil() {
           columnWrapperStyle={estilo.gridRow}
           contentContainerStyle={estilo.lista}
           ListHeaderComponent={Header}
-          ListFooterComponent={
-            paginando ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null
-          }
+          ListFooterComponent={paginando ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
           onEndReachedThreshold={0.2}
           onEndReached={carregarMais}
         />

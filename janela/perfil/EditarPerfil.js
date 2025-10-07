@@ -1,28 +1,46 @@
-import React, { useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, Image, ScrollView } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import { View, Text, TouchableOpacity, Image, ScrollView, Alert } from "react-native";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import { EntradaTexto } from "../../componentes/ui/entradaDeTextoLoginCad";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import { Feather } from "@expo/vector-icons";
 import estilos from "./editarPerfil.style";
+import { useAuth } from "../../context/AuthContext";
 
+// Mocks simples
 const ITENS_EVENTOS = [
   { id: "e1", uri: null }, { id: "e2", uri: null }, { id: "e3", uri: null },
   { id: "e4", uri: null }, { id: "e5", uri: null }, { id: "e6", uri: null },
 ];
-
 const ITENS_BADGES = [
   { id: "b1" }, { id: "b2" }, { id: "b3" }, { id: "b4" },
   { id: "b5" }, { id: "b6" }, { id: "b7" }, { id: "b8" },
 ];
 
 export default function EditarPerfil() {
+  const { usuario, setUsuario } = useAuth();
+
+  // Preenche o form a partir do useAuth
+  const usuarioHandleSemArroba = useMemo(() => {
+    const h = usuario?.usuario || "";
+    return h.startsWith("@") ? h.slice(1) : h;
+  }, [usuario?.usuario]);
+
   const [form, setForm] = useState({
     nome: "",
     usuario: "",
     status: "",
     avatarUrl: null,
   });
+
+  useEffect(() => {
+    setForm({
+      nome: usuario?.nome || usuarioHandleSemArroba || "Usuário",
+      usuario: usuarioHandleSemArroba,
+      status: usuario?.status || "",
+      avatarUrl: usuario?.avatar_url || usuario?.avatarUrl || null,
+    });
+  }, [usuario?.nome, usuarioHandleSemArroba, usuario?.status, usuario?.avatar_url, usuario?.avatarUrl]);
 
   const [selecionadosEventos, setSelecionadosEventos] = useState([]);
   const [selecionadosBadges, setSelecionadosBadges] = useState([]);
@@ -37,6 +55,9 @@ export default function EditarPerfil() {
 
   const trocarAvatar = async () => {
     // TODO(picker): abrir galeria/câmera e setar avatarUrl
+    // Mock rápido: alterna para um avatar aleatório
+    const seed = Math.floor(Math.random() * 70) + 1;
+    setForm((f) => ({ ...f, avatarUrl: `https://i.pravatar.cc/200?img=${seed}` }));
   };
 
   const toggleEvento = (id) => {
@@ -52,7 +73,18 @@ export default function EditarPerfil() {
   };
 
   const salvar = async () => {
-    // TODO(api): salvar perfil, eventos selecionados e badges selecionadas
+    // TODO(api): salvar perfil, eventos selecionados e badges no backend
+    // Mock: atualiza contexto localmente
+    if (typeof setUsuario === "function") {
+      setUsuario((prev) => ({
+        ...(prev || {}),
+        nome: form.nome,
+        usuario: form.usuario, // manter sem '@' no contexto
+        status: form.status,
+        avatar_url: form.avatarUrl || null,
+      }));
+    }
+    Alert.alert("Pronto!", "Perfil atualizado (modo offline).");
   };
 
   const CartaoRetangular = ({ item, selecionado, onPress }) => (

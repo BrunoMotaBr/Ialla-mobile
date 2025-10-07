@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Platform } from "react-native";
+import { Feather } from "@expo/vector-icons";
 
 export function EntradaTexto({
   rotulo,
@@ -15,11 +16,40 @@ export function EntradaTexto({
   iconeEsquerda,
   iconeDireita,
   onPressIconeDireita,
+  mostrarOlhoSenha = false,         // << novo: ativa o olho quando for campo de senha
+  corOlho = "#666",
+  tamOlho = 20,
   estiloContainer,
   estiloRotulo,
   estiloEntrada,
   ...propsInput
 }) {
+  const [oculto, setOculto] = useState(seguro);
+  useEffect(() => setOculto(seguro), [seguro]);
+
+  const renderDireita = () => {
+    if (mostrarOlhoSenha && seguro) {
+      return (
+        <TouchableOpacity
+          onPress={() => setOculto((v) => !v)}
+          activeOpacity={0.7}
+          style={estilos.iconeDir}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel={oculto ? "Mostrar senha" : "Ocultar senha"}
+        >
+          <Feather name={oculto ? "eye" : "eye-off"} size={tamOlho} color={corOlho} />
+        </TouchableOpacity>
+      );
+    }
+
+    return !!iconeDireita ? (
+      <TouchableOpacity onPress={onPressIconeDireita} activeOpacity={0.7} style={estilos.iconeDir}>
+        {iconeDireita}
+      </TouchableOpacity>
+    ) : null;
+  };
+
   return (
     <View style={[estilos.container, estiloContainer]}>
       {!!rotulo && <Text style={[estilos.rotulo, estiloRotulo]}>{rotulo}</Text>}
@@ -34,17 +64,13 @@ export function EntradaTexto({
           placeholder={placeholder}
           placeholderTextColor="#9E9E9E"
           keyboardType={teclado}
-          secureTextEntry={seguro}
+          secureTextEntry={oculto}
           autoCapitalize={autoCapitalizar}
           style={[estilos.entrada, estiloEntrada]}
           {...propsInput}
         />
 
-        {!!iconeDireita && (
-          <TouchableOpacity onPress={onPressIconeDireita} activeOpacity={0.7} style={estilos.iconeDir}>
-            {iconeDireita}
-          </TouchableOpacity>
-        )}
+        {renderDireita()}
       </View>
 
       {!!erro ? (
@@ -57,7 +83,7 @@ export function EntradaTexto({
 }
 
 export const estilos = StyleSheet.create({
-  container: { maxWidth: "100%", minWidth: "80%"},
+  container: { maxWidth: "100%", minWidth: "80%" },
   rotulo: {
     color: "#1c1c1c",
     fontSize: 14,

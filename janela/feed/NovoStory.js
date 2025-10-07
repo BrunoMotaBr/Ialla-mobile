@@ -3,15 +3,12 @@ import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicat
 import { Camera as LegacyCamera, CameraView } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { Feather, Ionicons } from "@expo/vector-icons";
-import { storiesCriar } from "../../src/services/api";
 import { useAuth } from "../../context/AuthContext";
 
-// Constantes da API antiga (Legacy)
 const TYPE_BACK  = LegacyCamera?.Constants?.Type?.back  ?? LegacyCamera?.Type?.back  ?? "back";
 const TYPE_FRONT = LegacyCamera?.Constants?.Type?.front ?? LegacyCamera?.Type?.front ?? "front";
 
-// Detecta qual camera usar
-const isCameraView = !!CameraView; // nova API disponível?
+const isCameraView = !!CameraView;
 const CameraComp = isCameraView ? CameraView : LegacyCamera;
 
 function guessImageMime(uri, fallback = "image/jpeg") {
@@ -25,14 +22,14 @@ function guessImageMime(uri, fallback = "image/jpeg") {
 }
 
 export default function NovoStory({ navigation }) {
-  const { usuario } = useAuth();
+  const { usuario } = useAuth(); // TODO(auth): pode usar dados do usuário para envio real
   const cameraRef = useRef(null);
 
   const [temPermissaoCam, setTemPermissaoCam] = useState(null);
   const [carregando, setCarregando] = useState(true);
 
-  const [facing, setFacing] = useState("back"); // "back" | "front"
-  const [midiaSelecionada, setMidiaSelecionada] = useState(null); // {uri, mime}
+  const [facing, setFacing] = useState("back");
+  const [midiaSelecionada, setMidiaSelecionada] = useState(null);
   const [previewVisivel, setPreviewVisivel] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
@@ -48,7 +45,7 @@ export default function NovoStory({ navigation }) {
 
   const carregarDaGaleria = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images, // apenas imagens
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
       quality: 1,
       allowsEditing: false,
     });
@@ -84,21 +81,17 @@ export default function NovoStory({ navigation }) {
       if (!midiaSelecionada?.uri || enviando) return;
       setEnviando(true);
 
-      const autor_id = String(
-        usuario?.usuario || usuario?.id || usuario?.email || "anon"
-      ).trim().toLowerCase();
-      const autor_nome = usuario?.nome || usuario?.usuario || "Anônimo";
-      const avatar_url = usuario?.avatar_url || null;
+      // TODO(api): enviar arquivo selecionado para backend:
+      // const autor_id = String(usuario?.usuario || usuario?.id || usuario?.email || "anon").trim().toLowerCase();
+      // const autor_nome = usuario?.nome || usuario?.usuario || "Anônimo";
+      // const avatar_url = usuario?.avatar_url || null;
+      // await storiesCriar({
+      //   autor_id, autor_nome, avatar_url,
+      //   arquivoUri: midiaSelecionada.uri,
+      //   mime: midiaSelecionada.mime || "image/jpeg",
+      // });
 
-      await storiesCriar({
-        autor_id,
-        autor_nome,
-        avatar_url,
-        arquivoUri: midiaSelecionada.uri,
-        mime: midiaSelecionada.mime || "image/jpeg",
-      });
-
-      // limpa e sai da tela
+      Alert.alert("Story", "Story publicado (offline)."); // TODO(ui): substituir por feedback real
       setPreviewVisivel(false);
       setMidiaSelecionada(null);
       navigation.goBack();

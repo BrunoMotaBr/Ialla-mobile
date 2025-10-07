@@ -8,7 +8,6 @@ import { useState } from "react";
 import FundoInicial from "../../componentes/FundoInicial";
 import estilo from "./login.style";
 import { Feather } from "@expo/vector-icons";
-import { api } from "../../src/services/api";
 
 function SenhaHint() {
   const [visivel, setVisivel] = useState(false);
@@ -79,48 +78,38 @@ const Cadastro = ({ route, navigation }) => {
     setDtNascimento(formatado);
   }
 
-  async function irParaEstilosMusicais() {
-    try {
-      if (senha !== cSenha) {
-        Alert.alert("Atenção", "As senhas não conferem.");
-        return;
-      }
+  function irParaEstilosMusicais() {
+    // TODO(validacao): validar campos obrigatórios (nome, email, senha, confirmação, cpf, dtNascimento, estado, cidade).
+    // TODO(validacao): validar formato de CPF e data (DD/MM/AAAA).
+    // TODO(validacao): validar força da senha.
 
-      const generoAPI =
-        genero === "f" ? "feminino" :
-        genero === "m" ? "masculino" :
-        "prefiro_nao_informar";
-
-      const form = {
-        nome: (nome || "").trim(),
-        genero: generoAPI,
-        dtNascimento,                          // "DD/MM/AAAA"
-        cidade: (cidade || "").trim(),
-        cpf,                                   
-        estado: (estado || "").toString().toUpperCase(), // UF
-        senha,
-        cSenha,
-        email,
-        ...(sobreNome ? { sobreNome: (sobreNome || "").trim() } : {}),
-      };
-
-      const { data } = await api.post("/usuarios", form);
-
-      const usuarioId = data?.id || data?._id || data?.usuario?.id || data?.usuario?._id;
-      Alert.alert("Cadastro realizado", `Bem-vindo, ${nome || "usuário"}!`);
-      navigation.navigate("Estilos", { usuarioId });
-    } catch (e) {
-      const status = e?.response?.status;
-      const payload = e?.response?.data;
-      if (status === 400) {
-        const msgs = Array.isArray(payload?.detalhes) ? payload.detalhes.join("\n") : (payload?.erro || "Dados inválidos");
-        Alert.alert("Dados inválidos", msgs);
-      } else if (status === 409) {
-        Alert.alert(payload?.erro || "Conflito: já cadastrado.");
-      } else {
-        Alert.alert("Erro ao criar conta. Tente novamente.");
-      }
+    if (senha !== cSenha) {
+      Alert.alert("Atenção", "As senhas não conferem.");
+      return;
     }
+
+    const generoAPI =
+      genero === "f" ? "feminino" :
+      genero === "m" ? "masculino" :
+      "prefiro_nao_informar";
+
+    const form = {
+      nome: (nome || "").trim(),
+      genero: generoAPI,
+      dtNascimento,                          // "DD/MM/AAAA"
+      cidade: (cidade || "").trim(),
+      cpf,
+      estado: (estado || "").toString().toUpperCase(), // UF
+      senha,
+      cSenha,
+      email,
+      ...(sobreNome ? { sobreNome: (sobreNome || "").trim() } : {}),
+    };
+
+    // TODO(api): enviar `form` para POST /usuarios e obter `usuarioId` do backend.
+    const usuarioIdTemporario = "tmp-" + Date.now();
+    Alert.alert("Cadastro (offline)", `Bem-vindo, ${nome || "usuário"}!`); // TODO(ui): substituir por feedback do backend
+    navigation.navigate("Estilos", { usuarioId: usuarioIdTemporario });
   }
 
   return (
@@ -130,7 +119,7 @@ const Cadastro = ({ route, navigation }) => {
       <View style={{ alignItems: "center" }}>
         <EntradaTexto rotulo="Nome" valor={nome} aoMudarTexto={setNome} />
         <EntradaTexto rotulo="Sobrenome" valor={sobreNome} aoMudarTexto={setSobreNome} />
-        <EntradaTexto rotulo="CPF" valor={cpf} aoMudarTexto={setCpf} />
+        <EntradaTexto rotulo="CPF" valor={cpf} aoMudarTexto={setCpf} /> {/* TODO(validacao): máscara/validação de CPF */}
 
         <View>
           <Text style={estilo.textoClaro}>Gênero</Text>
@@ -183,7 +172,8 @@ const Cadastro = ({ route, navigation }) => {
             valor={senha}
             seguro
             autoCapitalizar="none"
-          />
+            mostrarOlhoSenha
+            />
           <SenhaHint />
         </View>
 
@@ -194,6 +184,7 @@ const Cadastro = ({ route, navigation }) => {
           valor={cSenha}
           seguro
           autoCapitalizar="none"
+          mostrarOlhoSenha
         />
 
         <BotaoGrande titulo="Cadastrar" onPress={irParaEstilosMusicais} />
