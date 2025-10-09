@@ -6,6 +6,12 @@ import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import { Feather } from "@expo/vector-icons";
 import estilos from "./editarPerfil.style";
 import { useAuth } from "../../context/AuthContext";
+import { LinearGradient } from "expo-linear-gradient";
+
+const coresTopo = ["#FF7A00", "#FFD400"];
+const inicioTopo = { x: 0, y: 0 };
+const fimTopo = { x: 1, y: 0 };
+
 
 // Mocks simples
 const ITENS_EVENTOS = [
@@ -116,7 +122,19 @@ export default function EditarPerfil() {
   return (
     <View style={estilos.tela}>
       <View style={estilos.topo}>
-        <CabecalhoComSeta margemBaixa={20} margemAlta={10} titulo="Editar perfil" />
+        <LinearGradient
+          colors={coresTopo}
+          start={inicioTopo}
+          end={fimTopo}
+          style={[estilos.topo, { height: 120, paddingHorizontal: 16 }]} // ajuste altura/padding
+        >
+         <CabecalhoComSeta 
+          margemBaixa={20} 
+          margemAlta={10} 
+          titulo="Editar perfil" />
+ 
+      </LinearGradient>
+       
       </View>
 
       <ScrollView contentContainerStyle={estilos.scrollConteudo} showsVerticalScrollIndicator={false}>

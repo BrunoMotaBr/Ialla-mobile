@@ -2,7 +2,9 @@ import { StyleSheet } from "react-native";
 
 export default StyleSheet.create({
   tela: { flex: 1, backgroundColor: "#fff" },
-  topo: { backgroundColor: "#1c1c1c", justifyContent: 'center'},
+
+  topo: { justifyContent: "center" },
+
   scrollConteudo: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
 
   avatarArea: { alignItems: "center", marginTop: 8, marginBottom: 16 },

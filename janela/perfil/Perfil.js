@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import {
   View,
   Text,
@@ -295,11 +296,11 @@ export default function Perfil() {
 
             {tipo === "pessoal" ? (
               <View style={estilo.botoesLinha}>
-                <TouchableOpacity style={estilo.btEditar} onPress={editarPerfil}>
-                  <Text style={estilo.btEditarTxt}>
-                    {subindoAvatar ? "Atualizando..." : "Editar perfil"}
-                  </Text>
-                </TouchableOpacity>
+                <BotaoGrande 
+                  style={{width: 150, height: 40}} 
+                  onPress={editarPerfil}
+                  titulo={subindoAvatar ? "Atualizando..." : "Editar perfil"}
+                />
                 <TouchableOpacity style={estilo.btMenu} onPress={abrirMenu}>
                   <Feather name="more-vertical" size={18} color="#111" />
                 </TouchableOpacity>

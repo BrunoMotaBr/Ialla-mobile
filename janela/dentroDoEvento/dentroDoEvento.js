@@ -4,6 +4,8 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { Feather } from "@expo/vector-icons";
 import estilo from "./dentroDoEvento.style";
 import { LogoPequena } from "../../componentes/ui/logo";
+import BotaoGrande from "../../componentes/ui/BotaoGrande";
+
 
 // ========================= MOCKS (offline) =========================
 // TODO(api): substituir por chamadas reais quando integrar
@@ -143,18 +145,20 @@ export default function DentroDoEvento({ navigation }) {
       <Text style={estilo.cardSub}>{item.local}</Text>
       <Text style={estilo.cardData}>{item.dataTexto}</Text>
 
-      <View style={{ flexDirection: "row", justifyContent: "space-around" }}>
-        <TouchableOpacity style={estilo.btDetalhes} onPress={() => verDetalhes(item)}>
-          <Text style={estilo.btDetalhesTxt}>Detalhes</Text>
-        </TouchableOpacity>
+      <View style={{ flexDirection: "row", justifyContent: "space-around", marginTop: 20 }}>
+        <BotaoGrande 
+          style={{width: 150, height: 40}}
+          titulo="Detalhes"
+          onPress={() => verDetalhes(item)}
+          claro
+        />
 
         {!item.usado && (
-          <TouchableOpacity
-            style={[estilo.btDetalhes, { backgroundColor: "#1C1C1C" }]}
+          <BotaoGrande
+            style={{width: 150, height: 40}}
             onPress={() => handleMostrarQRCode(item)}
-          >
-            <Text style={[estilo.btDetalhesTxt, { color: "#FFF" }]}>Mostrar QRCode</Text>
-          </TouchableOpacity>
+            titulo="Mostrar QRCode"
+          />
         )}
       </View>
     </View>

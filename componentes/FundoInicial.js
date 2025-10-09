@@ -21,7 +21,6 @@ export default function FundoInicial({
   return (
     <ConteudoBase showsHorizontalScrollIndicator={false} style={[styles.container, estiloContainer]}>
       <View>
-        {/* topo com degradê ou cor sólida */}
         {usarGradienteTopo ? (
           <LinearGradient
             colors={coresTopo}

@@ -30,7 +30,6 @@ const estilo = StyleSheet.create({
   botaoCorAlt: {
     width: TAM_ICON_BTN,
     height: TAM_ICON_BTN,
-    backgroundColor: "#dee1e7",
     borderRadius: RAD,
     justifyContent: "center",
     alignItems: "center",
