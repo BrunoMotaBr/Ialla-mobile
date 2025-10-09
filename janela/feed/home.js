@@ -400,7 +400,7 @@ export default function Home({ navigation }) {
         <View style={estilo.botaoCorAlt}>
           <TouchableOpacity onPress={() => navigation.navigate("ListaDeChat")}>
             <GradientMask focused={focused} size={26}>
-              <MaterialCommunityIcons name="menu" size={26} color="#FFFFFF" />
+              <Feather name="message-circle" size={26} color="#dee1e7" />
             </GradientMask>
           </TouchableOpacity>
         </View>

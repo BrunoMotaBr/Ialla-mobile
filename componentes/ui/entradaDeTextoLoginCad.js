@@ -83,7 +83,7 @@ export function EntradaTexto({
 }
 
 export const estilos = StyleSheet.create({
-  container: { maxWidth: "100%", minWidth: "80%" },
+  container: { maxWidth: "90%", minWidth: "80%", zIndex: 0 },
   rotulo: {
     color: "#1c1c1c",
     fontSize: 14,
@@ -114,9 +114,10 @@ export const estilos = StyleSheet.create({
     paddingVertical: Platform.OS === "ios" ? 12 : 0,
     includeFontPadding: false,
     textAlignVertical: "center",
+    zIndex: 0
   },
   iconeEsq: { marginRight: 8 },
-  iconeDir: { marginLeft: 8 },
+  iconeDir: { marginLeft: 207 },
   msgErro: { marginTop: 6, color: "#D32F2F", fontSize: 12 },
   msgDica: { marginTop: 6, color: "#757575", fontSize: 12 },
 });

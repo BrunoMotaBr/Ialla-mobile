@@ -16,7 +16,7 @@ function SenhaHint() {
   const toggle = () => setVisivel((v) => !v);
 
   return (
-    <View style={{ alignSelf: "flex-start", marginTop: 6, position: "absolute", top: 70 }}>
+    <View style={{ alignSelf: "flex-start", marginTop: 6, position: "absolute", top: -5, left: 50 }}>
       <Pressable
         onHoverIn={show}
         onHoverOut={hide}
@@ -26,7 +26,7 @@ function SenhaHint() {
       >
         <Feather name="info" size={16} color="#666" />
         {visivel && (
-          <View style={{ backgroundColor: "#111", paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, maxWidth: 300 }}>
+          <View style={{ backgroundColor: "#111", paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, maxWidth: 280, zIndex: 2 }}>
             <Text style={{ color: "#fff", fontSize: 12, lineHeight: 16 }}>
               Sua senha deve conter no mínimo 8 caracteres, incluindo letras maiúsculas,
               minúsculas, números e caractere especial.
@@ -43,11 +43,11 @@ const Cadastro = ({ route, navigation }) => {
 
   const [nome, setNome] = useState("");
   const [sobreNome, setSobreNome] = useState("");
-  const [genero, setGenero] = useState("");               // "f" | "m" | "o"
+  const [genero, setGenero] = useState("");             
   const [dtNascimento, setDtNascimento] = useState("");
   const [cidade, setCidade] = useState("");
   const [cpf, setCpf] = useState("");
-  const [estado, setEstado] = useState(null);             // UF selecionada
+  const [estado, setEstado] = useState(null);            
   const [senha, setSenha] = useState("");
   const [cSenha, setCSenha] = useState("");
 
@@ -154,17 +154,18 @@ const Cadastro = ({ route, navigation }) => {
             placeholder="Selecione a UF"
             style={[estilos.campo, { marginBottom: 7 }]}
             modalTitle="Escolha seu estado"
-            modalProps={{ animationType: "slide", transparent: true, presentationStyle: "overFullScreen" }}
+            modalProps={{ animationType: "slide", transparent: false, presentationStyle: "overFullScreen" }}
             modalContentContainerStyle={{
-              flex: 1, backgroundColor: "rgba(255, 255, 255, 0.5)", justifyContent: "center",
-              padding: 16, top: 110, borderTopLeftRadius: 56, borderTopRightRadius: 0,
+              flex: 1, backgroundColor: "rgba(255, 255, 255)", justifyContent: "center",
+              padding: 16, top: 0, borderTopLeftRadius: 56, borderTopRightRadius: 0,
             }}
             listItemContainerStyle={{ paddingVertical: 6 }}
             listItemLabelStyle={{ fontSize: 16 }}
           />
         </View>
 
-        <View style={{ position: "relative", width: "100%", marginBottom: 40 }}>
+        <View style={{ position: "relative", width: "100%", marginLeft: 35}}>
+          
           <EntradaTexto
             rotulo="Senha"
             placeholder="* * * * * * *"
@@ -173,6 +174,7 @@ const Cadastro = ({ route, navigation }) => {
             seguro
             autoCapitalizar="none"
             mostrarOlhoSenha
+            style={{zIndex: 0}}
             />
           <SenhaHint />
         </View>
