@@ -108,6 +108,7 @@ const estilos = StyleSheet.create({
     overflow: "hidden", 
     justifyContent: "center",
     alignItems: "center",
+    alignSelf: 'center',
     marginTop: 12,
     marginBottom: 12,
   },

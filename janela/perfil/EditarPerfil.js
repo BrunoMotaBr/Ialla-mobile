@@ -51,12 +51,6 @@ export default function EditarPerfil() {
   const [selecionadosEventos, setSelecionadosEventos] = useState([]);
   const [selecionadosBadges, setSelecionadosBadges] = useState([]);
 
-  const podeSalvar = useMemo(() => {
-    const nomeOk = (form.nome || "").trim().length >= 2;
-    const usuarioOk = (form.usuario || "").trim().length >= 2;
-    return nomeOk && usuarioOk;
-  }, [form]);
-
   const setCampo = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   const trocarAvatar = async () => {
@@ -202,7 +196,6 @@ export default function EditarPerfil() {
         <BotaoGrande
           titulo="Salvar"
           onPress={salvar}
-          desabilitado={!podeSalvar}
           estiloBotao={estilos.btnSalvar}
         />
 

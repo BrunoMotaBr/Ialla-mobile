@@ -19,15 +19,26 @@ import { LogoPequena } from "../../componentes/ui/logo";
 
 const CHAVE_FLAG_PERMISSOES = "@ialla:first_home_permissions_v1";
 
-// ========================= MOCKS (offline) =========================
-// TODO(api): substituir todos os mocks por chamadas reais quando integrar
+/* ========================= MOCKS (offline) =========================
+   TODO(api): substituir todos os mocks por chamadas reais quando integrar
+*/
 const IMGS = [
   "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200",
   "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?q=80&w=1200",
-  "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200",
   "https://images.unsplash.com/photo-1507878866276-a947ef722fee?q=80&w=1200",
   "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1200",
+  "https://images.unsplash.com/photo-1494172961521-33799ddd43a5?q=80&w=1200",
 ];
+
+/* Avatares de perfis (mock) */
+const AVATARES = {
+  u_alex:  "https://i.pravatar.cc/150?img=11",
+  u_pat:   "https://i.pravatar.cc/150?img=22",
+  u_jo:    "https://i.pravatar.cc/150?img=33",
+  u_maria: "https://i.pravatar.cc/150?img=44",
+};
+/* Avatar genérico para convidados/comentários mock */
+const AVATAR_CONVIDADO = "https://i.pravatar.cc/150?img=5";
 
 function delay(ms = 500) {
   return new Promise((r) => setTimeout(r, ms));
@@ -36,10 +47,10 @@ function delay(ms = 500) {
 async function mockStoriesListar({ viewer_id }) {
   await delay(300);
   const autores = [
-    { id: "u_alex", nome: "Alex", avatar_url: null },
-    { id: "u_pat", nome: "Pat", avatar_url: null },
-    { id: "u_jo", nome: "Jo", avatar_url: null },
-    { id: "u_maria", nome: "Maria", avatar_url: null },
+    { id: "u_alex",  nome: "Alex",  avatar_url: AVATARES["u_alex"]  },
+    { id: "u_pat",   nome: "Pat",   avatar_url: AVATARES["u_pat"]   },
+    { id: "u_jo",    nome: "Jo",    avatar_url: AVATARES["u_jo"]    },
+    { id: "u_maria", nome: "Maria", avatar_url: AVATARES["u_maria"] },
   ];
   return {
     itens: autores.map((a, idx) => ({
@@ -59,15 +70,20 @@ async function mockPostsListar({ page = 1, limit = 10 }) {
   const start = (page - 1) * limit;
   const total = 24; // mock total
   const count = Math.min(limit, Math.max(0, total - start));
+  const nomes = ["Alex", "Pat", "Jo", "Maria"];
+  const ids   = ["u_alex", "u_pat", "u_jo", "u_maria"];
+
   const itens = Array.from({ length: count }).map((_, i) => {
+    const idxAutor = (start + i) % 4;
+    const autorId  = ids[idxAutor];
     const uid = `p_${start + i + 1}`;
     return {
       id: uid,
       _id: uid,
       uid,
-      autor_nome: ["Alex", "Pat", "Jo", "Maria"][(start + i) % 4],
-      autor_id: `u_${(start + i) % 4}`,
-      avatar_url: null,
+      autor_nome: nomes[idxAutor],
+      autor_id: autorId,
+      avatar_url: AVATARES[autorId] || null,
       imagem_url: IMGS[(start + i) % IMGS.length],
       texto: `Post #${start + i + 1} — Este é um exemplo de conteúdo do feed para visualização offline.`,
       curtidas: Math.floor(Math.random() * 100),
@@ -76,7 +92,7 @@ async function mockPostsListar({ page = 1, limit = 10 }) {
           id: `c_${uid}_1`,
           autor_nome: "Convidado",
           autor_id: "guest",
-          avatar_url: null,
+          avatar_url: AVATAR_CONVIDADO,
           texto: "Muito bom!",
         },
       ],
@@ -120,17 +136,18 @@ async function mockPostsComentar(postId, payload) {
   await delay(200);
   return { ok: true, id: `c_${postId}_${Date.now()}` };
 }
-// ==================================================================
+/* ================================================================== */
 
 export default function Home({ navigation }) {
   const { usuario } = useAuth();
   const focused = useIsFocused();
+
   const viewerId = useMemo(
     () => String(usuario?.usuario || usuario?.id || usuario?.email || "anon").trim().toLowerCase(),
     [usuario]
   );
   const viewerNome = usuario?.nome || usuario?.usuario || "Anônimo";
-  const viewerAvatar = usuario?.avatar_url || usuario?.avatarUrl || null;
+  const viewerAvatar = usuario?.avatar_url || usuario?.avatarUrl || "https://i.pravatar.cc/150?img=12";
 
   const [stories, setStories] = useState([]);
   const [feed, setFeed] = useState([]);
@@ -202,7 +219,7 @@ export default function Home({ navigation }) {
         return {
           uid,
           autor: p.autor_nome || p.autor_id,
-          avatar: p.avatar_url || null,
+          avatar: p.avatar_url || null, // << agora vem preenchido do mock
           imagem: p.imagem_url || null,
           texto: p.texto || "",
           tempo: "",
@@ -211,7 +228,7 @@ export default function Home({ navigation }) {
           comentarios: (p.comentarios || []).map((c) => ({
             id: c.id,
             autor: c.autor_nome || c.autor_id,
-            avatar: c.avatar_url || null,
+            avatar: c.avatar_url || AVATAR_CONVIDADO, // << preenchido
             texto: c.texto,
             tempo: "",
           })),
@@ -387,8 +404,6 @@ export default function Home({ navigation }) {
           onChangeText={setTermoBusca}
           returnKeyType="search"
           onSubmitEditing={buscarPerfis}
-          // TODO(api): buscar perfis no backend enquanto digita (debounce) ou ao enviar
-          // TODO(nav): abrir tela de resultados de perfis / perfil do usuário selecionado
         />
         <View style={estilo.botao}>
           <TouchableOpacity onPress={() => navigation.navigate("Notificacoes")}>

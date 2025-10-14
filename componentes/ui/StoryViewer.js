@@ -4,7 +4,6 @@ import {
 } from "react-native";
 import styles from "../../estilo/style";
 
-
 const DURACAO_MS = 5000;
 
 export default function StoryViewer({
@@ -17,9 +16,7 @@ export default function StoryViewer({
 }) {
   const [idxPessoa, setIdxPessoa] = useState(startIndex);
   const [idxSeg, setIdxSeg] = useState(0);
-
   const [pausado, setPausado] = useState(false);
-
   const prog = useRef(new Animated.Value(0)).current;
 
   const pessoa = stories?.[idxPessoa];
@@ -37,7 +34,7 @@ export default function StoryViewer({
     if (atual?.imagem) Image.prefetch(atual.imagem).catch(() => {});
     const proxSeg = segs[idxSeg + 1];
     if (proxSeg?.imagem) Image.prefetch(proxSeg.imagem).catch(() => {});
-    const proxPessoa = stories[idxPessoa + 1];
+    const proxPessoa = stories?.[idxPessoa + 1];
     if (proxPessoa?.seg?.[0]?.imagem) Image.prefetch(proxPessoa.seg[0].imagem).catch(() => {});
   }, [visible, idxPessoa, idxSeg, segs, stories, atual]);
 
@@ -69,7 +66,7 @@ export default function StoryViewer({
   const proximo = () => {
     if (idxSeg < segs.length - 1) {
       setIdxSeg((v) => v + 1);
-    } else if (idxPessoa < stories.length - 1) {
+    } else if (idxPessoa < (stories?.length ?? 0) - 1) {
       setIdxPessoa((v) => v + 1);
       setIdxSeg(0);
     } else {
@@ -82,7 +79,7 @@ export default function StoryViewer({
       setIdxSeg((v) => v - 1);
     } else if (idxPessoa > 0) {
       const novoIdxPessoa = idxPessoa - 1;
-      const ultSeg = (stories[novoIdxPessoa]?.seg?.length ?? 1) - 1;
+      const ultSeg = (stories?.[novoIdxPessoa]?.seg?.length ?? 1) - 1;
       setIdxPessoa(novoIdxPessoa);
       setIdxSeg(Math.max(ultSeg, 0));
     } else {
@@ -94,16 +91,16 @@ export default function StoryViewer({
 
   const barras = useMemo(() => {
     return (segs || []).map((_, i) => {
-      if (i < idxSeg) return 1;      
-      if (i === idxSeg) return prog; 
-      return 0;                      
+      if (i < idxSeg) return 1;                
+      if (i === idxSeg) return prog;            
+      return 0;                                 
     });
   }, [segs, idxSeg, prog]);
 
   if (!visible) return null;
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="fade" transparent={false} onRequestClose={onClose}>
       <View style={styles.wrapper}>
         <SafeAreaView />
 
@@ -126,6 +123,14 @@ export default function StoryViewer({
         </View>
 
         <View style={styles.areaToque}>
+          {atual?.imagem ? (
+            <Image source={{ uri: atual.imagem }} style={styles.midia} resizeMode="cover" />
+          ) : (
+            <View style={[styles.midia, { alignItems: "center", justifyContent: "center" }]}>
+              <Text style={{ color: "#fff" }}>Sem mídia</Text>
+            </View>
+          )}
+
           <Pressable style={styles.toqueEsq} onPress={anterior} />
 
           <Pressable
@@ -133,22 +138,16 @@ export default function StoryViewer({
             onLongPress={() => setPausado(true)}
             onPressOut={() => setPausado(false)}
             onPress={toqueCentro}
-          >
-            {atual?.imagem ? (
-              <Image source={{ uri: atual.imagem }} style={styles.midia} resizeMode="cover" />
-            ) : (
-              <View style={[styles.midia, { alignItems: "center", justifyContent: "center" }]}>
-                <Text style={{ color: "#fff" }}>Sem mídia</Text>
-              </View>
-            )}
-
-            <View style={styles.topInfo}>
-              <Text style={styles.nomeStory}>{pessoa?.nome ?? ""}</Text>
-              <Pressable onPress={onClose}><Text style={styles.fechar}>✕</Text></Pressable>
-            </View>
-          </Pressable>
+          />
 
           <Pressable style={styles.toqueDir} onPress={toqueCentro} />
+
+          <View style={styles.topInfo}>
+            <Text style={styles.nomeStory}>{pessoa?.nome ?? ""}</Text>
+            <Pressable onPress={onClose} style={styles.fecharBotao}>
+              <Text style={styles.fechar}>✕</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </Modal>

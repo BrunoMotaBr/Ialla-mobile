@@ -33,6 +33,7 @@ const estilo = StyleSheet.create({
     marginTop: 150,
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 100
   },
 });
 

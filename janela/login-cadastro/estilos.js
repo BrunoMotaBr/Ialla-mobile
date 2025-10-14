@@ -35,7 +35,7 @@ const Estilos = ({ navigation, route }) => {
     );
   };
 
-  const podeContinuar = selecionadas.length >= MIN_SELECOES;
+  const [podeContinuar, setPodeContinuar] = useState(selecionadas.length >= MIN_SELECOES);
 
   const itensSelecionados = useMemo(
     () => DADOS_CATEGORIAS.filter((c) => selecionadas.includes(c.id)),
@@ -49,6 +49,7 @@ const Estilos = ({ navigation, route }) => {
     if (!podeContinuar || !dica) {
       Alert.alert("Dica", `Escolha pelo menos ${MIN_SELECOES} categorias para personalizar melhor seu feed.`);
       setDica(true)
+      setPodeContinuar(true)
       return;
     }
     navigation.navigate("Menu");
@@ -82,16 +83,15 @@ const Estilos = ({ navigation, route }) => {
           })}
         </View>
 
-        <View style={{marginBottom: 100}}>
-          <BotaoGrande
-            onPress={aoConfirmar}
-            titulo={
-              podeContinuar
-                ? `Continuar (${selecionadas.length}/${MAX_SELECOES})`
-                : `Pular`
-            }
-          />
-        </View>
+        
+        <BotaoGrande
+          onPress={aoConfirmar}
+          titulo={
+            podeContinuar
+              ? `Continuar (${selecionadas.length}/${MAX_SELECOES})`
+              : `Pular`
+          }
+        />
       </View>
     </FundoInicial>
   );

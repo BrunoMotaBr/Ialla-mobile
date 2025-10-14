@@ -11,6 +11,15 @@ const AltDataNascimento = () => {
     const [open, setOpen] = useState(false);
     const [carregando, setCarregando] = useState(false);
     
+    function dtFormatacao(n) {
+        let dataLimpa = (n || "").replace(/\D/g, "");
+        let formatado = "";
+        for (let i = 0; i < dataLimpa.length && i < 8; i++) {
+        if (i > 0 && i % 2 === 0 && i < 6) formatado += "/";
+        formatado += dataLimpa[i];
+        }
+        setDataNascimento(formatado);
+    }
 
     function enviar(){
         setOpen(true);
@@ -34,7 +43,7 @@ const AltDataNascimento = () => {
                     <EntradaTexto
                         rotulo="Data de nascimento"
                         valor={dataNascimento}
-                        aoMudarTexto={setDataNascimento}
+                        aoMudarTexto={dtFormatacao}
                     /> 
                             
                     <BotaoGrande
@@ -50,7 +59,6 @@ const AltDataNascimento = () => {
                         linhas={[
                             "Sua data de nascimento foi alterada com sucesso."]}
                         onEscolha={(res) => {
-                            // res === "ok"
                             setOpen(false);
                         }}
                     />

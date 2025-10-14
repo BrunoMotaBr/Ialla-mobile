@@ -125,9 +125,9 @@ const Cadastro = ({ route, navigation }) => {
           <Text style={estilo.textoClaro}>Gênero</Text>
           <RadioButton.Group style={estilos.campo} onValueChange={setGenero} value={genero}>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <RadioButton value="f" /><Text style={{ color: "#888888" }}>Feminino</Text>
-              <RadioButton value="m" /><Text style={{ color: "#888888", marginLeft: 8 }}>Masculino</Text>
-              <RadioButton value="o" /><Text style={{ color: "#888888", marginLeft: 8 }}>Prefiro não dizer</Text>
+              <RadioButton value="f" /><Text style={{ color: "#888888", fontSize: 13.4  }}>Feminino</Text>
+              <RadioButton value="m" /><Text style={{ color: "#888888", fontSize: 13.4 }}>Masculino</Text>
+              <RadioButton value="o" /><Text style={{ color: "#888888", fontSize: 13.4 }}>Prefiro não dizer</Text>
             </View>
           </RadioButton.Group>
         </View>
@@ -152,7 +152,8 @@ const Cadastro = ({ route, navigation }) => {
             setValue={setEstado}
             setItems={setEstados}
             placeholder="Selecione a UF"
-            style={[estilos.campo, { marginBottom: 7 }]}
+            placeholderStyle={{color: '#888888'}}
+            style={[estilos.campo, { marginBottom: 7}]}
             modalTitle="Escolha seu estado"
             modalProps={{ animationType: "slide", transparent: false, presentationStyle: "overFullScreen" }}
             modalContentContainerStyle={{

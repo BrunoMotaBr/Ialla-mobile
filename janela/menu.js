@@ -8,7 +8,6 @@ import {
   AntDesign,
   Feather,
   Ionicons,
-  MaterialCommunityIcons,
 } from "@expo/vector-icons";
 import { SquareUser } from "lucide-react-native";
 import MaskedView from "@react-native-masked-view/masked-view";
@@ -39,7 +38,6 @@ import DetalheDoEvento from "./detalhesDoEvento/DetalheEvento";
 import Cardapio from "./detalhesDoEvento/cardapio";
 import Confirmadas from "./detalhesDoEvento/confirmadas";
 import Perfil from "./perfil/Perfil";
-import Stories from "./feed/stories";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -196,7 +194,6 @@ export default function Menu() {
         <Stack.Screen name="DetalheDoEvento" component={DetalheDoEvento} />
         <Stack.Screen name="Confirmadas" component={Confirmadas} />
         <Stack.Screen name="Configuracoes" component={Configuracoes} />
-        <Stack.Screen name="Stories" component={Stories} />
         <Stack.Screen name="EditarPerfil" component={EditarPerfil} />
         <Stack.Screen name="QRCode" component={QRCode} options={{ headerShown: true, title: "" }} />
         <Stack.Screen name="ListaDeChat" component={ListaDeChat} />

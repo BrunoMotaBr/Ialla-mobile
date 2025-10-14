@@ -67,16 +67,16 @@ const estilosCompartilhados = StyleSheet.create({
     marginTop: 25,
     paddingVertical: 10
   },
-  caixaCabecalho:{flexDirection: 'row', justifyContent: 'center'},
+  caixaCabecalho:{flexDirection: 'row', justifyContent: 'center', marginLeft: 20},
   barraPesquisa:{
-    borderWidth: 1,
-    borderColor: '#7E869E',
+    borderWidth: 0.5,
+    borderColor: '#9F98AF',
     borderStyle: 'solid',
     borderRadius: 8,
     paddingHorizontal: 20,
     paddingVertical: 10, 
-    marginHorizontal: 10,
-    width: 240
+    marginHorizontal: 7,
+    width: 240,
   },
 })
 

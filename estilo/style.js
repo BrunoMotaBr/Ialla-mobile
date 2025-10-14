@@ -4,7 +4,6 @@ import { StyleSheet } from "react-native";
 const AV = 86;      // avatar perfil
 const AVT = 96;     // avatar edição
 
-
 export default StyleSheet.create({
   /* --------- EXPLORAR --------- */
   titulo: { fontSize: 20, fontWeight: "700", marginBottom: 8 },
@@ -62,6 +61,7 @@ export default StyleSheet.create({
   },
   img: { width: 72, height: 72, borderRadius: 8, backgroundColor: "#ddd" },
   info: { flex: 1 },
+  // OBS: chave 'titulo' repetida propositalmente para compatibilidade com telas antigas
   titulo: { fontWeight: "700" },
   meta: { color: "#555", fontSize: 12, marginTop: 2 },
   unsave: {
@@ -71,8 +71,6 @@ export default StyleSheet.create({
   unsaveTxt: { color: "#fff", fontWeight: "700", fontSize: 12 },
   empty: { textAlign: "center", marginTop: 24, color: "#666" },
 
- 
-  
   /* --------- MEUS EVENTOS --------- */
   tabs: { flexDirection: "row", gap: 8, marginBottom: 12 },
   tab: {
@@ -161,6 +159,7 @@ export default StyleSheet.create({
     borderRadius: 12, padding: 12, marginBottom: 12,
   },
   label: { fontSize: 12, color: "#666", marginBottom: 6, marginTop: 8 },
+  // OBS: chave 'input' repetida propositalmente para compatibilidade com telas antigas
   input: {
     borderWidth: 1, borderColor: "#ddd", borderRadius: 10,
     paddingHorizontal: 12, height: 42, backgroundColor: "#fff",
@@ -175,6 +174,7 @@ export default StyleSheet.create({
   },
   avatarHint: { marginTop: 6, color: "#666", fontSize: 12 },
   cardTitle: { fontWeight: "700", marginBottom: 8 },
+  // OBS: 'rowWrap' e 'chip' repetidos para reuso em múltiplas telas
   rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     borderWidth: 1, borderColor: "#ddd", borderRadius: 16,
@@ -214,26 +214,34 @@ export default StyleSheet.create({
   btnTxt: { color: "#fff", fontWeight: "600" },
 
   /* --------- STORY VIEWER --------- */
-  wrapper: { flex: 1, backgroundColor: "black" },
+  wrapper: { flex: 1, backgroundColor: "black", height: "100%" },
   barras: { flexDirection: "row", gap: 4, paddingHorizontal: 8, marginTop: 8 },
   barraFundo: {
     flex: 1, height: 3, backgroundColor: "rgba(255,255,255,0.35)",
     borderRadius: 3, overflow: "hidden",
   },
-  barraFrente: { height: 3, backgroundColor: "#fff", borderRadius: 3 },
-  areaToque: { flex: 1, flexDirection: "row" },
-  toqueEsq: { width: "20%" },
-  toqueCentro: { width: "60%", alignItems: "stretch", justifyContent: "center" },
-  toqueDir: { width: "20%" },
-  midia: { width: "100%", height: "100%" },
+  barraFrente: { height: 3, backgroundColor: "#ffffff", borderRadius: 3 },
+
+  areaToque: { flex: 1, position: "relative" },
+
+  midia: {
+    position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
+    width: "100%", height: "100%",
+  },
+
+  toqueEsq:   { position: "absolute", top: 0, bottom: 0, left: 0,     width: "25%", backgroundColor: "transparent", zIndex: 1 },
+  toqueCentro:{ position: "absolute", top: 0, bottom: 0, left: "25%", width: "50%", backgroundColor: "transparent", zIndex: 1, alignItems: "stretch", justifyContent: "center" },
+  toqueDir:   { position: "absolute", top: 0, bottom: 0, right: 0,    width: "25%", backgroundColor: "transparent", zIndex: 1 },
+  fecharBotao: {color: "#fff", fontSize: 20, paddingHorizontal: 12, paddingVertical: 4},
   topInfo: {
     position: "absolute", top: 18, left: 12, right: 12,
-    flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+  flexDirection: "row", alignItems: "center", justifyContent: "space-between",
+  zIndex: 9999, 
+  elevation: 9999,      
   },
   nomeStory: { color: "#fff", fontSize: 16, fontWeight: "600" },
   fechar: { color: "#fff", fontSize: 20, paddingHorizontal: 12, paddingVertical: 4 },
 
-  
   /* --------- STORIES (PUBLICAR) --------- */
   storyContainer: { flex: 1, backgroundColor: "#0f0f0f" },
   storyScroll: { padding: 16 },
@@ -265,7 +273,6 @@ export default StyleSheet.create({
   storyDicaBox: { marginTop: 18 },
   storyDicaTxt: { color: "#888", fontSize: 12, lineHeight: 18 },
 
-
   /* --------- LOGIN --------- */
   loginContainer: { flex: 1, backgroundColor: "#0f0f0f", padding: 16, justifyContent: "center" },
   loginCard: {
@@ -285,7 +292,6 @@ export default StyleSheet.create({
   },
   loginBtnDisabled: { backgroundColor: "#3a3a3a" },
   loginBtnTxt: { color: "#fff", fontWeight: "700", fontSize: 16 },
-  loginHint: { color: "#888", fontSize: 12, marginTop: 12, textAlign: "center" },
+  loginHint: { color: "#888", fontSize: 12, textAlign: "center", marginTop: 12 },
   loginLink: { color: "#bbb", fontWeight: "700" },
-
 });
