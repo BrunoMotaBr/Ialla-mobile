@@ -102,8 +102,8 @@ export default function BotaoGrande({
 
 const estilos = StyleSheet.create({
   botao: {
-    width: "90%",
-    height: 44,
+    width: 327,
+    height: 40,
     borderRadius: 10,
     overflow: "hidden", 
     justifyContent: "center",

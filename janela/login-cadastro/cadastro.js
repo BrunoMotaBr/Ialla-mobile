@@ -7,36 +7,8 @@ import DropDownPicker from "react-native-dropdown-picker";
 import { useState } from "react";
 import FundoInicial from "../../componentes/FundoInicial";
 import estilo from "./login.style";
-import { Feather } from "@expo/vector-icons";
+import SenhaHint from "../../componentes/ui/SenhaHint";
 
-function SenhaHint() {
-  const [visivel, setVisivel] = useState(false);
-  const show = () => setVisivel(true);
-  const hide = () => setVisivel(false);
-  const toggle = () => setVisivel((v) => !v);
-
-  return (
-    <View style={{ alignSelf: "flex-start", marginTop: 6, position: "absolute", top: -5, left: 50 }}>
-      <Pressable
-        onHoverIn={show}
-        onHoverOut={hide}
-        onPress={Platform.OS === "web" ? undefined : toggle}
-        hitSlop={8}
-        style={{ flexDirection: "row", gap: 8 }}
-      >
-        <Feather name="info" size={16} color="#666" />
-        {visivel && (
-          <View style={{ backgroundColor: "#111", paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, maxWidth: 280, zIndex: 2 }}>
-            <Text style={{ color: "#fff", fontSize: 12, lineHeight: 16 }}>
-              Sua senha deve conter no mínimo 8 caracteres, incluindo letras maiúsculas,
-              minúsculas, números e caractere especial.
-            </Text>
-          </View>
-        )}
-      </Pressable>
-    </View>
-  );
-}
 
 const Cadastro = ({ route, navigation }) => {
   const email = route?.params?.email ?? "";
@@ -165,7 +137,7 @@ const Cadastro = ({ route, navigation }) => {
           />
         </View>
 
-        <View style={{ position: "relative", width: "100%", marginLeft: 35}}>
+        <View style={{ position: "relative"}}>
           
           <EntradaTexto
             rotulo="Senha"
@@ -175,7 +147,6 @@ const Cadastro = ({ route, navigation }) => {
             seguro
             autoCapitalizar="none"
             mostrarOlhoSenha
-            style={{zIndex: 0}}
             />
           <SenhaHint />
         </View>
