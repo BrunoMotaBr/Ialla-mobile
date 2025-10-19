@@ -1,10 +1,8 @@
 import React, { useState, useCallback, useEffect, useMemo } from "react";
-import { View, Image, TextInput, FlatList, RefreshControl, TouchableOpacity } from "react-native";
+import { View, TextInput, FlatList, RefreshControl, TouchableOpacity } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { MaterialCommunityIcons, Feather } from "@expo/vector-icons";
+import { Feather } from "@expo/vector-icons";
 import { useFocusEffect, useIsFocused  } from "@react-navigation/native";
-import MaskedView from "@react-native-masked-view/masked-view";
-import { LinearGradient } from "expo-linear-gradient";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import estilo from "./feed.style";
 import { useAuth } from "../../context/AuthContext";
@@ -13,6 +11,7 @@ import StoryBubble from "../../componentes/ui/StoryBubble";
 import PostCard from "../../componentes/ui/PostCard";
 import CommentsSheet from "../../componentes/ui/CommentsSheet";
 import StoryViewer from "../../componentes/ui/StoryViewer";
+import GradientMask from "../../componentes/GradientMask";
 
 import { useLocation } from "../../context/LocationContext";
 import { LogoPequena } from "../../componentes/ui/logo";
@@ -101,25 +100,7 @@ async function mockPostsListar({ page = 1, limit = 10 }) {
   return { itens };
 }
 
-function GradientMask({ children, size = 30, focused }) {
-  const colors = focused ? ["#FF7A00", "#FFD400"] : ["#BDBDBD", "#E0E0E0"];
-  return (
-    <MaskedView
-      maskElement={
-        <View style={{ alignItems: "center", justifyContent: "center" }}>
-          {children}
-        </View>
-      }
-    >
-      <LinearGradient
-        colors={colors}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={{ width: size, height: size }}
-      />
-    </MaskedView>
-  );
-}
+
 
 async function mockPostsLikedBy(viewerId) {
   await delay(200);

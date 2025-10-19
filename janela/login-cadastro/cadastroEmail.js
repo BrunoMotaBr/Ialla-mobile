@@ -40,7 +40,7 @@ const CadastroEmail = ({ navigation }) => {
       // TODO(api): verificar disponibilidade do e-mail no backend (GET /usuarios/disponivel?email=...)
       // TODO(api): se disponível -> navegar para 'Cadastro'
       // TODO(api): se já cadastrado -> setOpen(true) para exibir alerta
-
+      
       navigation.navigate('Cadastro', { email: emailNormalizado }); // modo offline (sem API)
     } catch (e) {
       Alert.alert("Erro", "Falha ao verificar e-mail."); // TODO(api): exibir mensagem vinda do backend

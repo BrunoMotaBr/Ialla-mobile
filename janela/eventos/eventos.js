@@ -1,14 +1,13 @@
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { View, Text, TextInput, TouchableOpacity, FlatList, Alert, StyleSheet } from "react-native";
-import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather, MaterialCommunityIcons, Fontisto } from "@expo/vector-icons";
 import estiloExplorar from "./eventos.style";
-import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import FiltroEventosModal from "./FiltroEventosModal";
 import { LogoPequena } from "../../componentes/ui/logo";
 
-const UI_OPCOES = ["Eu vou", "Talvez", "Não vou"];
-const MAP_API_TO_UI = { vou: "Eu vou", interessado: "Talvez", nao_vou: "Não vou" };
-const MAP_UI_TO_API = { "Eu vou": "vou", "Talvez": "interessado", "Não vou": "nao_vou" };
+const UI_OPCOES = ["Eu vou", "Talvez", "Não vou", "Tenho interesse"];
+const MAP_API_TO_UI = { vou: "Eu vou", interessado: "Talvez", nao_vou: "Não vou", tenho_interesse: "Tenho interesse"};
+const MAP_UI_TO_API = { "Eu vou": "vou", "Talvez": "interessado", "Não vou": "nao_vou", "Tenho interesse": "tenho_interesse"};
 
 // ========================= MOCKS (offline) =========================
 // TODO(api): substituir por chamadas reais quando integrar
@@ -63,7 +62,7 @@ function gerarMocksEventos({ q = "", filtros = {}, total = 18 }) {
 }
 // ==================================================================
 
-export default function Eventos() {
+export default function Eventos({navigation}) {
   const [busca, setBusca] = useState("");
   const [lista, setLista] = useState([]);
   const [atualizando, setAtualizando] = useState(false);
@@ -97,6 +96,7 @@ export default function Eventos() {
 
   const corPorResposta = useMemo(() => ({
     "Eu vou": "#0F7",
+    "Tenho interesse": "#07F",
     "Talvez": "#F5A623",
     "Não vou": "#FF5A5A",
   }), []);
@@ -126,8 +126,8 @@ export default function Eventos() {
       <View style={estiloExplorar.card}>
         <View style={estiloExplorar.thumb}>
           <Text style={estiloExplorar.thumbTitulo}>{item.titulo}</Text>
-          <TouchableOpacity style={estiloExplorar.thumbBtn} onPress={() => Alert.alert("Ações do evento")}>
-            <MaterialCommunityIcons name="dots-horizontal" size={18} color="#111" />
+          <TouchableOpacity style={estiloExplorar.thumbBtn} onPress={() => navigation.navigate("Confirmadas", 1)}>
+            <MaterialCommunityIcons name="account-group-outline" size={18} color="#111" />
           </TouchableOpacity>
         </View>
 
@@ -182,9 +182,16 @@ export default function Eventos() {
           onSubmitEditing={carregar}
           // TODO(api): busca no backend com debounce
         />
-        <TouchableOpacity style={estiloExplorar.topBtn} onPress={() => setFiltrosVisivel(true)}>
-          <Feather name="sliders" size={16} color="#111" />
-        </TouchableOpacity>
+        <View style={{flexDirection: 'row', gap: 15}}>
+          <TouchableOpacity style={estiloExplorar.topBtn} onPress={() => setFiltrosVisivel(true)}>
+            <Feather name="sliders" size={16} color="#111" />
+          </TouchableOpacity>
+          <TouchableOpacity style={estiloExplorar.topBtn} onPress={() => setFiltrosVisivel(true)}>
+            <Fontisto name="wallet" size={16} color="#111" />
+          </TouchableOpacity>
+          
+        </View>
+        
       </View>
 
       <FlatList

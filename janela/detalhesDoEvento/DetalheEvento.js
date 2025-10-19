@@ -1,9 +1,23 @@
 import React, { useEffect, useMemo, useState, useCallback } from "react";
-import { View, Text, TouchableOpacity, Share, Alert, Linking, ScrollView, Image, ActivityIndicator } from "react-native";
-import { useRoute, useNavigation } from "@react-navigation/native";
+import { useIsFocused, useRoute, useNavigation } from "@react-navigation/native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Share,
+  Alert,
+  Linking,
+  ScrollView,
+  Image,
+  ActivityIndicator,
+} from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import * as Location from "expo-location";
+import MapaMini from "../../componentes/MapaMini";
 import estilo from "./detalheDoEvento.style";
 import { LogoPequena } from "../../componentes/ui/logo";
+import GradientMask from "../../componentes/GradientMask";
 
 // ========================= MOCKS (offline) =========================
 // TODO(api): substituir por chamadas reais quando integrar
@@ -16,7 +30,11 @@ function gerarMockEvento(id = "ev_1") {
     "Sábado, 11/10/2025 • 22:00",
     "Domingo, 12/10/2025 • 18:00",
   ];
-  const locais = ["Arena Central, Centro - SP", "Parque Luz, Zona Norte - SP", "Teatro Municipal, Centro - SP"];
+  const locais = [
+    "Arena Central, Centro - SP",
+    "Parque Luz, Zona Norte - SP",
+    "Teatro Municipal, Centro - SP",
+  ];
   const capas = [
     "https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=1200",
     "https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?q=80&w=1200",
@@ -39,18 +57,21 @@ function gerarMockEvento(id = "ev_1") {
     // TODO(api): incluir latitude/longitude reais quando integrar
   };
 }
-// ==================================================================
 
 export default function DetalheDoEvento() {
   const navigation = useNavigation();
   const { params } = useRoute();
+  const focused = useIsFocused();
   const { idEvento, idOrigem } = params || {};
 
   const [evento, setEvento] = useState(null);
   const [seguindo, setSeguindo] = useState(false);
   const [carregando, setCarregando] = useState(true);
+  const [bell, setBell] = useState("bell");
 
-  // Carregar (mock) por idEvento
+  const [coords, setCoords] = useState(null); // { latitude, longitude }
+  const [geolocando, setGeolocando] = useState(false);
+
   useEffect(() => {
     let ativo = true;
     (async () => {
@@ -65,7 +86,9 @@ export default function DetalheDoEvento() {
         if (ativo) setCarregando(false);
       }
     })();
-    return () => { ativo = false; };
+    return () => {
+      ativo = false;
+    };
   }, [idEvento]);
 
   const titulo = useMemo(() => evento?.titulo || "", [evento]);
@@ -112,23 +135,78 @@ export default function DetalheDoEvento() {
     }
   }, [evento]);
 
+  useEffect(() => {
+    let ativo = true;
+    (async () => {
+      if (!local) {
+        setCoords(null);
+        return;
+      }
+      try {
+        setGeolocando(true);
+        const resultados = await Location.geocodeAsync(local);
+        if (!ativo) return;
+        if (resultados?.length) {
+          const { latitude, longitude } = resultados[0];
+          setCoords({ latitude, longitude });
+        } else {
+          setCoords(null);
+        }
+      } catch {
+        setCoords(null);
+      } finally {
+        if (ativo) setGeolocando(false);
+      }
+    })();
+    return () => {
+      ativo = false;
+    };
+  }, [local]);
+
   return (
     <View style={estilo.tela}>
-
-      <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 5}}>
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          paddingHorizontal: 5,
+        }}
+      >
         <TouchableOpacity onPress={voltar} style={estilo.botaoIcone}>
           <Feather name="arrow-left" size={22} />
         </TouchableOpacity>
-        <LogoPequena/>
-        <TouchableOpacity
+        <LogoPequena />
+
+        <View style={{ flexDirection: "row" }}>
+          <TouchableOpacity
+            style={estilo.botaoIcone}
+            onPress={() => {
+              if(bell === "bell-off"){
+                Alert.alert("Notificação desativada");
+                setBell("bell");
+                return
+              }
+              Alert.alert("Notificação ativada");
+              setBell("bell-off");
+            }}
+          >
+            {/* TODO(nav): notificação */}
+            <GradientMask focused={focused} size={22}>
+              <Feather name={bell} size={22} color="#dee1e7" />
+            </GradientMask>
+          </TouchableOpacity>
+          <TouchableOpacity
             style={estilo.botaoIcone}
             onPress={() => navigation.navigate("Confirmadas", { idEvento })}
           >
-            {/* TODO(nav): tela Confirmadas deve listar confirmados do evento idEvento */}
-            <MaterialCommunityIcons name="account-group-outline" size={22} />
+            <GradientMask focused={focused} size={22}>
+              {/* TODO(nav): tela Confirmadas deve listar confirmados do evento idEvento */}
+              <MaterialCommunityIcons name="account-group-outline" size={22} />
+            </GradientMask>
           </TouchableOpacity>
+        </View>
       </View>
-      
 
       {carregando ? (
         <ActivityIndicator style={{ marginTop: 24 }} />
@@ -136,11 +214,7 @@ export default function DetalheDoEvento() {
         <ScrollView contentContainerStyle={estilo.conteudo} showsVerticalScrollIndicator={false}>
           <TouchableOpacity activeOpacity={0.9} style={estilo.caixaImagem}>
             {/* TODO(ui): exibir imagem/capa real do evento (evento.capaUrl) */}
-            {capaUrl ? (
-              <Image source={{ uri: capaUrl }} style={estilo.capa} />
-            ) : (
-              <View style={estilo.capaVazia} />
-            )}
+            {capaUrl ? <Image source={{ uri: capaUrl }} style={estilo.capa} /> : <View style={estilo.capaVazia} />}
           </TouchableOpacity>
 
           <View style={estilo.blocoInfo}>
@@ -153,18 +227,32 @@ export default function DetalheDoEvento() {
                 {/* TODO(ui): exibir nome do produtor e link para o perfil */}
                 <Text style={estilo.txtProdutor}>{produtor?.nome || "Produtor"}</Text>
               </View>
-              <TouchableOpacity
-                onPress={() => setSeguindo((s) => !s)}
-                style={[estilo.botaoSeguir, seguindo && estilo.botaoSeguindo]}
+              <LinearGradient
+                colors={["#FF7A00", "#FFD400"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={estilo.botaoSeguir}
               >
-                <Text style={estilo.txtSeguir}>{seguindo ? "Seguindo" : "Seguir"}</Text>
-              </TouchableOpacity>
+                <TouchableOpacity onPress={() => setSeguindo((s) => !s)} style={estilo.botaoSeguir}>
+                  <Text style={estilo.txtSeguir}>{seguindo ? "Seguindo" : "Seguir"}</Text>
+                </TouchableOpacity>
+              </LinearGradient>
             </View>
           </View>
 
-          <TouchableOpacity onPress={abrirMaps} activeOpacity={0.9} style={estilo.caixaMapa}>
-            {/* TODO(ui): mini-mapa/preview do local */}
-          </TouchableOpacity>
+          <View style={estilo.caixaMapa}>
+            {geolocando && (
+              <ActivityIndicator style={{ position: "absolute", top: 8, right: 8, zIndex: 10 }} />
+            )}
+
+            <MapaMini
+              coords={coords}      // { latitude, longitude } (quando houver)
+              titulo={titulo}
+              local={local}        // usado como fallback no Web (iframe embed)
+              onPress={abrirMaps}  // opcional: no Web é ignorado; no mobile pode abrir o app de mapas
+            />
+          </View>
+
           <Text style={estilo.enderecoLinha}>{local}</Text>
 
           <View style={estilo.linhaBotoes}>

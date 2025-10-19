@@ -1,25 +1,23 @@
 import React, { useState } from "react";
-import { View, Text } from "react-native";
+import { View, Text, Image } from "react-native";
 import FundoInicial from "../../../componentes/FundoInicial";
 import CabecalhoComSeta from "../../../componentes/ui/cabecalhoTituloComSeta";
 import BotaoGrande from "../../../componentes/ui/BotaoGrande";
-import { FontAwesome6 } from "@expo/vector-icons";
 import s from "./stylesCompartilhados";
 
 const ITENS = [
-  { id: "explorar",  icon: "map-location-dot", title: "Explorar eventos",  desc: "Descubra os melhores eventos da sua região" },
-  { id: "ingressos", icon: "ticket-simple",    title: "Comprar ingressos", desc: "Garanta seu lugar com segurança" },
-  { id: "conquistas",icon: "trophy",           title: "Ganhar conquistas", desc: "Complete desafios nos check-ins" },
-  { id: "postar",    icon: "camera",           title: "Postar fotos e vídeos", desc: "Compartilhe momentos no app" },
-  { id: "companhia", icon: "users",            title: "Companhia garantida", desc: "Conecte-se com quem também vai" },
-  { id: "lembretes", icon: "bell",             title: "Receber lembretes",  desc: "Não perca o início dos eventos" },
+  { id: "explorar",  icon: require('../../../assets/icons/localizacao.png'), title: "Explorar eventos",  desc: "Descubra os melhores eventos da sua região", size: 64 },
+  { id: "ingressos", icon: require('../../../assets/icons/carrinhoDeCompra.png'),    title: "Comprar ingressos", desc: "Garanta seu lugar com segurança", size: 64 },
+  { id: "conquistas",icon: require('../../../assets/icons/medalha.png'),           title: "Ganhar conquistas", desc: "Complete desafios nos check-ins", size: 64 },
+  { id: "postar",    icon: require('../../../assets/icons/camera.png'),           title: "Postar fotos e vídeos", desc: "Compartilhe momentos no app", size: 64 },
+  { id: "companhia", icon: require('../../../assets/icons/dupla.png'),            title: "Companhia garantida", desc: "Conecte-se com quem também vai", size: 64 },
+  { id: "lembretes", icon: require('../../../assets/icons/notificacao.png'),             title: "Receber lembretes",  desc: "Não perca o início dos eventos", size: 64 },
 ];
 
 export default function AntesDePartir({ navigation }) {
   const [carregando] = useState(false);
 
   const irParaExcluir = () => {
-    // TODO(navegação): ajustar para o nome correto da rota de exclusão, se necessário.
     navigation.navigate("ExcluirConta");
   };
 
@@ -36,7 +34,7 @@ export default function AntesDePartir({ navigation }) {
         <View style={s.grid}>
           {ITENS.map((i) => (
             <View key={i.id} style={s.card}>
-              <FontAwesome6 name={i.icon} size={22} color="#1c1c1c" />
+              <Image source={i.icon} style={{width: 56, height: i.size}}/>
               <Text style={s.cardTitle}>{i.title}</Text>
               <Text style={s.cardDesc}>{i.desc}</Text>
             </View>

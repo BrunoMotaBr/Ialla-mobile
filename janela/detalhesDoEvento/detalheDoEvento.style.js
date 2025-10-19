@@ -106,9 +106,8 @@ export default StyleSheet.create({
   },
   txtProdutor: { fontSize: 12, color: "#222" },
   botaoSeguir: {
-    backgroundColor: "#000",
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: 6,
   },
   botaoSeguindo: { backgroundColor: "#2d2d2d" },
@@ -117,8 +116,8 @@ export default StyleSheet.create({
   caixaMapa: {
     marginTop: 18,
     alignSelf: "center",
-    width: 170,
-    height: 150,
+    width: 340,
+    height: 180,
     backgroundColor: "#e1e1e1",
     borderRadius: 6,
     overflow: "hidden",

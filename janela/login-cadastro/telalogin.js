@@ -81,14 +81,14 @@ export default function TelaLogin({ navigation }) {
           autoCapitalize="none"
           mostrarOlhoSenha
         />
-
-        <TouchableOpacity
-          style={{ alignSelf: "flex-end", paddingTop: 5, marginRight: 20 }}
-          onPress={() => navigation.navigate("EsqueceuSenha")}
-        >
-          <Text style={estilos.rotulo}>Esqueceu a senha?</Text>
-        </TouchableOpacity>
-
+        <View style={{marginHorizontal: 'auto'}}>
+          <TouchableOpacity
+            style={{ alignSelf: "flex-end", paddingTop: 5, marginLeft: 220 }}
+            onPress={() => navigation.navigate("EsqueceuSenha")}
+          >
+            <Text style={estilos.rotulo}>Esqueceu a senha?</Text>
+          </TouchableOpacity>
+        </View>
         <AlertaEscolha
           visivel={open}
           modo="ok"

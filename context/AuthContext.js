@@ -1,8 +1,8 @@
 // AuthContext.js
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { fazerLogin } from "../src/services/auth";
+//import { fazerLogin } from "../src/services/auth";
 import { lerSessao, salvarSessao, limparSessao } from "../lib/sessao/sessao";
-import { setAuthToken } from "../src/services/api";
+//import { setAuthToken } from "../src/services/api";
 
 const AuthContext = createContext({
   usuario: null,

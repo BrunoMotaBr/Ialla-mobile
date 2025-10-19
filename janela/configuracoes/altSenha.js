@@ -54,9 +54,9 @@ const AltSenha = () => {
                             mostrarOlhoSenha
                             />
                         <SenhaHint
-                        esquerda={75}
-                        tamanhoBox={230}
-                        topo={-3}
+                            esquerda={75}
+                            tamanhoBox={230}
+                            topo={-3}
                         />
                     </View>
 

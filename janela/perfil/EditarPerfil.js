@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, Image, ScrollView, Alert } from "react-native";
+import { View, Text, TouchableOpacity, Image, ScrollView, Alert} from "react-native";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import { EntradaTexto } from "../../componentes/ui/entradaDeTextoLoginCad";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";

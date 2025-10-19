@@ -127,6 +127,8 @@ const estilo = StyleSheet.create({
     marginTop: 5,
     aspectRatio: 1,
     backgroundColor: "#D1D5DB",
+    zIndex: 0,
+    elevation: 0
   },
   postTexto: {
     paddingTop: 8,
@@ -134,26 +136,6 @@ const estilo = StyleSheet.create({
     fontSize: 13,
     width: '80%',
     color: "#1F2937",
-  },
-
-  /* -------- Menu de ações do post -------- */
-  // TODO(api): estas ações podem chamar endpoints (bloquear, silenciar, denunciar, etc.)
-  menuAcoesPost: {
-    position: "absolute",
-    right: 8,
-    top: 36,
-    backgroundColor: "#FFFFFF",
-    width: 250,
-    borderRadius: 8,
-    zIndex: 2,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    // sombra
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 4,
   },
 
   /* -------- Sheet de comentários -------- */

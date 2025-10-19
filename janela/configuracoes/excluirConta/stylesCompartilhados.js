@@ -39,8 +39,8 @@ const estilo = StyleSheet.create({
   checkboxOn: { borderColor: "#000", backgroundColor: "#000" },
   checkboxLabel: { fontSize: 13, color: "#1c1c1c", flex: 1 },
 
-  h1: { fontSize: 24, fontWeight: "600", color: "#1c1c1c" },
-  helper: { marginTop: 6, fontSize: 16, color: "#6a6a6a" },
+  h1: { fontSize: 24, fontWeight: "600", color: "#1c1c1c", textAlign: 'center' },
+  helper: { marginTop: 6, fontSize: 16, color: "#6a6a6a", textAlign: 'center'  },
   grid: { marginTop: 14, flexDirection: "row", flexWrap: "wrap", gap: 12 },
   card: {
     width: "48%",
@@ -51,7 +51,7 @@ const estilo = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center'
   },
-  cardTitle: { fontSize: 16, fontWeight: "600", color: "#1c1c1c" },
+  cardTitle: { fontSize: 16, fontWeight: "600", color: "#1c1c1c", textAlign: 'center' },
   cardDesc: { fontSize: 13, color: "#666", lineHeight: 16, textAlign: 'center' },
   footerMsg: { marginTop: 16, marginBottom: 8, fontSize: 12, color: "#6a6a6a", textAlign: "center" },
 });
