@@ -1,23 +1,24 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, ActivityIndicator, Pressable } from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator} from "react-native";
 import estilo from "./login.style";
 import Logo from "../../componentes/ui/logo";
 import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
 import { EntradaTexto, estilos } from "../../componentes/ui/entradaDeTextoLoginCad";
+import { useAuth } from "../../context/AuthContext";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import FundoInicial from "../../componentes/FundoInicial";
-import { AntDesign, Feather } from "@expo/vector-icons";
+import { AntDesign} from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 
 const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || "").trim());
 
 export default function TelaLogin({ navigation }) {
-  // REMOVIDO: const { login } = useAuth(); // TODO(auth): reativar quando integrar
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [carregando, setCarregando] = useState(false);
   const [open, setOpen] = useState(false);
-  const [msgErro, setMsgErro] = useState("Falha no login!");
+  const [msgErro, setMsgErro] = useState();
 
   function googleLogin() {
     // TODO(auth): integrar Google Sign-In + troca por token no backend
@@ -30,7 +31,7 @@ export default function TelaLogin({ navigation }) {
 
   async function entrar() {
     if (carregando) return;
-    const e = email.trim().toLowerCase();
+    const e = email.trim();
 
     if (!emailOk(e) || !senha) {
       setMsgErro(!emailOk(e) ? "E-mail ou Senha inválido." : "Informe a senha.");
@@ -40,13 +41,19 @@ export default function TelaLogin({ navigation }) {
 
     try {
       setCarregando(true);
-      // TODO(auth): chamar backend para login com { email: e, senha }
-      // Ex.: await login({ email: e, senha });
-      // Em modo offline, apenas navega:
-      navigation.replace("Menu");
-    } catch (err) {
-      // TODO(auth): usar mensagem real do backend
-      const apiMsg = "Falha no login!";
+      await login({ email: e, senha });
+      navigation.reset({ index: 0, routes: [{ name:"Menu"}]});
+    } catch (e) {
+      let apiMsg = [];
+      if(e?.erro === "credenciais_invalidas"){
+        apiMsg = ["Erro", "E-mail ou senha inválidos."];
+      }
+      else if(e?.erro === "dados_obrigatorios"){
+        apiMsg = ["Erro", "Preencha e-mail e senha."];
+      }
+      else{
+        apiMsg = ["Erro", "Falha ao entrar. Tente novamente."];
+      }
       setMsgErro(apiMsg);
       setOpen(true);
     } finally {
@@ -92,7 +99,7 @@ export default function TelaLogin({ navigation }) {
         <AlertaEscolha
           visivel={open}
           modo="ok"
-          linhas={["Login:", msgErro]}
+          linhas={msgErro}
           onEscolha={() => setOpen(false)}
         />
 
@@ -106,7 +113,7 @@ export default function TelaLogin({ navigation }) {
 
         <BotaoGrande
           titulo="Continuar com o Google"
-          onPress={googleLogin}  // TODO(auth): substituir por integração real
+          onPress={googleLogin}
           claro
           imagem={require("../../assets/google_g_32px.png")}
         />
@@ -114,7 +121,7 @@ export default function TelaLogin({ navigation }) {
         <BotaoGrande
           titulo="Continuar com a Apple"
           iconeEsquerda={<AntDesign name="apple" size={28} color="#000" />}
-          onPress={appleLogin}  // TODO(auth): substituir por integração real
+          onPress={appleLogin} 
           claro
         />
 

@@ -1,20 +1,11 @@
-import {Text, View, Alert, Image, Pressable, StyleSheet} from 'react-native';
+import {Text, View, Image, Pressable, StyleSheet} from 'react-native';
 import { useState, useMemo } from 'react';
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import FundoInicial from '../../componentes/FundoInicial';
+import AlertaEscolha from '../../componentes/ui/AlertaEscolha';
 import estilo from './login.style';
-
-const DADOS_CATEGORIAS = [
-  { id: "shows", nome: "Shows e festivais", imagem: { uri: "https://via.placeholder.com/80" } },
-  { id: "arte", nome: "Teatro e arte", imagem: { uri: "https://via.placeholder.com/80" } },
-  { id: "negocios", nome: "Negócios e networking", imagem: { uri: "https://via.placeholder.com/80" } },
-  { id: "esportes", nome: "Esportes", imagem: { uri: "https://via.placeholder.com/80" } },
-  { id: "educacao", nome: "Educação e palestras", imagem: { uri: "https://via.placeholder.com/80" } },
-  { id: "gastronomia", nome: "Gastronomia", imagem: { uri: "https://via.placeholder.com/80" } },
-  { id: "infantil", nome: "Eventos infantis e família", imagem: { uri: "https://via.placeholder.com/80" } },
-  { id: "tecnologia", nome: "Tecnologia", imagem: { uri: "https://via.placeholder.com/80" } },
-  { id: "gospel", nome: "Gospel", imagem: { uri: "https://via.placeholder.com/80" } },
-];
+import { salvarEstilosPreferidos } from '../../src/services/api';
+import { DADOS_CATEGORIAS } from '../../src/constants/gostos';
 
 const MIN_SELECOES = 3;
 const MAX_SELECOES = 5;
@@ -22,8 +13,11 @@ const TAM_BOLA = 92;
 
 const Estilos = ({ navigation, route }) => {
   const [selecionadas, setSelecionadas] = useState([]);
-  const [dica, setDica] = useState(false)
-  const usuarioId = route?.params?.usuarioId; // TODO(nav): confirmar origem desse id
+  const [dica, setDica] = useState(false);
+  const [alert0, setAlert0] = useState(false);
+  const [alert0Texto, setAlert0Texto] = useState(["Dica", `Escolha pelo menos ${MIN_SELECOES} categorias para personalizar melhor seu feed.`]);
+  const [alertConfirmacao, setAlertConfirmacao] = useState(false);
+  const usuarioId = route?.params?.usuarioId;
 
   const alternarSelecao = (id) => {
     setSelecionadas((ant) =>
@@ -35,24 +29,33 @@ const Estilos = ({ navigation, route }) => {
     );
   };
 
-  const [podeContinuar, setPodeContinuar] = useState(selecionadas.length >= MIN_SELECOES);
+  const podeContinuar= selecionadas.length >= MIN_SELECOES;
 
   const itensSelecionados = useMemo(
     () => DADOS_CATEGORIAS.filter((c) => selecionadas.includes(c.id)),
     [selecionadas]
   );
 
+  const textoSelecoes = useMemo(
+    () => itensSelecionados.length
+      ? itensSelecionados.map(c => c.nome).join(", ")
+      : "Nenhum estilo selecionado",
+    [itensSelecionados]
+  );
+
   const aoConfirmar = () => {
-    // TODO(api): enviar estilos selecionados para PUT /usuarios/:id/estilos
-    //   endpoint: /usuarios/{usuarioId}/estilos
-    //   payload: { estilos: selecionadas }
-    if (!podeContinuar || !dica) {
-      Alert.alert("Dica", `Escolha pelo menos ${MIN_SELECOES} categorias para personalizar melhor seu feed.`);
-      setDica(true)
-      setPodeContinuar(true)
-      return;
+    
+    const payload = { estilos: selecionadas }
+    if (!podeContinuar) {
+      if(!dica){
+        setAlert0(true);
+        setDica(true);
+        return;
+      }
     }
-    navigation.navigate("Menu");
+
+    
+    setAlertConfirmacao(true);
   };
 
   return (
@@ -82,6 +85,38 @@ const Estilos = ({ navigation, route }) => {
             );
           })}
         </View>
+
+        <AlertaEscolha
+          visivel={alertConfirmacao}
+          modo="simnao"
+          linhas={["Suas seleções", textoSelecoes]}
+          onEscolha={async (res) => {
+            setAlertConfirmacao(false);
+            if (res === "sim") {
+              try
+              { 
+                await salvarEstilosPreferidos(usuarioId, selecionadas);
+                setAlert0Texto(["Sucesso", "Agora faça login e explore o Ialla!!!"]);
+                setAlert0(true);
+                navigation.navigate("Login");
+              }
+              catch(e)
+              {
+                setAlert0Texto(["Erro", "Falha ao salvar estilos.", "Mas pode seguir para login!!"]);
+                setAlert0(true);
+                navigation.navigate("Login");
+              }
+              
+            }
+          }}
+        />
+
+        <AlertaEscolha
+         visivel={alert0}
+          modo="ok"
+          linhas={alert0Texto}
+          onEscolha={() => setAlert0(false)}
+        />
 
         
         <BotaoGrande

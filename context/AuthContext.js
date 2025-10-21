@@ -1,8 +1,8 @@
-// AuthContext.js
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-//import { fazerLogin } from "../src/services/auth";
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { fazerLogin } from "../src/services/auth";
 import { lerSessao, salvarSessao, limparSessao } from "../lib/sessao/sessao";
-//import { setAuthToken } from "../src/services/api";
+import { setAuthToken } from "../src/services/http";
 
 const AuthContext = createContext({
   usuario: null,
@@ -11,6 +11,7 @@ const AuthContext = createContext({
   login: async (_creds) => {},
   logout: async () => {},
   atualizarUsuario: (_partial) => {},
+  atualizarUsuarioLocal: async (_partial) => {},
 });
 
 export function AuthProvider({ children }) {
@@ -22,7 +23,7 @@ export function AuthProvider({ children }) {
     (async () => {
       try {
         const sessao = await lerSessao();
-        if (sessao?.usuario) setUsuario(sessao.usuario);        // usuario completo
+        if (sessao?.usuario) setUsuario(sessao.usuario);
         if (sessao?.token) {
           setToken(sessao.token);
           setAuthToken(sessao.token);
@@ -38,7 +39,6 @@ export function AuthProvider({ children }) {
   }, []);
 
   function extrairUsuarioCompleto(resp) {
-    // aceita { token, usuario } OU { token, ...camposDoUsuario }
     if (resp?.usuario && typeof resp.usuario === "object") return resp.usuario;
     const { token: _t, ...userFlat } = resp || {};
     return userFlat && Object.keys(userFlat).length ? userFlat : null;
@@ -63,18 +63,26 @@ export function AuthProvider({ children }) {
     await limparSessao();
   }
 
+  const atualizarUsuarioLocal = useCallback(async (parcial) => {
+    setUsuario((u) => {
+      const novo = { ...(u || {}), ...(parcial || {}) };
+      AsyncStorage.setItem("@usuario", JSON.stringify(novo)).catch(() => {});
+      salvarSessao({ token, usuario: novo }).catch(() => {});
+      return novo;
+    });
+  }, [token]);
+
   function atualizarUsuario(partial) {
     setUsuario((prev) => {
       const next = { ...(prev || {}), ...(partial || {}) };
-      // persiste na sessão
       salvarSessao({ token, usuario: next }).catch(() => {});
       return next;
     });
   }
 
   const value = useMemo(
-    () => ({ usuario, token, carregando, login, logout, atualizarUsuario }),
-    [usuario, token, carregando]
+    () => ({ usuario, token, carregando, login, logout, atualizarUsuario, atualizarUsuarioLocal }),
+    [usuario, token, carregando, atualizarUsuarioLocal]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

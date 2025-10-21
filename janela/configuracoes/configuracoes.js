@@ -1,13 +1,6 @@
-import React, { useMemo, useState } from "react";
-import {
-  Text,
-  Pressable,
-  StyleSheet,
-  View,
-  Platform,
-  Linking,
-  Alert,
-} from "react-native";
+// janela/configuracoes/Configuracoes.js
+import React, { useMemo, useState, useEffect } from "react";
+import { Text, Pressable, StyleSheet, View, Platform, Linking } from "react-native";
 import * as IntentLauncher from "expo-intent-launcher";
 
 import ConfigItem from "../../componentes/ui/ConfigItem";
@@ -17,15 +10,10 @@ import { EntradaTexto } from "../../componentes/ui/entradaDeTextoLoginCad";
 import FundoInicial from "../../componentes/FundoInicial";
 import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-
 import { useLocation } from "../../context/LocationContext";
 
 function normalizar(txt = "") {
-  return txt
-    .toString()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+  return txt.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
 async function abrirConfigLocalizacao() {
@@ -46,38 +34,18 @@ async function abrirConfigLocalizacao() {
 
 const Configuracoes = ({ navigation }) => {
   const [pesquisar, setPesquisar] = useState("");
-  const [open, setOpen] = useState(false);
+  const [alertLogout, setAlertLogout] = useState(false); 
+  const [alertErroLogout, setAlertErroLogout] = useState(false);
 
-  const [modoEscuro, setModoEscuro] = useState(false);
   const [forma, setForma] = useState(null);
   const [frequencia, setFrequencia] = useState(null);
+  const [permNotificacoes, setPermNotificacoes] = useState(false);
+  const { temPermissao: temPermLoc } = useLocation();
+  const [locAtivo, setLocAtivo] = useState(!!temPermLoc);
 
   const { logout } = useAuth();
 
-  const {
-    temPermissao: temPermLoc,
-    posicao,
-    pedirPermissao,
-    obterAtual,
-    iniciarWatch,
-    pararWatch,
-  } = useLocation();
-
-  const [permNotificacoes, setPermNotificacoes] = useState(false);
-  const [locAtivo, setLocAtivo] = useState(temPermLoc);
-
-  const sair = () =>
-    Alert.alert("Sair da conta", "Deseja realmente sair?", [
-      { text: "Cancelar", style: "cancel" },
-      {
-        text: "Sair",
-        style: "destructive",
-        onPress: async () => {
-          await logout();
-          navigation.reset({ index: 0, routes: [{ name: "Login" }] });
-        },
-      },
-    ]);
+  useEffect(() => setLocAtivo(!!temPermLoc), [temPermLoc]);
 
   const query = normalizar(pesquisar);
 
@@ -87,24 +55,13 @@ const Configuracoes = ({ navigation }) => {
         titulo: "Conta",
         itens: [
           { titulo: "Dados pessoais", onPress: () => navigation.navigate("DadosPessoais") },
-          { titulo: "Alterar senha", onPress: () => {navigation.navigate("AltSenha")} },
-          { titulo: "Bloqueados", onPress: () => {navigation.navigate("Bloqueados")} },
-          { titulo: "Excluir conta", onPress: () => {navigation.navigate("AntesDePartir")} },
+          { titulo: "Alterar senha", onPress: () => navigation.navigate("AltSenha") },
+          { titulo: "Bloqueados", onPress: () => navigation.navigate("Bloqueados") },
+          { titulo: "Excluir conta", onPress: () => navigation.navigate("AntesDePartir") },
         ],
       },
-
-      {
-        titulo: "Notificações",
-        tipo: "custom",
-        chave: "notificacoes",
-      },
-
-      {
-        titulo: "Localização em tempo real:",
-        tipo: "custom",
-        chave: "localizacao",
-      },
-
+      { titulo: "Notificações", tipo: "custom", chave: "notificacoes" },
+      { titulo: "Localização em tempo real:", tipo: "custom", chave: "localizacao" },
       {
         titulo: "Suporte",
         itens: [
@@ -112,14 +69,7 @@ const Configuracoes = ({ navigation }) => {
           { titulo: "Perguntas frequentes", onPress: () => navigation.navigate("PerguntasFrequentes") },
         ],
       },
-
-      {
-        titulo: "Informações",
-        itens: [
-          { titulo: "Sobre o aplicativo", onPress: () => navigation.navigate("SobreOAPP") },
-        ],
-      },
-
+      { titulo: "Informações", itens: [{ titulo: "Sobre o aplicativo", onPress: () => navigation.navigate("SobreOAPP") }] },
       {
         titulo: "Termos e condições",
         itens: [
@@ -145,6 +95,21 @@ const Configuracoes = ({ navigation }) => {
 
   const onPermitirLocalizacao = async () => {
     setLocAtivo((v) => !v);
+    // TODO(localizacao): chamar abrirConfigLocalizacao() se quiser levar às configurações
+  };
+
+  const sair = () => setAlertLogout(true);
+
+  const confirmarLogout = async (res) => {
+    setAlertLogout(false);
+    if (res === "sim") {
+      try {
+        await logout();
+        navigation.reset({ index: 0, routes: [{ name: "Login" }] });
+      } catch {
+        setAlertErroLogout(true);
+      }
+    }
   };
 
   return (
@@ -152,19 +117,7 @@ const Configuracoes = ({ navigation }) => {
       <CabecalhoComSeta titulo="Configurações" />
 
       <View style={{ marginBottom: 50 }}>
-        <EntradaTexto
-          valor={pesquisar}
-          aoMudarTexto={setPesquisar}
-          placeholder="Pesquisar"
-        />
-
-        <AlertaEscolha
-          visivel={open}
-          modo="ok"
-          linhas={["Enviamos um e-mail para:", "Acesse e redefina sua senha!"]}
-          onEscolha={() => setOpen(false)}
-        />
-
+        <EntradaTexto valor={pesquisar} aoMudarTexto={setPesquisar} placeholder="Pesquisar" />
         <View style={{ marginTop: 12 }}>
           {(query ? secoesFiltradas : secoes).map((sec, idx) => (
             <View key={`${sec.titulo}-${idx}`}>
@@ -191,66 +144,26 @@ const Configuracoes = ({ navigation }) => {
                   <Text style={estilo.subtitulo}>Forma de notificação</Text>
                   <Text style={estilo.ajuda}>Escolha como prefere receber as notificações:</Text>
                   <View style={estilo.linha}>
-                    <Pressable
-                      disabled={!permNotificacoes}
-                      onPress={() => setForma("app")}
-                      style={estilo.opcao}
-                    >
-                      <View
-                        style={[
-                          estilo.radio,
-                          forma === "app" && estilo.radioAtivo,
-                          !permNotificacoes && estilo.off,
-                        ]}
-                      />
+                    <Pressable disabled={!permNotificacoes} onPress={() => setForma("app")} style={estilo.opcao}>
+                      <View style={[estilo.radio, forma === "app" && estilo.radioAtivo, !permNotificacoes && estilo.off]} />
                       <Text style={[estilo.txtOpcao, !permNotificacoes && estilo.off]}>Pelo app</Text>
                     </Pressable>
 
-                    <Pressable
-                      disabled={!permNotificacoes}
-                      onPress={() => setForma("email")}
-                      style={estilo.opcao}
-                    >
-                      <View
-                        style={[
-                          estilo.radio,
-                          forma === "email" && estilo.radioAtivo,
-                          !permNotificacoes && estilo.off,
-                        ]}
-                      />
+                    <Pressable disabled={!permNotificacoes} onPress={() => setForma("email")} style={estilo.opcao}>
+                      <View style={[estilo.radio, forma === "email" && estilo.radioAtivo, !permNotificacoes && estilo.off]} />
                       <Text style={[estilo.txtOpcao, !permNotificacoes && estilo.off]}>Por e-mail</Text>
                     </Pressable>
                   </View>
 
                   <Text style={[estilo.subtitulo, { marginTop: 8 }]}>Frequência:</Text>
                   <View style={estilo.linha}>
-                    <Pressable
-                      disabled={!permNotificacoes}
-                      onPress={() => setFrequencia("diario")}
-                      style={estilo.opcao}
-                    >
-                      <View
-                        style={[
-                          estilo.radio,
-                          frequencia === "diario" && estilo.radioAtivo,
-                          !permNotificacoes && estilo.off,
-                        ]}
-                      />
+                    <Pressable disabled={!permNotificacoes} onPress={() => setFrequencia("diario")} style={estilo.opcao}>
+                      <View style={[estilo.radio, frequencia === "diario" && estilo.radioAtivo, !permNotificacoes && estilo.off]} />
                       <Text style={[estilo.txtOpcao, !permNotificacoes && estilo.off]}>Diário</Text>
                     </Pressable>
 
-                    <Pressable
-                      disabled={!permNotificacoes}
-                      onPress={() => setFrequencia("evento")}
-                      style={estilo.opcao}
-                    >
-                      <View
-                        style={[
-                          estilo.radio,
-                          frequencia === "evento" && estilo.radioAtivo,
-                          !permNotificacoes && estilo.off,
-                        ]}
-                      />
+                    <Pressable disabled={!permNotificacoes} onPress={() => setFrequencia("evento")} style={estilo.opcao}>
+                      <View style={[estilo.radio, frequencia === "evento" && estilo.radioAtivo, !permNotificacoes && estilo.off]} />
                       <Text style={[estilo.txtOpcao, !permNotificacoes && estilo.off]}>Por evento</Text>
                     </Pressable>
                   </View>
@@ -259,12 +172,7 @@ const Configuracoes = ({ navigation }) => {
                 <View
                   style={[
                     estilo.sessao,
-                    {
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                      padding: 5,
-                      paddingVertical: 10,
-                    },
+                    { flexDirection: "row", justifyContent: "space-between", padding: 5, paddingVertical: 10 },
                   ]}
                 >
                   <Text>{locAtivo ? "Ativado" : "Desativado"}</Text>
@@ -292,22 +200,20 @@ const Configuracoes = ({ navigation }) => {
           ))}
         </View>
 
-        <ConfigItem
-          titulo="Sair da conta"
-          perigo
-          onPress={() =>
-            Alert.alert("Sair da conta", "Deseja realmente sair?", [
-              { text: "Cancelar", style: "cancel" },
-              {
-                text: "Sair",
-                style: "destructive",
-                onPress: async () => {
-                  await logout();
-                  navigation.reset({ index: 0, routes: [{ name: "Login" }] });
-                },
-              },
-            ])
-          }
+        <ConfigItem titulo="Sair da conta" perigo onPress={sair} />
+
+        <AlertaEscolha
+          visivel={alertLogout}
+          modo="simnao"
+          linhas={["Sair da conta", "Tem certeza que deseja sair?"]}
+          onEscolha={confirmarLogout}
+        />
+
+        <AlertaEscolha
+          visivel={alertErroLogout}
+          modo="ok"
+          linhas={["Erro", "Não foi possível sair. Tente novamente."]}
+          onEscolha={() => setAlertErroLogout(false)}
         />
       </View>
     </FundoInicial>
@@ -321,28 +227,15 @@ const estilo = StyleSheet.create({
   sessao: { borderWidth: 1, borderColor: "#eee", borderRadius: 12, overflow: "hidden", marginTop: 6 },
   linhaTopo: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12 },
   checkbox: {
-    width: 30,
-    height: 30,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: "#cfcfcf",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#fff",
+    width: 30, height: 30, borderRadius: 6, borderWidth: 2, borderColor: "#cfcfcf",
+    alignItems: "center", justifyContent: "center", backgroundColor: "#fff",
   },
   checkboxOn: { borderColor: "#fff", backgroundColor: "#fff" },
   subtitulo: { fontSize: 14, fontWeight: "700", color: "#1c1c1c", marginTop: 10 },
   ajuda: { fontSize: 12, color: "#666", marginBottom: 6, marginTop: 2 },
   linha: { flexDirection: "row", alignItems: "center", gap: 18, flexWrap: "wrap", marginBottom: 4 },
   opcao: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6, paddingRight: 10 },
-  radio: {
-    width: 18,
-    height: 18,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: "#cfcfcf",
-    backgroundColor: "#fff",
-  },
+  radio: { width: 18, height: 18, borderRadius: 18, borderWidth: 2, borderColor: "#cfcfcf", backgroundColor: "#fff" },
   radioAtivo: { borderColor: "#fff", backgroundColor: "#000", borderWidth: 5 },
   txtOpcao: { fontSize: 13, color: "#1c1c1c" },
   off: { opacity: 0.45 },

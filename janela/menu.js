@@ -1,17 +1,13 @@
-// janela/menu.js
 import React from "react";
 import { View } from "react-native";
 import { NavigationIndependentTree } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createStackNavigator } from "@react-navigation/stack";
-import {
-  AntDesign,
-  Feather,
-  Ionicons,
-} from "@expo/vector-icons";
+import { AntDesign, Feather, Ionicons } from "@expo/vector-icons";
 import { SquareUser } from "lucide-react-native";
 import MaskedView from "@react-native-masked-view/masked-view";
 import { LinearGradient } from "expo-linear-gradient";
+import RouteGuard from "../componentes/RouteGuard";
 
 import QRCode from "./dentroDoEvento/qrcode";
 import Home from "./feed/home";
@@ -41,6 +37,12 @@ import Perfil from "./perfil/Perfil";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
+
+const withGuard = (Comp) => (props) => (
+  <RouteGuard>
+    <Comp {...props} />
+  </RouteGuard>
+);
 
 function GradientMask({ children, size = 30, focused }) {
   const colors = focused ? ["#FF7A00", "#FFD400"] : ["#BDBDBD", "#E0E0E0"];
@@ -115,7 +117,6 @@ function Tabs() {
           ),
         }}
       />
-
       <Tab.Screen
         name="Eventos"
         component={Eventos}
@@ -129,7 +130,6 @@ function Tabs() {
           ),
         }}
       />
-
       <Tab.Screen
         name="NovoPost"
         component={NovoPost}
@@ -143,7 +143,6 @@ function Tabs() {
           ),
         }}
       />
-
       <Tab.Screen
         name="DentroDoEvento"
         component={DentroDoEvento}
@@ -157,7 +156,6 @@ function Tabs() {
           ),
         }}
       />
-
       <Tab.Screen
         name="Perfil"
         component={Perfil}
@@ -179,27 +177,53 @@ export default function Menu() {
   return (
     <NavigationIndependentTree>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Tabs" component={Tabs} />
-        <Stack.Screen name="AltEmail" component={AltEmail} />
-        <Stack.Screen name="AltSenha" component={AltSenha} />
-        <Stack.Screen name="AltGenero" component={AltGenero} />
-        <Stack.Screen name="AltDataNascimento" component={AltDataNascimento} />
-        <Stack.Screen name="Bloqueados" component={Bloqueados} />
-        <Stack.Screen name="Cardapio" component={Cardapio} />
-        <Stack.Screen name="ExcluirConta" component={ExcluirConta} />
-        <Stack.Screen name="AntesDePartir" component={AntesDePartir} />
-        <Stack.Screen name="FaleConosco" component={FaleConosco} />
-        <Stack.Screen name="DadosPessoais" component={DadosPessoais} />
-        <Stack.Screen name="Explorar" component={Explorar} />
-        <Stack.Screen name="DetalheDoEvento" component={DetalheDoEvento} />
-        <Stack.Screen name="Confirmadas" component={Confirmadas} />
-        <Stack.Screen name="Configuracoes" component={Configuracoes} />
-        <Stack.Screen name="EditarPerfil" component={EditarPerfil} />
-        <Stack.Screen name="QRCode" component={QRCode} options={{ headerShown: true, title: "" }} />
-        <Stack.Screen name="ListaDeChat" component={ListaDeChat} />
-        <Stack.Screen name="Chat" component={Chat} />
-        <Stack.Screen name="Notificacoes" component={Notificacoes} />
-        <Stack.Screen name="NovoStory" component={NovoStory} />
+        <Stack.Screen name="Tabs" component={withGuard(Tabs)} />
+
+        <Stack.Screen name="AltEmail" component={withGuard(AltEmail)} />
+        <Stack.Screen name="AltSenha" component={withGuard(AltSenha)} />
+        <Stack.Screen name="AltGenero" component={withGuard(AltGenero)} />
+        <Stack.Screen
+          name="AltDataNascimento"
+          component={withGuard(AltDataNascimento)}
+        />
+        <Stack.Screen name="Bloqueados" component={withGuard(Bloqueados)} />
+        <Stack.Screen name="Cardapio" component={withGuard(Cardapio)} />
+        <Stack.Screen name="ExcluirConta" component={withGuard(ExcluirConta)} />
+        <Stack.Screen
+          name="AntesDePartir"
+          component={withGuard(AntesDePartir)}
+        />
+        <Stack.Screen name="FaleConosco" component={withGuard(FaleConosco)} />
+        <Stack.Screen
+          name="DadosPessoais"
+          component={withGuard(DadosPessoais)}
+        />
+        <Stack.Screen name="Explorar" component={withGuard(Explorar)} />
+        <Stack.Screen
+          name="DetalheDoEvento"
+          component={withGuard(DetalheDoEvento)}
+        />
+        <Stack.Screen name="Confirmadas" component={withGuard(Confirmadas)} />
+        <Stack.Screen
+          name="Configuracoes"
+          component={withGuard(Configuracoes)}
+        />
+        <Stack.Screen name="EditarPerfil" component={withGuard(EditarPerfil)} />
+        <Stack.Screen
+          name="QRCode"
+          component={withGuard(QRCode)}
+          options={{ headerShown: true, title: "" }}
+        />
+        <Stack.Screen
+          name="ListaDeChat"
+          component={withGuard(ListaDeChat)}
+        />
+        <Stack.Screen name="Chat" component={withGuard(Chat)} />
+        <Stack.Screen
+          name="Notificacoes"
+          component={withGuard(Notificacoes)}
+        />
+        <Stack.Screen name="NovoStory" component={withGuard(NovoStory)} />
       </Stack.Navigator>
     </NavigationIndependentTree>
   );

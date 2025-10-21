@@ -3,11 +3,13 @@ import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import {EntradaTexto} from "../../componentes/ui/entradaDeTextoLoginCad"
 import { useState } from 'react';
+import { useAuth } from "../../context/AuthContext";
 import FundoInicial from '../../componentes/FundoInicial';
 import AlertaEscolha from '../../componentes/ui/AlertaEscolha'
 
 const AltEmail = () => {
-    const [emailAtual, setEmailAtual] = useState();
+    const {usuario} = useAuth();
+    const [emailAtual, setEmailAtual] = useState(usuario.email);
     const [novoEmail, setNovoEmail] = useState();
     const [senha, setSenha] = useState();
     const [open, setOpen] = useState(false);
@@ -16,6 +18,7 @@ const AltEmail = () => {
 
     function enviarEmail(){
         setOpen(true);
+        setCarregando(true);
     }
 
     return(
@@ -23,7 +26,7 @@ const AltEmail = () => {
             <CabecalhoComSeta
                 titulo="Alterar e-mail"
             />
-            <View style={{marginBottom: 350}}>
+            <View style={{marginBottom: 350, alignItems: "center"}}>
                 <Text style={{
                     fontWeight: '500',
                     fontSize: 16,
@@ -38,6 +41,7 @@ const AltEmail = () => {
                         rotulo="E-mail atual"
                         valor={emailAtual}
                         aoMudarTexto={setEmailAtual}
+                        disabled={true}
                     /> 
                             
                     <EntradaTexto
@@ -69,8 +73,8 @@ const AltEmail = () => {
                             "Verifique sua caixa de entrada",
                             "para concluir a alteração."]}
                         onEscolha={(res) => {
-                            // res === "ok"
                             setOpen(false);
+                            setCarregando(false);
                         }}
                     />
                 </View>

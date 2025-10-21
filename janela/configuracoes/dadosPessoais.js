@@ -1,22 +1,25 @@
-// src/janela/conta/DadosPessoais.js
 import React, { useState } from "react";
 import { View, TouchableOpacity, StyleSheet } from "react-native";
-import { Feather } from "@expo/vector-icons"; // ✅ ícones nativos
+import { Feather } from "@expo/vector-icons";
 import FundoInicial from "../../componentes/FundoInicial";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import { EntradaTexto } from "../../componentes/ui/entradaDeTextoLoginCad";
+import { useAuth } from "../../context/AuthContext";
+import { isoParaBR, primeiraLetraMaiuscula } from "../../src/uteis/uteis";
 
 const DadosPessoais = ({ navigation }) => {
-  // estados (TODO: carregar da API)
-  const [emailAtual, setEmailAtual] = useState("");
-  const [dtNascimento, setDtNascimento] = useState("");
-  const [genero, setGenero] = useState("");
+  const {usuario} = useAuth();
+  const [emailAtual, setEmailAtual] = useState(usuario.email);
+  const dt = isoParaBR(usuario.data_nascimento)
+  const [dtNascimento, setDtNascimento] = useState(dt);
+  const g = primeiraLetraMaiuscula(usuario.genero)
+  const [genero, setGenero] = useState(g);
 
   return (
     <FundoInicial alturaTopo={170} raio={56}>
       <CabecalhoComSeta titulo="Dados pessoais" />
 
-      <View style={{marginBottom: 470}}>
+      <View style={{marginBottom: 470, alignItems:'center'}}>
         <View style={estilo.linha}>
           <EntradaTexto
             rotulo="E-mail"

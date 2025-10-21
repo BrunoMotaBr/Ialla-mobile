@@ -2,12 +2,11 @@ import React, { useEffect, useState } from "react";
 import { View, ActivityIndicator } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { lerSessao } from "../lib/sessao/sessao";
-import { useAuth } from "../context/AuthContext"; // deve existir no projeto
+import { useAuth } from "../context/AuthContext";
 
 export default function RouteGuard({ children }) {
   const navigation = useNavigation();
 
-  // tenta usar o contexto; se não houver provider, ficará undefined
   const ctx = (() => {
     try {
       return useAuth();
@@ -16,7 +15,7 @@ export default function RouteGuard({ children }) {
     }
   })();
 
-  const tokenCtx = ctx?.token;
+  const usuarioCtx = ctx?.usuario;
   const carregandoCtx = ctx?.carregando;
 
   const [carregando, setCarregando] = useState(true);
@@ -24,22 +23,23 @@ export default function RouteGuard({ children }) {
   useEffect(() => {
     let ativo = true;
 
-    const verificar = async () => {
-      try {
-        // 1) Se estamos dentro do AuthProvider, seguimos pelo contexto
-        if (typeof carregandoCtx === "boolean") {
-          if (!carregandoCtx) {
-            if (!tokenCtx) {
-              navigation.replace("Login"); // sem token, manda logar
-            } else if (ativo) {
-              setCarregando(false);
-            }
-          }
-          return;
+    const temCtx = typeof carregandoCtx === "boolean";
+    if (temCtx) {
+      
+      if (!carregandoCtx) {
+        if (!usuarioCtx) {
+          navigation.replace("Login");
+        } else if (ativo) {
+          setCarregando(false);
         }
+      }
+      return; 
+    }
 
-        // 2) Fallback: sem provider, valida lendo a sessão persistida
-        const sessao = await lerSessao(); // esperado: { token, usuario }
+    
+    const verificarSemContexto = async () => {
+      try {
+        const sessao = await lerSessao(); 
         if (!sessao?.token) {
           navigation.replace("Login");
         } else if (ativo) {
@@ -50,11 +50,12 @@ export default function RouteGuard({ children }) {
       }
     };
 
-    verificar();
+    verificarSemContexto();
     return () => {
       ativo = false;
     };
-  }, [carregandoCtx, tokenCtx, navigation]);
+    
+  }, [carregandoCtx, usuarioCtx, navigation]);
 
   if (carregando) {
     return (

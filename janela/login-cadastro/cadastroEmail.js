@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View, Alert, Keyboard } from 'react-native';
+import { Text, TouchableOpacity, View, Keyboard, Alert } from 'react-native';
 import { useCallback, useMemo, useState } from 'react';
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import Logo from '../../componentes/ui/logo';
@@ -7,13 +7,15 @@ import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
 import FundoInicial from '../../componentes/FundoInicial';
 import estilo from './login.style';
 import { AntDesign } from "@expo/vector-icons";
+import { verificarEmail } from '../../src/services/api';
 
 const CadastroEmail = ({ navigation }) => {
   const [email, setEmail] = useState('');
   const [open, setOpen] = useState(false);
+  const [openAlert, setOpenAlert] = useState(false);
   const [carregando, setCarregando] = useState(false);
 
-  const emailNormalizado = useMemo(() => email.trim().toLowerCase(), [email]);
+  const emailNormalizado = useMemo(() => email.trim(), [email]);
   const emailValido = useMemo(
     () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado),
     [emailNormalizado]
@@ -36,18 +38,21 @@ const CadastroEmail = ({ navigation }) => {
     try {
       setCarregando(true);
       Keyboard.dismiss();
-
-      // TODO(api): verificar disponibilidade do e-mail no backend (GET /usuarios/disponivel?email=...)
-      // TODO(api): se disponível -> navegar para 'Cadastro'
-      // TODO(api): se já cadastrado -> setOpen(true) para exibir alerta
-      
-      navigation.navigate('Cadastro', { email: emailNormalizado }); // modo offline (sem API)
+      const { existe } = await verificarEmail(emailNormalizado);
+      if(existe){
+        setOpen(true);
+        return;
+      }else{
+        navigation.navigate('Cadastro', { email: emailNormalizado }); 
+      }
     } catch (e) {
-      Alert.alert("Erro", "Falha ao verificar e-mail."); // TODO(api): exibir mensagem vinda do backend
+      setOpenAlert(true)
     } finally {
       setCarregando(false);
     }
   }, [emailValido, carregando, emailNormalizado, navigation]);
+
+
 
   // TODO(auth): implementar login social (Google/Apple) via SDK apropriado e troca por token do backend
   const continuarComGoogle = useCallback(() => {
@@ -138,7 +143,7 @@ const CadastroEmail = ({ navigation }) => {
       </View>
 
       <AlertaEscolha
-        visivel={open} // TODO(api): abrir este alerta quando backend indicar e-mail já cadastrado
+        visivel={open} 
         modo="ok"
         linhas={[
           "Cadastro:",
@@ -146,6 +151,15 @@ const CadastroEmail = ({ navigation }) => {
           "Volte e tente o login ou recuperação de senha!"
         ]}
         onEscolha={() => setOpen(false)}
+      />
+
+      <AlertaEscolha
+        visivel={openAlert} 
+        modo="ok"
+        linhas={[
+          "Erro", "Falha ao verificar e-mail."
+        ]}
+        onEscolha={() => setOpenAlert(false)}
       />
     </FundoInicial>
   );

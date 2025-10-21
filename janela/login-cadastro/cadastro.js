@@ -1,17 +1,29 @@
-import { Text, TouchableOpacity, View, Alert, Pressable, Platform } from "react-native";
+import { Text, TouchableOpacity, View, Alert} from "react-native";
 import { RadioButton } from "react-native-paper";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import { EntradaTexto, estilos } from "../../componentes/ui/entradaDeTextoLoginCad";
+import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
+import ValidadorSenha from "../../componentes/ui/ValidadorSenha";
+import { avaliarSenha } from "../../componentes/AvaliarSenha";
 import DropDownPicker from "react-native-dropdown-picker";
 import { useState } from "react";
 import FundoInicial from "../../componentes/FundoInicial";
 import estilo from "./login.style";
 import SenhaHint from "../../componentes/ui/SenhaHint";
+import { cadastrarUsuario } from "../../src/services/api";
 
 
 const Cadastro = ({ route, navigation }) => {
   const email = route?.params?.email ?? "";
+
+  const [alert0, setAlert0] = useState(false);
+  const [alert1, setAlert1] = useState(false);
+  const [alert2, setAlert2] = useState(false);
+  const [alert3, setAlert3] = useState(false);
+  const [alertSucesso, setAlertSucesso] = useState(false);
+  const [alertErro, setAlertErro] = useState(false);
+  const [alertErroMsg, setAlertErroMsg] = useState(["", ""]);
 
   const [nome, setNome] = useState("");
   const [sobreNome, setSobreNome] = useState("");
@@ -19,6 +31,7 @@ const Cadastro = ({ route, navigation }) => {
   const [dtNascimento, setDtNascimento] = useState("");
   const [cidade, setCidade] = useState("");
   const [cpf, setCpf] = useState("");
+  const [fomCpf, setFomCpf] = useState("");
   const [estado, setEstado] = useState(null);            
   const [senha, setSenha] = useState("");
   const [cSenha, setCSenha] = useState("");
@@ -50,38 +63,87 @@ const Cadastro = ({ route, navigation }) => {
     setDtNascimento(formatado);
   }
 
-  function irParaEstilosMusicais() {
-    // TODO(validacao): validar campos obrigatórios (nome, email, senha, confirmação, cpf, dtNascimento, estado, cidade).
-    // TODO(validacao): validar formato de CPF e data (DD/MM/AAAA).
-    // TODO(validacao): validar força da senha.
+  function formatarCPF(valor) {
+    const dig = String(valor).replace(/\D/g, "").slice(0, 11);
 
-    if (senha !== cSenha) {
-      Alert.alert("Atenção", "As senhas não conferem.");
-      return;
-    }
+    const p1 = dig.slice(0, 3);
+    const p2 = dig.slice(3, 6);
+    const p3 = dig.slice(6, 9);
+    const p4 = dig.slice(9, 11);
 
-    const generoAPI =
-      genero === "f" ? "feminino" :
-      genero === "m" ? "masculino" :
-      "prefiro_nao_informar";
+    let out = p1;
+    if (p2) out += "." + p2;
+    if (p3) out += "." + p3;
+    if (p4) out += "-" + p4;
 
-    const form = {
-      nome: (nome || "").trim(),
-      genero: generoAPI,
-      dtNascimento,                          // "DD/MM/AAAA"
-      cidade: (cidade || "").trim(),
-      cpf,
-      estado: (estado || "").toString().toUpperCase(), // UF
+    return out;
+  }
+
+  function handleCPFChange(texto) {
+    const formatado = formatarCPF(texto);
+    setFomCpf(formatado);                
+    setCpf(formatado.replace(/\D/g, "")); 
+  }
+
+  function parseDataBR(ddmmyyyy){
+    const t = String(ddmmyyyy || "").trim();
+    const m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if(!m) return null;
+    const d = +m[1], mo = +m[2], y = +m[3];
+    const dt = new Date(y, mo - 1, d);
+    if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    const hoje = new Date();
+    if (dt > hoje) return null;
+    return dt.toISOString();
+  }
+
+  async function irParaEstilosMusicais() {
+    const v = avaliarSenha(senha);
+    if (!v.ok) {setAlert2(true);return;}
+    if (senha !== cSenha) {setAlert0(true);return;}
+
+    const diaMesAno = dtNascimento.split('/')
+    if(diaMesAno.length !== 3){setAlert1(true); return;}
+    if(diaMesAno[0] > 31 || diaMesAno[1] > 12 || diaMesAno[2] > 2025){setAlert1(true);return}
+
+    const dataISO = parseDataBR(dtNascimento);
+    if(!dataISO){ setAlert1(true); return; }
+
+    if(!nome?.trim() || !sobreNome?.trim() || !email?.trim() || !senha || !cSenha || !dtNascimento?.trim() || !estado || !cidade?.trim()){setAlert3(true);return;}
+
+    const generoAPI = genero === "f" ? "feminino" : genero === "m" ? "masculino" :"nao_informado";
+
+    const payload = {
+      nome: nome.trim(),
+      sobrenome: sobreNome.trim(),
+      email: String(email).trim(),
       senha,
-      cSenha,
-      email,
-      ...(sobreNome ? { sobreNome: (sobreNome || "").trim() } : {}),
+      cpf: cpf || null,
+      genero: generoAPI,
+      data_nascimento: dataISO,
+      cidade: cidade.trim(),
+      estado: String(estado).toUpperCase(),
+      gostos: [],
+      perfil: {foto_url: null, status: null, badges: []}
     };
 
-    // TODO(api): enviar `form` para POST /usuarios e obter `usuarioId` do backend.
-    const usuarioIdTemporario = "tmp-" + Date.now();
-    Alert.alert("Cadastro (offline)", `Bem-vindo, ${nome || "usuário"}!`); // TODO(ui): substituir por feedback do backend
-    navigation.navigate("Estilos", { usuarioId: usuarioIdTemporario });
+    try
+    {
+      const novo = await cadastrarUsuario(payload); //Chamando API
+      navigation.navigate("Estilos", { usuarioId: novo?._id });
+    }
+    catch (e)
+    {
+      if(e?.erro === "duplicado"){
+        const k = Object.keys(e?.detalhe || {})[0] || "campo";
+        setAlertErroMsg(["Já existe", `Este ${k} já está em uso.`]);
+        setAlertErro(true);
+      }else{
+        setAlertErroMsg(["Erro", "Falha ao cadastrar. Tente novamente."])
+        setAlertErro(true);
+      }
+    }
+    
   }
 
   return (
@@ -91,8 +153,8 @@ const Cadastro = ({ route, navigation }) => {
       <View style={{ alignItems: "center" }}>
         <EntradaTexto rotulo="Nome" valor={nome} aoMudarTexto={setNome} />
         <EntradaTexto rotulo="Sobrenome" valor={sobreNome} aoMudarTexto={setSobreNome} />
-        <EntradaTexto rotulo="CPF" valor={cpf} aoMudarTexto={setCpf} /> {/* TODO(validacao): máscara/validação de CPF */}
-
+        <EntradaTexto rotulo="CPF" valor={fomCpf} aoMudarTexto={handleCPFChange} />
+        
         <View>
           <Text style={estilo.textoClaro}>Gênero</Text>
           <RadioButton.Group style={estilos.campo} onValueChange={setGenero} value={genero}>
@@ -103,6 +165,55 @@ const Cadastro = ({ route, navigation }) => {
             </View>
           </RadioButton.Group>
         </View>
+
+        <AlertaEscolha
+          visivel={alert2}
+          modo="ok"
+          linhas={["Senha fraca",
+            "Sua senha deve conter no mínimo 8 caracteres",
+            "incluindo letras maiúsculas, minúsculas, números e caractere especial."]}
+          onEscolha={() => setAlert2(false)}
+        />
+
+        <AlertaEscolha
+          visivel={alertSucesso}
+          modo="ok"
+          linhas={["Sucesso",
+            `Bem-vindo, ${nome || "usuário"}!`]}
+          onEscolha={() => setAlertSucesso(false)}
+        />
+        
+        <AlertaEscolha
+          visivel={alertErro}
+          modo="ok"
+          linhas={alertErroMsg}
+          onEscolha={() => setAlertErro(false)}
+        />
+
+        <AlertaEscolha
+          visivel={alert3}
+          modo="ok"
+          linhas={["Atenção",
+            "Preencha todos os campos obrigatórios."]}
+          onEscolha={() => setAlert3(false)}
+        />
+
+        <AlertaEscolha
+          visivel={alert1}
+          modo="ok"
+          linhas={["Atenção",
+            "Data de nascimento invalida."]}
+          onEscolha={() => setAlert1(false)}
+        />
+
+        <AlertaEscolha
+          visivel={alert0}
+          modo="ok"
+          linhas={["Atenção",
+            "As senhas não conferem."
+          ]}
+          onEscolha={() => setAlert0(false)}
+        />
 
         <EntradaTexto
           rotulo="Data de Nascimento"
@@ -148,7 +259,8 @@ const Cadastro = ({ route, navigation }) => {
             autoCapitalizar="none"
             mostrarOlhoSenha
             />
-          <SenhaHint />
+          <SenhaHint/>
+          <ValidadorSenha senha={senha} />
         </View>
 
         <EntradaTexto
