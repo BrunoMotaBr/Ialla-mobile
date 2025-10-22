@@ -83,7 +83,6 @@ export default function AlterarAcesso({ route, navigation }) {
             valor={token}
             aoMudarTexto={setToken}
             placeholder="**********"
-            seguro
           />
 
           {modo === "senha" ? (
@@ -94,6 +93,7 @@ export default function AlterarAcesso({ route, navigation }) {
                 aoMudarTexto={setValor1}
                 placeholder="********"
                 seguro
+                mostrarOlhoSenha
               />
               <EntradaTexto
                 rotulo={t.campo3}
@@ -101,6 +101,7 @@ export default function AlterarAcesso({ route, navigation }) {
                 aoMudarTexto={setValor2}
                 placeholder="********"
                 seguro
+                mostrarOlhoSenha
               />
             </>
           ) : (
@@ -126,7 +127,6 @@ export default function AlterarAcesso({ route, navigation }) {
             <BotaoGrande
               titulo={t.botao}
               onPress={enviar}
-              desabilitado={!valido || carregando}
               carregando={carregando}
             />
           </View>
@@ -139,7 +139,7 @@ export default function AlterarAcesso({ route, navigation }) {
 const estilo =  StyleSheet.create({
   fundo: {
     flexGrow: 1,
-    backgroundColor: "#F2F2F2",
+    backgroundColor: "#FFFFFF",
     paddingVertical: 24,
     paddingHorizontal: 16,
     alignItems: "center",
@@ -152,10 +152,6 @@ const estilo =  StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 24,
     paddingHorizontal: 16,
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowOffset: { width: 0, height: 6 },
-    shadowRadius: 12,
     elevation: 3,
   },
   logoArea: { alignItems: "center", marginBottom: 12 },

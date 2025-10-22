@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View, Alert} from "react-native";
+import { Text, TouchableOpacity, View} from "react-native";
 import { RadioButton } from "react-native-paper";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";

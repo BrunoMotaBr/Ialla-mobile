@@ -59,7 +59,6 @@ export default function App() {
                 </RouteGuard>
               )*/}
             {/*</Stack.Screen>*/}
-
             <Stack.Screen name="CadastroEmail" component={CadastroEmail} />
             <Stack.Screen name="Cadastro" component={Cadastro} />
             <Stack.Screen name="Estilos" component={Estilos} />
