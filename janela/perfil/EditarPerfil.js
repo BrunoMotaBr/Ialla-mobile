@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, Image, ScrollView, Alert} from "react-native";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
+import { View, Text, ScrollView, Platform, TouchableOpacity } from "react-native";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import { EntradaTexto } from "../../componentes/ui/entradaDeTextoLoginCad";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
@@ -7,26 +7,22 @@ import { Feather } from "@expo/vector-icons";
 import estilos from "./editarPerfil.style";
 import { useAuth } from "../../context/AuthContext";
 import { LinearGradient } from "expo-linear-gradient";
+import * as ImagePicker from "expo-image-picker";
+import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
+import FotoDePerfil from "../../componentes/ui/FotoDePerfil";
+import { uploadFotoPerfil, inferirMime, alterarStatus, alterarNome } from "../../src/services/perfil";
 
 const coresTopo = ["#FF7A00", "#FFD400"];
 const inicioTopo = { x: 0, y: 0 };
 const fimTopo = { x: 1, y: 0 };
 
+export default function EditarPerfil({navigation}) {
+  const { usuario, token, atualizarUsuarioLocal } = useAuth();
+  const user_id = usuario?.id || usuario?._id
+  const [alerta, setAlerta] = useState({ visivel: false, linhas: [], modo: "ok" });
+  const show = (linhas) =>
+    setAlerta({ visivel: true, linhas: Array.isArray(linhas) ? linhas : [String(linhas)], modo: "ok" });
 
-// Mocks simples
-const ITENS_EVENTOS = [
-  { id: "e1", uri: null }, { id: "e2", uri: null }, { id: "e3", uri: null },
-  { id: "e4", uri: null }, { id: "e5", uri: null }, { id: "e6", uri: null },
-];
-const ITENS_BADGES = [
-  { id: "b1" }, { id: "b2" }, { id: "b3" }, { id: "b4" },
-  { id: "b5" }, { id: "b6" }, { id: "b7" }, { id: "b8" },
-];
-
-export default function EditarPerfil() {
-  const { usuario, setUsuario } = useAuth();
-
-  // Preenche o form a partir do useAuth
   const usuarioHandleSemArroba = useMemo(() => {
     const h = usuario?.usuario || "";
     return h.startsWith("@") ? h.slice(1) : h;
@@ -44,74 +40,93 @@ export default function EditarPerfil() {
       nome: usuario?.nome || usuarioHandleSemArroba || "Usuário",
       usuario: usuarioHandleSemArroba,
       status: usuario?.status || "",
-      avatarUrl: usuario?.avatar_url || usuario?.avatarUrl || null,
+      avatarUrl:
+        usuario?.perfil?.foto_url ||
+        usuario?.avatar_url ||
+        usuario?.avatarUrl ||
+        null,
     });
-  }, [usuario?.nome, usuarioHandleSemArroba, usuario?.status, usuario?.avatar_url, usuario?.avatarUrl]);
-
-  const [selecionadosEventos, setSelecionadosEventos] = useState([]);
-  const [selecionadosBadges, setSelecionadosBadges] = useState([]);
+  }, [
+    usuario?.nome,
+    usuarioHandleSemArroba,
+    usuario?.status,
+    usuario?.perfil?.foto_url,
+    usuario?.avatar_url,
+    usuario?.avatarUrl,
+  ]);
 
   const setCampo = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const trocarAvatar = async () => {
-    // TODO(picker): abrir galeria/câmera e setar avatarUrl
-    // Mock rápido: alterna para um avatar aleatório
-    const seed = Math.floor(Math.random() * 70) + 1;
-    setForm((f) => ({ ...f, avatarUrl: `https://i.pravatar.cc/200?img=${seed}` }));
-  };
+  const trocarAvatar = useCallback(async () => {
+    try {
+      const userId = usuario?._id || usuario?.id || "";
+      if (!userId) return show(["Erro", "Usuário inválido. Faça login novamente."]);
 
-  const toggleEvento = (id) => {
-    setSelecionadosEventos((atual) =>
-      atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]
-    );
-  };
+      const perm =
+        Platform.OS === "web"
+          ? { status: "granted" }
+          : await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-  const toggleBadge = (id) => {
-    setSelecionadosBadges((atual) =>
-      atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]
-    );
-  };
+      if (perm.status !== "granted") {
+        return show(["Permissão negada", "Conceda acesso à galeria para escolher uma foto."]);
+      }
+
+      const res = await ImagePicker.launchImageLibraryAsync({
+         mediaTypes: ImagePicker.MediaTypeOptions.Images,
+         quality: 0.9,
+         allowsMultipleSelection: false,
+      });
+      if (res.canceled) return;
+
+      const asset = res.assets?.[0];
+      if (!asset?.uri) return;
+
+      const mime = asset?.mimeType || inferirMime(asset.uri);
+
+      const url = await uploadFotoPerfil({
+        userId,
+        assetUri: asset.uri,
+        mime,
+        token, // usa Authorization: Bearer <token> se a rota exigir
+      });
+
+      setForm((f) => ({ ...f, avatarUrl: url }));
+
+      await atualizarUsuarioLocal({
+        perfil: { ...(usuario?.perfil || {}), foto_url: url },
+        avatar_url: url, // legado
+      });
+
+      show(["Pronto!", "Foto de perfil atualizada."]);
+    } catch (e) {
+      show(["Erro", String(e?.message || "Não foi possível atualizar a foto agora.")]);
+    }
+  }, [usuario?._id, usuario?.id, usuario?.perfil, token, atualizarUsuarioLocal]);
 
   const salvar = async () => {
-    // TODO(api): salvar perfil, eventos selecionados e badges no backend
-    // Mock: atualiza contexto localmente
-    if (typeof setUsuario === "function") {
-      setUsuario((prev) => ({
-        ...(prev || {}),
+    const i = usuario?.perfil || {};
+    try
+    {
+      if(i.status !== form.status){alterarStatus(user_id, form.status)}
+      if(i.nome !== form.nome){alterarNome(user_id, form.nome)}
+      await atualizarUsuarioLocal({
         nome: form.nome,
-        usuario: form.usuario, // manter sem '@' no contexto
+        usuario: form.usuario,
         status: form.status,
         avatar_url: form.avatarUrl || null,
-      }));
+        perfil: {
+          ...(usuario?.perfil || {}),
+          foto_url: form.avatarUrl || usuario?.perfil?.foto_url || null,
+        },
+      });
+      show(["Pronto!", "Perfil atualizado."]);
+      navigation.canGoBack() ? navigation.goBack() : navigation.navigate("Menu")
     }
-    Alert.alert("Pronto!", "Perfil atualizado (modo offline).");
+    catch (e)
+    {
+      show(["Erro!", "Tente novamente mais tarde.", e?.message]);
+    }
   };
-
-  const CartaoRetangular = ({ item, selecionado, onPress }) => (
-    <TouchableOpacity activeOpacity={0.8} style={estilos.cardRet} onPress={onPress}>
-      {item.uri ? (
-        <Image source={{ uri: item.uri }} style={estilos.cardImg} />
-      ) : (
-        <View style={estilos.cardCinza} />
-      )}
-      {selecionado && (
-        <View style={estilos.marcaWrap}>
-          <Feather name="check" size={12} color="#fff" />
-        </View>
-      )}
-    </TouchableOpacity>
-  );
-
-  const CartaoQuadrado = ({ id, selecionado, onPress }) => (
-    <TouchableOpacity activeOpacity={0.8} style={estilos.cardQuad} onPress={onPress}>
-      <View style={estilos.cardCinza} />
-      {selecionado && (
-        <View style={estilos.marcaWrap}>
-          <Feather name="check" size={12} color="#fff" />
-        </View>
-      )}
-    </TouchableOpacity>
-  );
 
   return (
     <View style={estilos.tela}>
@@ -120,24 +135,15 @@ export default function EditarPerfil() {
           colors={coresTopo}
           start={inicioTopo}
           end={fimTopo}
-          style={[estilos.topo, { height: 120, paddingHorizontal: 16 }]} // ajuste altura/padding
+          style={[estilos.topo, { height: 120, paddingHorizontal: 16 }]}
         >
-         <CabecalhoComSeta 
-          margemBaixa={20} 
-          margemAlta={10} 
-          titulo="Editar perfil" />
- 
-      </LinearGradient>
-       
+          <CabecalhoComSeta margemBaixa={20} margemAlta={10} titulo="Editar perfil" />
+        </LinearGradient>
       </View>
 
       <ScrollView contentContainerStyle={estilos.scrollConteudo} showsVerticalScrollIndicator={false}>
         <View style={estilos.avatarArea}>
-          {form.avatarUrl ? (
-            <Image source={{ uri: form.avatarUrl }} style={estilos.avatar} />
-          ) : (
-            <View style={[estilos.avatar, estilos.avatarVazio]} />
-          )}
+          <FotoDePerfil style={estilos.avatar} />
 
           <TouchableOpacity style={estilos.linkAlterar} onPress={trocarAvatar}>
             <Text style={estilos.linkAlterarTxt}>Alterar foto</Text>
@@ -156,51 +162,30 @@ export default function EditarPerfil() {
             rotulo="Novo nome de usuário"
             valor={form.usuario}
             aoMudarTexto={(t) => setCampo("usuario", t)}
-            placeholder="seudouser"
+            placeholder="Seu Id"
             autoCapitalizar="none"
-          />
-          <EntradaTexto
-            rotulo="Novo status"
-            valor={form.status}
-            aoMudarTexto={(t) => setCampo("status", t)}
-            placeholder="Escreva seu status"
+            disabled={true}
           />
         </View>
 
-        <Text style={estilos.subtitulo}>Eventos</Text>
-        <View style={estilos.gridEventos}>
-          {ITENS_EVENTOS.map((ev) => (
-            <CartaoRetangular
-              key={ev.id}
-              item={ev}
-              selecionado={selecionadosEventos.includes(ev.id)}
-              onPress={() => toggleEvento(ev.id)}
-            />
-          ))}
-        </View>
-
-        <Text style={estilos.subtitulo2}>Conquistas</Text>
-        <Text style={estilos.legenda}>BADGES DE CONQUISTAS SELECIONÁVEIS</Text>
-
-        <View style={estilos.gridBadges}>
-          {ITENS_BADGES.map((b) => (
-            <CartaoQuadrado
-              key={b.id}
-              id={b.id}
-              selecionado={selecionadosBadges.includes(b.id)}
-              onPress={() => toggleBadge(b.id)}
-            />
-          ))}
-        </View>
-
-        <BotaoGrande
-          titulo="Salvar"
-          onPress={salvar}
-          estiloBotao={estilos.btnSalvar}
+        <EntradaTexto
+          rotulo="Novo status"
+          valor={form.status}
+          aoMudarTexto={(t) => setCampo("status", t)}
+          placeholder="Escreva seu status"
         />
+
+        <BotaoGrande titulo="Salvar" onPress={salvar} estiloBotao={estilos.btnSalvar} />
 
         <View style={{ height: 24 }} />
       </ScrollView>
+
+      <AlertaEscolha
+        visivel={alerta.visivel}
+        modo="ok"
+        linhas={alerta.linhas}
+        onEscolha={() => setAlerta((a) => ({ ...a, visivel: false }))}
+      />
     </View>
   );
 }

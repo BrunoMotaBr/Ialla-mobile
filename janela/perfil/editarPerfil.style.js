@@ -5,7 +5,7 @@ export default StyleSheet.create({
 
   topo: { justifyContent: "center" },
 
-  scrollConteudo: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24 },
+  scrollConteudo: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 24, alignItems: 'center' },
 
   avatarArea: { alignItems: "center", marginTop: 8, marginBottom: 16 },
   avatar: { width: 96, height: 96, borderRadius: 48, backgroundColor: "#e5e7eb" },

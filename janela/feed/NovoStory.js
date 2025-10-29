@@ -1,9 +1,11 @@
+// componentes/ui/NovoStory.js
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert, Image } from "react-native";
 import { Camera as LegacyCamera, CameraView } from "expo-camera";
 import * as ImagePicker from "expo-image-picker";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../context/AuthContext";
+import { BASE_URL } from "../../src/services/api";
 
 const TYPE_BACK  = LegacyCamera?.Constants?.Type?.back  ?? LegacyCamera?.Type?.back  ?? "back";
 const TYPE_FRONT = LegacyCamera?.Constants?.Type?.front ?? LegacyCamera?.Type?.front ?? "front";
@@ -21,15 +23,51 @@ function guessImageMime(uri, fallback = "image/jpeg") {
   return fallback;
 }
 
+/* ========================= API helpers (SEM middleware) ========================= */
+// Envia o arquivo bruto; o servidor compacta com sharp.
+async function uploadImagem({ uri, mime, userId }) {
+  const fd = new FormData();
+  fd.append("user_id", String(userId || ""));
+  fd.append("foto", { uri, name: "story", type: mime || "application/octet-stream" });
+
+  const resp = await fetch(`${BASE_URL}/perfil/foto`, { method: "POST", body: fd });
+  const raw = await resp.text();
+  let json; try { json = JSON.parse(raw); } catch { json = null; }
+  if (!resp.ok) throw new Error(`[UPLOAD] ${resp.status} ${resp.statusText} • ${raw?.slice(0,200)}`);
+
+  const urlDireta = json?.url || json?.foto_url || json?.fileUrl;
+  const fotoId = json?.id || json?.foto_id || json?.fileId || json?.data?.id;
+  if (urlDireta) return urlDireta;
+  if (fotoId) return `${BASE_URL}/media/foto/${fotoId}`;
+  throw new Error("[UPLOAD] retorno inválido");
+}
+
+async function criarStoryAPI({ userId, segmentos }) {
+  const resp = await fetch(`${BASE_URL}/api/stories`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-user-id": String(userId || ""),
+    },
+    body: JSON.stringify({ user_id: String(userId || ""), seg: segmentos }),
+  });
+  const raw = await resp.text();
+  let json; try { json = JSON.parse(raw); } catch { json = null; }
+  if (!resp.ok) throw new Error(`[STORY] ${resp.status} ${resp.statusText} • ${raw?.slice(0,200)}`);
+  if (!json?.ok) throw new Error("[STORY] resposta inesperada");
+  return json;
+}
+/* ============================================================================ */
+
 export default function NovoStory({ navigation }) {
-  const { usuario } = useAuth(); // TODO(auth): pode usar dados do usuário para envio real
+  const { usuario } = useAuth();
   const cameraRef = useRef(null);
 
   const [temPermissaoCam, setTemPermissaoCam] = useState(null);
   const [carregando, setCarregando] = useState(true);
 
   const [facing, setFacing] = useState("back");
-  const [midiaSelecionada, setMidiaSelecionada] = useState(null);
+  const [midiaSelecionada, setMidiaSelecionada] = useState(null); // { uri, mime }
   const [previewVisivel, setPreviewVisivel] = useState(false);
   const [enviando, setEnviando] = useState(false);
 
@@ -81,22 +119,29 @@ export default function NovoStory({ navigation }) {
       if (!midiaSelecionada?.uri || enviando) return;
       setEnviando(true);
 
-      // TODO(api): enviar arquivo selecionado para backend:
-      // const autor_id = String(usuario?.usuario || usuario?.id || usuario?.email || "anon").trim().toLowerCase();
-      // const autor_nome = usuario?.nome || usuario?.usuario || "Anônimo";
-      // const avatar_url = usuario?.avatar_url || null;
-      // await storiesCriar({
-      //   autor_id, autor_nome, avatar_url,
-      //   arquivoUri: midiaSelecionada.uri,
-      //   mime: midiaSelecionada.mime || "image/jpeg",
-      // });
+      const userId = String(
+        usuario?.usuario || usuario?.id || usuario?._id || usuario?.email || "anon"
+      ).trim().toLowerCase();
 
-      Alert.alert("Story", "Story publicado (offline)."); // TODO(ui): substituir por feedback real
+      // 1) Upload bruto (servidor irá comprimir)
+      const urlPublica = await uploadImagem({
+        uri: midiaSelecionada.uri,
+        mime: midiaSelecionada.mime || "image/jpeg",
+        userId,
+      });
+
+      // 2) Criação do story
+      await criarStoryAPI({
+        userId,
+        segmentos: [{ url: urlPublica, tipo: "imagem", duracao_ms: 5000 }],
+      });
+
+      Alert.alert("Pronto!", "Story publicado.");
       setPreviewVisivel(false);
       setMidiaSelecionada(null);
       navigation.goBack();
-    } catch {
-      Alert.alert("Erro", "Não foi possível publicar o story.");
+    } catch (e) {
+      Alert.alert("Erro", String(e?.message || "Não foi possível publicar o story."));
     } finally {
       setEnviando(false);
     }
@@ -167,11 +212,7 @@ export default function NovoStory({ navigation }) {
               onPress={publicar}
               disabled={enviando}
             >
-              {enviando ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={estilos.previewBtnTexto}>Postar</Text>
-              )}
+              {enviando ? <ActivityIndicator color="#fff" /> : <Text style={estilos.previewBtnTexto}>Postar</Text>}
             </TouchableOpacity>
           </View>
         </View>

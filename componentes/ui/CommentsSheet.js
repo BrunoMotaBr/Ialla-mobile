@@ -3,6 +3,7 @@ import { View, Text, FlatList, Image, TextInput, TouchableOpacity } from "react-
 import { MaterialIcons } from "@expo/vector-icons";
 import estilo from "../../janela/feed/feed.style";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados"; 
+import FotoDePerfil from "./FotoDePerfil";
 
 export default function CommentsSheet({
   visivel,
@@ -33,7 +34,7 @@ export default function CommentsSheet({
             renderItem={({ item }) => (
               <View style={estilo.comentItem}>
                 {item?.avatar ? (
-                  <Image source={{ uri: item.avatar }} style={estilo.comentAvatar} />
+                  <Image source={{ uri: item.avatar }} style={estilo.avatar} />
                 ) : (
                   <View style={[estilo.comentAvatar, { backgroundColor: "#e5e7eb" }]} />
                 )}

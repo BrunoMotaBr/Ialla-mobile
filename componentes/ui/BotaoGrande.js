@@ -6,17 +6,17 @@ import { LinearGradient } from "expo-linear-gradient";
 export default function BotaoGrande({
   titulo = "Iniciar sessão",
   onPress,
-  claro = false,           // fundo cinza claro
-  preto = false,           // novo: força fundo preto
-  vermelho = false,        // fundo vermelho
+  claro = false,           
+  preto = false,           
+  vermelho = false,        
   desabilitado = false,
   carregando = false,
-
-  imagem,                  // require(...) | { uri }
+  tamanhoHorizontal= 327,
+  imagem,                  
   posicaoImagem = "esquerda",
   tamanhoImagem = 20,
 
-  iconeEsquerda,           // <AntDesign .../>
+  iconeEsquerda,          
   iconeDireita,
   tamanhoIcone = 24,
 
@@ -77,7 +77,7 @@ export default function BotaoGrande({
       activeOpacity={0.8}
       onPress={onPress}
       disabled={desabilitado || carregando}
-      style={[estilos.botao, { opacity: opacidade }, estiloBotao]}
+      style={[estilos.botao, { opacity: opacidade, width: tamanhoHorizontal}, estiloBotao]}
       {...rest}
     >
       {carregando ? (
@@ -102,7 +102,6 @@ export default function BotaoGrande({
 
 const estilos = StyleSheet.create({
   botao: {
-    width: 327,
     height: 40,
     borderRadius: 10,
     overflow: "hidden", 

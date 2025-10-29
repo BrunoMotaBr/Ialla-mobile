@@ -29,9 +29,13 @@
           "action": "VIEW",
           "autoVerify": false,
           "category": ["BROWSABLE", "DEFAULT"],
-          "data": [
-            { "scheme": "https", "host": "ialla.app", "pathPrefix": "/" }
-          ]
+          "data": [{ "scheme": "https", "host": "ialla.app", "pathPrefix": "/" }]
+        },
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [{ "scheme": "ialla" }]
         }
       ]
     },

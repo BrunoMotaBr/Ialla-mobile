@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from "react";
-import { View, Text, TextInput, TouchableOpacity, Image, Alert, ActivityIndicator, ScrollView, Platform } from "react-native";
+import { View, Text, TextInput, TouchableOpacity, Image, ActivityIndicator, ScrollView, Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { Feather } from "@expo/vector-icons";
@@ -7,27 +7,19 @@ import estilo from "./novoPost.style";
 import { useAuth } from "../../context/AuthContext";
 import { useLocation } from "../../context/LocationContext";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
+import FotoDePerfil from "../../componentes/ui/FotoDePerfil";
+import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
+import { criarPost, perfilDoUsuario } from "../../src/services/posts";
+import { uploadImagens } from "../../src/services/upload";
 
 const OPCOES_VISIBILIDADE = ["Público", "Amigos", "Privado", "Personalizado"];
 
-// ========================= MOCKS (offline) =========================
-// TODO(api): substituir por chamadas reais quando integrar
-const delay = (ms = 400) => new Promise((r) => setTimeout(r, ms));
-
-async function mockEnviarPost(formData) {
-  await delay(600);
-  return {
-    ok: true,
-    id: "post_" + Date.now(),
-  };
-}
-
 function guessImageMime(uri) {
   const u = (uri || "").split("?")[0].toLowerCase();
-  if (u.endsWith(".jpg") || u.endsWith(".jpeg")) return "image/jpeg";
   if (u.endsWith(".png")) return "image/png";
   if (u.endsWith(".webp")) return "image/webp";
-  if (u.endsWith(".heic") || u.endsWith(".heif")) return "image/jpeg";
+  if (u.endsWith(".heic") || u.endsWith(".heif")) return "image/heic";
+  if (u.endsWith(".jpg") || u.endsWith(".jpeg")) return "image/jpeg";
   return "image/jpeg";
 }
 
@@ -37,10 +29,14 @@ export default function NovoPost({ navigation }) {
 
   const [texto, setTexto] = useState("");
   const [visibilidade, setVisibilidade] = useState("Público");
-  const [imagens, setImagens] = useState([]); // [{ uri, mime }]
+  const [imagens, setImagens] = useState([]);
   const [localizacao, setLocalizacao] = useState(null);
   const [mencoes, setMencoes] = useState([]);
   const [enviando, setEnviando] = useState(false);
+
+  const [alerta, setAlerta] = useState({ visivel: false, linhas: [], modo: "ok" });
+  const show = (linhas, modo = "ok") =>
+    setAlerta({ visivel: true, linhas: Array.isArray(linhas) ? linhas : [String(linhas)], modo });
 
   const podeEnviar = useMemo(() => texto.trim().length > 0 || imagens.length > 0, [texto, imagens]);
 
@@ -48,26 +44,16 @@ export default function NovoPost({ navigation }) {
     try {
       if (Platform.OS !== "web") {
         const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (perm.status !== "granted") {
-          Alert.alert("Permissão negada", "Conceda acesso à galeria para anexar imagens.");
-          return;
-        }
+        if (perm.status !== "granted") return show(["Permissão negada", "Conceda acesso à galeria para anexar imagens."]);
       }
-
-      const MEDIA_IMAGES =
-        (ImagePicker?.MediaType && (ImagePicker.MediaType.Images || ImagePicker.MediaType.images)) ||
-        (ImagePicker?.MediaTypeOptions && (ImagePicker.MediaTypeOptions.Images || ImagePicker.MediaTypeOptions.images)) ||
-        "images";
-
+      const mediaTypes = ImagePicker?.MediaTypeOptions?.Images ?? ImagePicker?.MediaTypeOptions?.All ?? "images";
       const isAndroid = Platform.OS === "android";
-
       const res = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: MEDIA_IMAGES,
+        mediaTypes,
         quality: 1,
         allowsMultipleSelection: !isAndroid,
         selectionLimit: isAndroid ? 1 : 6,
       });
-
       if (res.canceled) return;
 
       const novos = (res.assets || [])
@@ -76,18 +62,15 @@ export default function NovoPost({ navigation }) {
 
       setImagens((prev) => [...prev, ...novos]);
     } catch (err) {
-      console.log("[ImagePicker] erro:", err);
-      Alert.alert("Erro", `Não foi possível abrir a galeria.\n${err?.message || ""}`.trim());
+      show(["Erro", `Não foi possível abrir a galeria.\n${err?.message || ""}`.trim()]);
     }
   }, []);
 
   const pegarLocalizacao = useCallback(async () => {
     try {
       const ok = await pedirPermissao();
-      if (!ok) {
-        Alert.alert("Permissão negada", "Conceda acesso à localização para anexar sua posição.");
-        return;
-      }
+      if (!ok) return show(["Permissão negada", "Conceda acesso à localização para anexar sua posição."]);
+
       const pos = await obterAtual({ accuracy: Location.Accuracy.Balanced });
       if (!pos) return;
 
@@ -108,86 +91,56 @@ export default function NovoPost({ navigation }) {
         label: label || null,
       });
 
-      Alert.alert("Localização adicionada", label || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+      show(["Localização adicionada", label || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`]);
     } catch {
-      Alert.alert("Erro", "Não foi possível obter sua localização.");
+      show(["Erro", "Não foi possível obter sua localização."]);
     }
   }, [pedirPermissao, obterAtual]);
 
   const abrirMencionar = useCallback(() => {
-    Alert.alert("Mencionar", "TODO(ui): abrir seletor de usuários (@).");
-    // TODO(api): buscar usuários por termo para mencionar
+    show(["Mencionar", "TODO(ui): abrir seletor de usuários (@)."]);
   }, []);
-
-  // Anexa imagem corretamente em cada plataforma
-  async function appendImagem(fd, img, idx) {
-    const mime = img.mime || guessImageMime(img.uri);
-    const ext = (mime.split("/")[1] || "jpg").replace("jpeg", "jpg");
-    const name = `img_${Date.now()}_${idx}.${ext}`;
-
-    if (Platform.OS === "web") {
-      const resp = await fetch(img.uri);
-      const blob = await resp.blob();
-      const file = new File([blob], name, { type: mime });
-      fd.append("arquivos", file);
-    } else {
-      fd.append("arquivos", { uri: img.uri, name, type: mime });
-    }
-  }
 
   const onEnviar = useCallback(async () => {
     if (!podeEnviar || enviando) return;
     try {
       setEnviando(true);
 
-      const autor_id = String(
-        usuario?.usuario || usuario?.id || usuario?.email || "anon"
-      ).trim().toLowerCase();
-      const autor_nome = usuario?.nome || usuario?.usuario || "Anônimo";
-      const avatar_url = usuario?.avatar_url || usuario?.avatarUrl || null;
+      const autor_id = usuario?._id || usuario?.id;
+      const perfil = perfilDoUsuario(usuario);
 
-      const fd = new FormData();
-      fd.append("autor_id", autor_id);
-      fd.append("autor_nome", autor_nome);
-      if (avatar_url) fd.append("avatar_url", avatar_url);
-      if (texto.trim()) fd.append("texto", texto.trim());
-      fd.append("visibilidade", visibilidade);
-      if (mencoes?.length) fd.append("mencoes", JSON.stringify(mencoes));
-      if (localizacao) fd.append("localizacao", JSON.stringify(localizacao));
+      const urls = await uploadImagens(imagens, autor_id);
 
-      for (let i = 0; i < imagens.length; i++) {
-        await appendImagem(fd, imagens[i], i);
-      }
-
-      // TODO(api): enviar para /posts (multipart/form-data)
-      // await api.post("/posts", fd, { headers });
-      const res = await mockEnviarPost(fd); // mock
-      if (!res?.ok) throw new Error("Falha no mock");
+      const post = await criarPost({
+        autor_id,
+        perfil,
+        texto,
+        imagens: urls,       
+        localizacao,         
+      });
 
       setTexto("");
       setImagens([]);
       setLocalizacao(null);
       setMencoes([]);
       setVisibilidade("Público");
+      show(["Post enviado!"]);
       navigation?.goBack?.();
-    } catch {
-      Alert.alert("Erro", "Não foi possível enviar o post (modo offline).");
+    } catch (e) {
+      show(["Erro", String(e?.message || "Não foi possível enviar o post.")]);
     } finally {
       setEnviando(false);
     }
-  }, [podeEnviar, enviando, usuario, texto, visibilidade, mencoes, localizacao, imagens, navigation]);
+  }, [podeEnviar, enviando, usuario, texto, imagens, localizacao, navigation]);
+
 
   return (
     <View style={estilo.container}>
-      <CabecalhoComSeta titulo="Novo post" corDoTexto="#1c1c1c" margemBaixa={10}/>
+      <CabecalhoComSeta titulo="Novo post" corDoTexto="#1c1c1c" margemBaixa={10} />
 
       <ScrollView contentContainerStyle={estilo.content}>
         <View style={estilo.usuarioLinha}>
-          {usuario?.avatar_url || usuario?.avatarUrl ? (
-            <Image source={{ uri: usuario.avatar_url || usuario.avatarUrl }} style={estilo.avatar} />
-          ) : (
-            <View style={[estilo.avatar, estilo.avatarVazio]} />
-          )}
+          <FotoDePerfil style={estilo.avatar} />
           <Text style={estilo.usuarioNome}>{usuario?.nome || usuario?.usuario || "Usuário"}</Text>
         </View>
 
@@ -259,6 +212,13 @@ export default function NovoPost({ navigation }) {
           {enviando ? <ActivityIndicator /> : <Text style={estilo.enviarTxt}>Enviar</Text>}
         </TouchableOpacity>
       </ScrollView>
+
+      <AlertaEscolha
+        visivel={alerta.visivel}
+        modo={alerta.modo}
+        linhas={alerta.linhas}
+        onEscolha={() => setAlerta((a) => ({ ...a, visivel: false }))}
+      />
     </View>
   );
 }

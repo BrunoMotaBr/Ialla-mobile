@@ -1,66 +1,122 @@
+// janela/acesso/AlterarAcesso.js
 import React, { useMemo, useState, useEffect } from "react";
-import { View, Text, Alert, KeyboardAvoidingView, Platform, StyleSheet, ScrollView } from "react-native";
+import { View, Text, KeyboardAvoidingView, Platform, StyleSheet, ScrollView } from "react-native";
 import Logo from "../../componentes/ui/logo";
 import { EntradaTexto } from "../../componentes/ui/entradaDeTextoLoginCad";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
+import { BASE_URL } from "../../src/services/api";
+import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
 
 export default function AlterarAcesso({ route, navigation }) {
-  // varia entre 'senha' e 'email'
-  const modo = route?.params?.modo === "email" ? "email" : "senha";
+  const modoParam = route?.params?.modo || route?.params?.tipo;
+  const modo = modoParam === "email" ? "email" : "senha";
 
   const titulos = useMemo(
     () => ({
       senha: {
-        instrucoes: "Insira o token recebido por e-mail e defina sua nova senha de acesso",
-        campo1: "Token",
+        instrucoes: "Insira o token (6 dígitos) e defina sua nova senha de acesso",
+        campo1: "Token (6 dígitos)",
         campo2: "Nova senha",
         campo3: "Confirmar nova senha",
         botao: "Alterar",
       },
       email: {
-        instrucoes: "Insira o token recebido e defina seu novo e-mail de acesso",
-        campo1: "Token",
-        campo2: "Novo e-mail",
-        campo3: "Confirmar novo e-mail",
-        botao: "Alterar",
+        instrucoes: "Insira o token (6 dígitos) para confirmar a troca de e-mail",
+        campo1: "Token (6 dígitos)",
+        botao: "Confirmar",
       },
     }),
     []
   );
 
   const [token, setToken] = useState("");
-  const [valor1, setValor1] = useState(""); // senha ou email
-  const [valor2, setValor2] = useState(""); // confirmação
+  const [valor1, setValor1] = useState("");
+  const [valor2, setValor2] = useState("");
   const [carregando, setCarregando] = useState(false);
 
-  // >>> Pré-preenche o token vindo do link (ialla://alterar-acesso/senha/ABC123)
+  // modais
+  const [okModal, setOkModal] = useState(false);
+  const [erroModal, setErroModal] = useState(false);
+  const [msg, setMsg] = useState(["Atenção", ""]);
+
   useEffect(() => {
     const t = route?.params?.token;
-    if (t) setToken(String(t));
+    if (t) setToken(String(t).replace(/\D/g, "").slice(0, 6));
   }, [route?.params?.token]);
 
+  const senhaForte = (s = "") =>
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(s);
+
+  const tokenValido = /^\d{6}$/.test(token);
+
   const valido = useMemo(() => {
-    if (!token || !valor1 || !valor2) return false;
-    if (valor1 !== valor2) return false;
-    if (modo === "senha") return valor1.length >= 6;
-    if (modo === "email") return /\S+@\S+\.\S+/.test(valor1);
-    return false;
-  }, [token, valor1, valor2, modo]);
+    if (!tokenValido) return false;
+    if (modo === "senha") {
+      if (!valor1 || !valor2) return false;
+      if (valor1 !== valor2) return false;
+      if (!senhaForte(valor1)) return false;
+    }
+    return true;
+  }, [tokenValido, valor1, valor2, modo]);
+
+  // máscara: apenas números e 6 chars
+  function onChangeToken(n) {
+    setToken(String(n || "").replace(/\D/g, "").slice(0, 6));
+  }
 
   async function enviar() {
+    if (!valido || carregando) return;
     try {
-      if (!valido) return;
       setCarregando(true);
 
-      // TODO(api): implemente a chamada real
-      // if (modo === 'senha')  => POST /auth/alterar-senha { token, novaSenha: valor1 }
-      // if (modo === 'email')  => POST /auth/alterar-email { token, novoEmail: valor1 }
-      await new Promise((r) => setTimeout(r, 700));
+      if (modo === "email") {
+        const resp = await fetch(`${BASE_URL}/confirmar-troca-email`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token }),
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const m = data?.erro || "falha";
+          if (m === "token_invalido_ou_expirado") {
+            setMsg(["Código inválido/expirado", "Peça um novo código e tente novamente."]);
+          } else if (m === "email_ja_em_uso") {
+            setMsg(["E-mail em uso", "Esse e-mail já está vinculado a outra conta."]);
+          } else {
+            setMsg(["Erro", "Não foi possível confirmar. Tente novamente."]);
+          }
+          setErroModal(true);
+          return;
+        }
+        setMsg(["Pronto!", "E-mail alterado com sucesso."]);
+        setOkModal(true);
+        return;
+      }
 
-      Alert.alert("Pronto!", modo === "senha" ? "Senha alterada com sucesso." : "E-mail alterado com sucesso.");
-      navigation.replace("Login");
-    } catch (e) {
-      Alert.alert("Erro", "Não foi possível concluir. Tente novamente.");
+      // modo senha
+      const resp = await fetch(`${BASE_URL}/redefinir-senha`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, nova_senha: valor1 }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const m = data?.erro || "falha";
+        if (m === "token_invalido_ou_expirado") {
+          setMsg(["Código inválido/expirado", "Peça um novo código e tente novamente."]);
+        } else if (m === "senha_fraca") {
+          setMsg(["Senha fraca", "Use 8+ com maiúscula, minúscula, número e símbolo."]);
+        } else {
+          setMsg(["Erro", "Não foi possível redefinir. Tente novamente."]);
+        }
+        setErroModal(true);
+        return;
+      }
+      setMsg(["Sucesso", "Senha alterada com sucesso."]);
+      setOkModal(true);
+    } catch {
+      setMsg(["Erro", "Falha de conexão. Tente novamente."]);
+      setErroModal(true);
     } finally {
       setCarregando(false);
     }
@@ -81,11 +137,13 @@ export default function AlterarAcesso({ route, navigation }) {
           <EntradaTexto
             rotulo={t.campo1}
             valor={token}
-            aoMudarTexto={setToken}
-            placeholder="**********"
+            aoMudarTexto={onChangeToken}
+            placeholder="000000"
+            teclado="number-pad"
+            autoCapitalizar="none"
           />
 
-          {modo === "senha" ? (
+          {modo === "senha" && (
             <>
               <EntradaTexto
                 rotulo={t.campo2}
@@ -94,6 +152,7 @@ export default function AlterarAcesso({ route, navigation }) {
                 placeholder="********"
                 seguro
                 mostrarOlhoSenha
+                autoCapitalizar="none"
               />
               <EntradaTexto
                 rotulo={t.campo3}
@@ -102,23 +161,7 @@ export default function AlterarAcesso({ route, navigation }) {
                 placeholder="********"
                 seguro
                 mostrarOlhoSenha
-              />
-            </>
-          ) : (
-            <>
-              <EntradaTexto
-                rotulo={t.campo2}
-                valor={valor1}
-                aoMudarTexto={setValor1}
-                placeholder="seuemail@exemplo.com"
-                teclado="email-address"
-              />
-              <EntradaTexto
-                rotulo={t.campo3}
-                valor={valor2}
-                aoMudarTexto={setValor2}
-                placeholder="seuemail@exemplo.com"
-                teclado="email-address"
+                autoCapitalizar="none"
               />
             </>
           )}
@@ -128,15 +171,34 @@ export default function AlterarAcesso({ route, navigation }) {
               titulo={t.botao}
               onPress={enviar}
               carregando={carregando}
+              desabilitado={!valido || carregando}
             />
           </View>
         </View>
       </ScrollView>
+
+      {/* sucesso */}
+      <AlertaEscolha
+        visivel={okModal}
+        modo="ok"
+        linhas={msg}
+        onEscolha={() => {
+          setOkModal(false);
+          navigation.replace("Login");
+        }}
+      />
+      {/* erro */}
+      <AlertaEscolha
+        visivel={erroModal}
+        modo="ok"
+        linhas={msg}
+        onEscolha={() => setErroModal(false)}
+      />
     </KeyboardAvoidingView>
   );
 }
 
-const estilo =  StyleSheet.create({
+const estilo = StyleSheet.create({
   fundo: {
     flexGrow: 1,
     backgroundColor: "#FFFFFF",
@@ -155,11 +217,6 @@ const estilo =  StyleSheet.create({
     elevation: 3,
   },
   logoArea: { alignItems: "center", marginBottom: 12 },
-  instrucoes: {
-    color: "#1C1C1C",
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 12,
-  },
+  instrucoes: { color: "#1C1C1C", fontSize: 14, lineHeight: 20, marginBottom: 12 },
   botaoArea: { marginTop: 16 },
 });

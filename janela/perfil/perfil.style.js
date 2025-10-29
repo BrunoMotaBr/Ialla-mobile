@@ -7,7 +7,6 @@ export default StyleSheet.create({
   /* topo */
   topoLinha: { flexDirection: "row", paddingHorizontal: 16, alignItems: "center", marginTop: 50 },
   avatar: { width: 125, height: 125, borderRadius: 100, backgroundColor: "#eee" },
-  avatarVazio: { borderWidth: 1, borderColor: "#E5E7EB" },
 
   topoInfo: { flex: 1, marginLeft: 12 },
   nome: { fontWeight: "700", color: "#111", marginBottom: 6 },

@@ -40,3 +40,39 @@ export async function salvarEstilosPreferidos(usuarioId, gostos) {
   if(!resp.ok) throw json;
   return json;
 }
+
+export async function enviarToken(usuarioId, email, senhaAtual) {
+  const corpo = {
+    user_id: String(usuarioId),
+    novo_email: String(email).trim().toLowerCase(),
+    senha_atual: String(senhaAtual || ""), 
+  };
+
+  const resp = await fetch(`${BASE_URL}/pedir-troca-email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(corpo),
+  });
+
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const msg = data?.erro || "falha";
+    throw new Error(msg);
+  }
+  return data;
+}
+
+export async function alterarSenha(userId, senhaAtual, novaSenha) {
+  const resp = await fetch(`${BASE_URL}/alterar-senha`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      user_id: String(userId),
+      senha_atual: String(senhaAtual || ""),
+      nova_senha: String(novaSenha || "")
+    }),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) throw new Error(data?.erro || "falha");
+  return data;
+}

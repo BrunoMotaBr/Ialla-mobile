@@ -1,155 +1,101 @@
+// Home.js
 import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { View, TextInput, FlatList, RefreshControl, TouchableOpacity } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
-import { useFocusEffect, useIsFocused  } from "@react-navigation/native";
+import { useFocusEffect, useIsFocused } from "@react-navigation/native";
+
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import estilo from "./feed.style";
 import { useAuth } from "../../context/AuthContext";
+import { useLocation } from "../../context/LocationContext";
+import { BASE_URL } from "../../src/services/api";
 
 import StoryBubble from "../../componentes/ui/StoryBubble";
 import PostCard from "../../componentes/ui/PostCard";
-import CommentsSheet from "../../componentes/ui/CommentsSheet";
 import StoryViewer from "../../componentes/ui/StoryViewer";
 import GradientMask from "../../componentes/GradientMask";
-
-import { useLocation } from "../../context/LocationContext";
 import { LogoPequena } from "../../componentes/ui/logo";
+
+import {
+  listarPosts,
+  curtirPost as apiCurtirPost,
+  descurtirPost as apiDescurtirPost,
+  listarCurtidosDoUsuario,
+} from "../../src/services/postsFeed";
 
 const CHAVE_FLAG_PERMISSOES = "@ialla:first_home_permissions_v1";
 
-/* ========================= MOCKS (offline) =========================
-   TODO(api): substituir todos os mocks por chamadas reais quando integrar
-*/
-const IMGS = [
-  "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200",
-  "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?q=80&w=1200",
-  "https://images.unsplash.com/photo-1507878866276-a947ef722fee?q=80&w=1200",
-  "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?q=80&w=1200",
-  "https://images.unsplash.com/photo-1494172961521-33799ddd43a5?q=80&w=1200",
-];
-
-/* Avatares de perfis (mock) */
-const AVATARES = {
-  u_alex:  "https://i.pravatar.cc/150?img=11",
-  u_pat:   "https://i.pravatar.cc/150?img=22",
-  u_jo:    "https://i.pravatar.cc/150?img=33",
-  u_maria: "https://i.pravatar.cc/150?img=44",
-};
-/* Avatar genérico para convidados/comentários mock */
-const AVATAR_CONVIDADO = "https://i.pravatar.cc/150?img=5";
-
-function delay(ms = 500) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
-async function mockStoriesListar({ viewer_id }) {
-  await delay(300);
-  const autores = [
-    { id: "u_alex",  nome: "Alex",  avatar_url: AVATARES["u_alex"]  },
-    { id: "u_pat",   nome: "Pat",   avatar_url: AVATARES["u_pat"]   },
-    { id: "u_jo",    nome: "Jo",    avatar_url: AVATARES["u_jo"]    },
-    { id: "u_maria", nome: "Maria", avatar_url: AVATARES["u_maria"] },
-  ];
-  return {
-    itens: autores.map((a, idx) => ({
-      autor_id: a.id,
-      autor_nome: a.nome,
-      avatar_url: a.avatar_url,
-      segmentos: [
-        { _id: `${a.id}_s1`, imagem_url: IMGS[idx % IMGS.length], ja_visto: idx % 2 === 0 },
-        { _id: `${a.id}_s2`, imagem_url: IMGS[(idx + 1) % IMGS.length], ja_visto: false },
-      ],
-    })),
-  };
-}
-
-async function mockPostsListar({ page = 1, limit = 10 }) {
-  await delay(400);
-  const start = (page - 1) * limit;
-  const total = 24; // mock total
-  const count = Math.min(limit, Math.max(0, total - start));
-  const nomes = ["Alex", "Pat", "Jo", "Maria"];
-  const ids   = ["u_alex", "u_pat", "u_jo", "u_maria"];
-
-  const itens = Array.from({ length: count }).map((_, i) => {
-    const idxAutor = (start + i) % 4;
-    const autorId  = ids[idxAutor];
-    const uid = `p_${start + i + 1}`;
-    return {
-      id: uid,
-      _id: uid,
-      uid,
-      autor_nome: nomes[idxAutor],
-      autor_id: autorId,
-      avatar_url: AVATARES[autorId] || null,
-      imagem_url: IMGS[(start + i) % IMGS.length],
-      texto: `Post #${start + i + 1} — Este é um exemplo de conteúdo do feed para visualização offline.`,
-      curtidas: Math.floor(Math.random() * 100),
-      comentarios: [
-        {
-          id: `c_${uid}_1`,
-          autor_nome: "Convidado",
-          autor_id: "guest",
-          avatar_url: AVATAR_CONVIDADO,
-          texto: "Muito bom!",
-        },
-      ],
-    };
+/* ========================= STORIES API (SEM middleware) ========================= */
+async function listarStoriesAPI() {
+  const url = `${BASE_URL}/api/stories`;
+  const r = await fetch(url, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
   });
-  return { itens };
+  if (!r.ok) throw new Error("falha_listar_stories");
+  return r.json(); // { ok, stories: [...] }
 }
 
-
-
-async function mockPostsLikedBy(viewerId) {
-  await delay(200);
-  // marca alguns posts como curtidos
-  return { ids: ["p_2", "p_5", "p_9", "p_12", "p_16"] };
+async function marcarStoryVistoAPI({ userId, storyId, segIdx }) {
+  const url = `${BASE_URL}/api/stories/${storyId}/seen`;
+  const r = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-user-id": String(userId || ""),
+    },
+    body: JSON.stringify({ user_id: String(userId || ""), seg_idx: segIdx }),
+  });
+  if (!r.ok) throw new Error("falha_marcar_visto");
+  return r.json(); // { ok, ultimo_seg_idx }
 }
+/* ============================================================================== */
 
-async function mockStoryMarcarVisto(segId, viewerId) {
-  await delay(100);
-  return { ok: true };
-}
+/* Helpers */
+const abs = (u) => (!u ? null : (u.startsWith("http") ? u : `${BASE_URL}${u}`));
+const likedKey = (viewerId) => `@ialla:liked:${viewerId}`;
 
-async function mockPostsComentar(postId, payload) {
-  await delay(200);
-  return { ok: true, id: `c_${postId}_${Date.now()}` };
+async function getLikedSetFromStorage(viewerId) {
+  try {
+    const raw = await AsyncStorage.getItem(likedKey(viewerId));
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(arr.map(String));
+  } catch {
+    return new Set();
+  }
 }
-/* ================================================================== */
+async function saveLikedSetToStorage(viewerId, set) {
+  try {
+    await AsyncStorage.setItem(likedKey(viewerId), JSON.stringify(Array.from(set)));
+  } catch {}
+}
 
 export default function Home({ navigation }) {
   const { usuario } = useAuth();
   const focused = useIsFocused();
+  const { pedirPermissao } = useLocation();
 
   const viewerId = useMemo(
-    () => String(usuario?.usuario || usuario?.id || usuario?.email || "anon").trim().toLowerCase(),
+    () => String(usuario?.usuario || usuario?.id || usuario?._id || usuario?.email || "anon").trim().toLowerCase(),
     [usuario]
   );
   const viewerNome = usuario?.nome || usuario?.usuario || "Anônimo";
-  const viewerAvatar = usuario?.avatar_url || usuario?.avatarUrl || "https://i.pravatar.cc/150?img=12";
 
   const [stories, setStories] = useState([]);
   const [feed, setFeed] = useState([]);
-  const [atualizando, setAtualizando] = useState(false);
-  const [offset, setOffset] = useState(0);
+  const [cursor, setCursor] = useState(null);
   const [temMais, setTemMais] = useState(false);
   const [carregandoMais, setCarregandoMais] = useState(false);
-  const [comentariosVisivel, setComentariosVisivel] = useState(false);
-  const [comentarios, setComentarios] = useState([]);
-  const [comentarioTexto, setComentarioTexto] = useState("");
-  const [comentPostId, setComentPostId] = useState(null);
+  const [atualizando, setAtualizando] = useState(false);
+
   const [menuAbertoId, setMenuAbertoId] = useState(null);
   const [viewerVisivel, setViewerVisivel] = useState(false);
   const [viewerStartIndex, setViewerStartIndex] = useState(0);
 
-  // --- Estado da busca de perfis (somente UI / TODO de integração) ---
   const [termoBusca, setTermoBusca] = useState("");
 
-  const { pedirPermissao } = useLocation();
-
-  // Permissões de localização (uma vez)
+  // Permissão de localização (uma vez)
   useEffect(() => {
     (async () => {
       try {
@@ -162,99 +108,106 @@ export default function Home({ navigation }) {
     })();
   }, [pedirPermissao]);
 
-  // ---- Carregadores (usando MOCKS) ------------------------------------------
+  // STORIES via API (sem token)
+  // dentro da Home.js
   const carregarStories = useCallback(async () => {
-    const st = await mockStoriesListar({ viewer_id: viewerId }); // TODO(api): storiesListar
-    const storiesAdaptados = (st?.itens || []).map((a) => ({
-      id: a.autor_id,
-      nome: a.autor_nome || a.autor_id,
-      avatar: a.avatar_url || null,
-      visto: (a.segmentos || []).every((s) => s.ja_visto),
-      seg: (a.segmentos || []).map((s) => ({
-        id: String(s._id || s.id),
-        imagem: s.imagem_url,
-        visto: !!s.ja_visto,
-      })),
-    }));
-    const addBubble = {
-      id: "add",
-      nome: "Adicionar",
-      avatar: viewerAvatar,
-      visto: true,
-      seg: [],
-    };
-    setStories([addBubble, ...storiesAdaptados]);
-  }, [viewerId, viewerAvatar]);
+    const res = await listarStoriesAPI();
+    const bruto = Array.isArray(res?.stories) ? res.stories : [];
 
+    // agrupa por pessoa_id
+    const mapa = new Map();
+    for (const s of bruto) {
+      const pid = String(s.pessoa_id);
+      const atual = mapa.get(pid) || {
+        id: pid,
+        storyId: String(s.story_id), // mantém o mais recente para /seen
+        nome: s.pessoa_nome || pid,
+        avatar: abs(s.pessoa_avatar_url), // <- garante avatar
+        visto: false,
+        seg: [],
+        criado_em: s.criado_em ? new Date(s.criado_em).getTime() : 0,
+      };
+      // concatena segmentos (mantém ordem de criação)
+      const segs = (s.seg || []).map((g, idx) => ({
+        id: String(g._id || `${s.story_id}_${idx}`),
+        imagem: abs(g.url),
+        visto: false,
+        idx, // índice dentro do story
+      }));
+      atual.seg = atual.seg.concat(segs);
+      // usa o story mais novo como principal
+      const ts = s.criado_em ? new Date(s.criado_em).getTime() : 0;
+      if (ts > atual.criado_em) {
+        atual.criado_em = ts;
+        atual.storyId = String(s.story_id);
+      }
+      mapa.set(pid, atual);
+    }
+
+    // ordena por mais recente
+    const adaptados = Array.from(mapa.values()).sort((a, b) => b.criado_em - a.criado_em);
+
+    const addBubble = { id: "add", nome: "Adicionar", avatar: null, visto: true, seg: [] };
+    setStories([addBubble, ...adaptados]);
+    }, []);
+
+
+  // FEED
   const carregarFeed = useCallback(
-    async (novoOffset = 0, acumular = false) => {
-      const LIMIT = 10;
-      const page = Math.floor(novoOffset / LIMIT) + 1;
+    async (reset = false) => {
+      const params = { limit: 10, before: reset ? undefined : cursor };
 
-      // TODO(api): substituir por postsListar + postsLikedBy reais
-      const [r, liked] = await Promise.all([mockPostsListar({ page, limit: LIMIT }), mockPostsLikedBy(viewerId)]);
-      const likedSet = new Set(liked?.ids || []);
+      const [postsResp, serverLiked, localLiked] = await Promise.all([
+        listarPosts(params),
+        listarCurtidosDoUsuario(viewerId).catch(() => ({ ids: [] })),
+        getLikedSetFromStorage(viewerId),
+      ]);
 
-      const itens = (r?.itens || []).map((p) => {
-        const uid = String(p._id || p.id || p.uid);
-        return {
-          uid,
-          autor: p.autor_nome || p.autor_id,
-          avatar: p.avatar_url || null, // << agora vem preenchido do mock
-          imagem: p.imagem_url || null,
-          texto: p.texto || "",
-          tempo: "",
-          curtidas: p.curtidas ?? 0,
-          _curtiuLocal: likedSet.has(uid),
-          comentarios: (p.comentarios || []).map((c) => ({
-            id: c.id,
-            autor: c.autor_nome || c.autor_id,
-            avatar: c.avatar_url || AVATAR_CONVIDADO, // << preenchido
-            texto: c.texto,
-            tempo: "",
-          })),
-        };
-      });
+      const serverLikedSet = new Set((serverLiked?.ids || []).map(String));
+      const mergedLiked = new Set([...serverLikedSet, ...localLiked]);
 
-      setTemMais(itens.length === LIMIT);
-      setOffset(novoOffset + itens.length);
-      setFeed((prev) => (acumular ? [...prev, ...itens] : itens));
+      const adaptados = (postsResp.items || []).map((p) => ({
+        ...p,
+        avatar: abs(p.avatar),
+        imagem: abs(p.imagem),
+        _curtiuLocal: mergedLiked.has(String(p.uid)),
+      }));
+
+      setFeed((prev) => (reset ? adaptados : [...prev, ...adaptados]));
+      setCursor(postsResp.next_cursor || null);
+      setTemMais(!!postsResp.next_cursor);
     },
-    [viewerId]
+    [cursor, viewerId]
   );
 
   const recarregarTudo = useCallback(async () => {
     setAtualizando(true);
     try {
-      await Promise.all([carregarStories(), carregarFeed(0, false)]);
+      await Promise.all([carregarStories(), carregarFeed(true)]);
     } finally {
       setAtualizando(false);
     }
   }, [carregarStories, carregarFeed]);
 
-  // Recarrega ao ganhar foco
   useFocusEffect(
     useCallback(() => {
       recarregarTudo();
     }, [recarregarTudo])
   );
 
-  // Se o usuário mudar enquanto a tela está focada, também recarrega
   useEffect(() => {
     recarregarTudo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewerId]);
 
-  // ---- Busca de perfis (placeholder) ----------------------------------------
+  // Busca perfis (placeholder)
   const buscarPerfis = useCallback(() => {
     const termo = (termoBusca || "").trim();
     if (!termo) return;
-    // TODO(api): GET /usuarios?search=<termo> para buscar perfis
-    // TODO(nav): navegar para "ResultadoBuscaPerfis" com { termo } ou abrir perfil direto se houver match exato
-    // Ex.: navigation.navigate("ResultadoBuscaPerfis", { termo });
-  }, [termoBusca /*, navigation*/]);
+    // TODO(api): GET /usuarios?search=<termo>
+  }, [termoBusca]);
 
-  // ---- UI handlers ----------------------------------------------------------
+  // Stories handlers
   const abrirStory = (item) => {
     if (item?.id === "add") {
       navigation.navigate("NovoStory");
@@ -268,6 +221,7 @@ export default function Home({ navigation }) {
   };
 
   const onSegmentSeen = async (pessoaId, segId) => {
+    // marca local
     setStories((prev) =>
       prev.map((p) =>
         p.id !== pessoaId
@@ -279,99 +233,74 @@ export default function Home({ navigation }) {
             }
       )
     );
+    // envia /seen
     try {
-      // TODO(api): storyMarcarVisto(segId, viewerId)
-      await mockStoryMarcarVisto(segId, viewerId);
+      const st = stories.find((p) => p.id === pessoaId);
+      if (!st) return;
+      const alvo = st.seg.find((s) => s.id === segId);
+      if (alvo == null) return;
+      await marcarStoryVistoAPI({ userId: viewerId, storyId: st.storyId, segIdx: alvo.idx });
     } catch {}
   };
 
   const onPersonSeen = async (pessoaId) => {
-    const alvo = stories.find((s) => s.id === pessoaId);
-    if (!alvo) return;
-
+    const st = stories.find((s) => s.id === pessoaId);
+    if (!st) return;
+    // marca local
     setStories((prev) =>
       prev.map((p) => (p.id !== pessoaId ? p : { ...p, visto: true, seg: p.seg.map((s) => ({ ...s, visto: true })) }))
     );
-
+    // envia último índice
     try {
-      // TODO(api): storyMarcarVisto para todos os segmentos
-      const naoVistos = (alvo.seg || []).filter((s) => !s.visto);
-      await Promise.all(naoVistos.map((s) => mockStoryMarcarVisto(s.id, viewerId)));
+      const lastIdx = (st.seg?.length || 1) - 1;
+      if (lastIdx >= 0) {
+        await marcarStoryVistoAPI({ userId: viewerId, storyId: st.storyId, segIdx: lastIdx });
+      }
     } catch {}
   };
 
+  // Menu do post
   const abrirMenuPost = (postId) => {
     setMenuAbertoId((atual) => (atual === postId ? null : postId));
   };
 
-  const abrirComentarios = (post) => {
-    setComentPostId(post?.uid ?? null);
-    setComentarios(post?.comentarios ?? []);
-    setComentariosVisivel(true);
-  };
+  // Likes (com persistência local)
+  const toggleCurtir = async (postId) => {
+    const alvo = feed.find((p) => p.uid === postId);
+    if (!alvo) return;
 
-  const enviarComentario = async () => {
-    const texto = (comentarioTexto || "").trim();
-    if (!comentPostId || !texto) return;
+    const storageSet = await getLikedSetFromStorage(viewerId);
 
     try {
-      // TODO(api): postsComentar(comentPostId, payload)
-      await mockPostsComentar(comentPostId, {
-        autor_id: viewerId,
-        texto,
-        autor_nome: viewerNome,
-        avatar_url: viewerAvatar,
-      });
+      if (alvo._curtiuLocal) {
+        const r = await apiDescurtirPost(postId, viewerId);
+        storageSet.delete(String(postId));
+        await saveLikedSetToStorage(viewerId, storageSet);
 
-      const novo = {
-        id: "c" + Date.now(),
-        autor: viewerNome,
-        avatar: viewerAvatar,
-        texto,
-        tempo: "",
-      };
-      setFeed((prev) =>
-        prev.map((p) => (p.uid === comentPostId ? { ...p, comentarios: [...(p.comentarios || []), novo] } : p))
-      );
-      setComentarios((prev) => [...prev, novo]);
-      setComentarioTexto("");
+        setFeed((prev) =>
+          prev.map((p) => (p.uid === postId ? { ...p, _curtiuLocal: false, curtidas: r.curtidas_count } : p))
+        );
+      } else {
+        const r = await apiCurtirPost(postId, { user_id: viewerId, nome: viewerNome });
+        storageSet.add(String(postId));
+        await saveLikedSetToStorage(viewerId, storageSet);
+
+        setFeed((prev) =>
+          prev.map((p) => (p.uid === postId ? { ...p, _curtiuLocal: true, curtidas: r.curtidas_count } : p))
+        );
+      }
     } catch {
-      // fallback offline (mantém mesmo comportamento)
-      const novo = {
-        id: "c" + Date.now(),
-        autor: viewerNome,
-        avatar: viewerAvatar,
-        texto,
-        tempo: "",
-      };
-      setFeed((prev) =>
-        prev.map((p) => (p.uid === comentPostId ? { ...p, comentarios: [...(p.comentarios || []), novo] } : p))
-      );
-      setComentarios((prev) => [...prev, novo]);
-      setComentarioTexto("");
+      // silencioso
     }
-  };
-
-  const curtirPost = (postId) => {
-    // TODO(api): enviar like/deslike ao backend
-    setFeed((prev) =>
-      prev.map((p) => {
-        if (p.uid !== postId) return p;
-        const novo = !p._curtiuLocal;
-        const curtidas = (p.curtidas || 0) + (novo ? 1 : -1);
-        return { ...p, _curtiuLocal: novo, curtidas: Math.max(0, curtidas) };
-      })
-    );
   };
 
   const carregarMais = async () => {
     if (carregandoMais || !temMais) return;
     setCarregandoMais(true);
-    await carregarFeed(offset, true);
+    await carregarFeed(false);
     setCarregandoMais(false);
   };
 
-  // ---- Render ----------------------------------------------------------------
   return (
     <View style={estilo.container}>
       <LogoPequena />
@@ -419,8 +348,8 @@ export default function Home({ navigation }) {
             item={item}
             menuAbertoId={menuAbertoId}
             onToggleMenu={() => abrirMenuPost(item.uid)}
-            onAbrirComentarios={() => abrirComentarios(item)}
-            onCurtir={() => curtirPost(item.uid)}
+            onAbrirComentarios={() => {}}
+            onCurtir={() => toggleCurtir(item.uid)}
           />
         )}
         onEndReached={carregarMais}
@@ -428,17 +357,6 @@ export default function Home({ navigation }) {
         refreshControl={<RefreshControl refreshing={atualizando} onRefresh={recarregarTudo} />}
         contentContainerStyle={estilo.feedList}
       />
-
-      {comentariosVisivel && (
-        <CommentsSheet
-          visivel={comentariosVisivel}
-          comentarios={comentarios}
-          comentarioTexto={comentarioTexto}
-          setComentarioTexto={setComentarioTexto}
-          onFechar={() => setComentariosVisivel(false)}
-          onEnviar={enviarComentario}
-        />
-      )}
 
       <StoryViewer
         visible={viewerVisivel}

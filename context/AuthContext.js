@@ -12,6 +12,7 @@ const AuthContext = createContext({
   logout: async () => {},
   atualizarUsuario: (_partial) => {},
   atualizarUsuarioLocal: async (_partial) => {},
+  atualizarEmail: async (_email) => {},
 });
 
 export function AuthProvider({ children }) {
@@ -64,13 +65,36 @@ export function AuthProvider({ children }) {
   }
 
   const atualizarUsuarioLocal = useCallback(async (parcial) => {
-    setUsuario((u) => {
-      const novo = { ...(u || {}), ...(parcial || {}) };
-      AsyncStorage.setItem("@usuario", JSON.stringify(novo)).catch(() => {});
-      salvarSessao({ token, usuario: novo }).catch(() => {});
-      return novo;
-    });
-  }, [token]);
+    setUsuario((uAntigo) => {
+      const base = uAntigo || {};
+      const patch = { ...(parcial || {}) };
+
+    if (patch.foto_url) {
+      patch.perfil = { ...(base.perfil || {}), ...(patch.perfil || {}), foto_url: patch.foto_url };
+      delete patch.foto_url;
+    }
+
+    const perfilNovo = { ...(base.perfil || {}), ...(patch.perfil || {}) };
+
+    const avatarUrlNovo = patch.avatar_url ?? base.avatar_url;
+
+    const novo = {
+      ...base,
+      ...patch,
+      perfil: perfilNovo,
+      ...(avatarUrlNovo ? { avatar_url: avatarUrlNovo } : {}),
+    };
+
+    AsyncStorage.setItem("@usuario", JSON.stringify(novo)).catch(() => {});
+    salvarSessao({ token, usuario: novo }).catch(() => {});
+    return novo;
+  });
+}, [token]);
+
+  const atualizarEmail = useCallback(async (novoEmail) => {
+    const emailNorm = String(novoEmail || "").trim().toLowerCase();
+    await atualizarUsuarioLocal({ email: emailNorm });
+  }, [atualizarUsuarioLocal]);
 
   function atualizarUsuario(partial) {
     setUsuario((prev) => {
@@ -81,8 +105,8 @@ export function AuthProvider({ children }) {
   }
 
   const value = useMemo(
-    () => ({ usuario, token, carregando, login, logout, atualizarUsuario, atualizarUsuarioLocal }),
-    [usuario, token, carregando, atualizarUsuarioLocal]
+    () => ({ usuario, token, carregando, login, logout, atualizarUsuario, atualizarUsuarioLocal, atualizarEmail }),
+    [usuario, token, carregando, atualizarUsuarioLocal, atualizarEmail]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
