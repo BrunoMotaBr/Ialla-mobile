@@ -33,7 +33,8 @@ import Explorar from "./explorar";
 import DetalheDoEvento from "./detalhesDoEvento/DetalheEvento";
 import Cardapio from "./detalhesDoEvento/cardapio";
 import Confirmadas from "./detalhesDoEvento/confirmadas";
-import Perfil from "./perfil/Perfil";
+import PerfilPessoal from "./perfil/PerfilPessoal";
+import PerfilPublico from "./perfil/PerfilPublico";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -158,7 +159,7 @@ function Tabs() {
       />
       <Tab.Screen
         name="Perfil"
-        component={Perfil}
+        component={PerfilPessoal}
         options={{
           tabBarIcon: ({ focused }) => (
             <IconComTraco focused={focused}>
@@ -194,6 +195,10 @@ export default function Menu() {
           component={withGuard(AntesDePartir)}
         />
         <Stack.Screen name="FaleConosco" component={withGuard(FaleConosco)} />
+        <Stack.Screen 
+          name="PerfilPublico" 
+          component={withGuard(PerfilPublico)} 
+          options={{ headerShown: true, title: "" }}/>
         <Stack.Screen
           name="DadosPessoais"
           component={withGuard(DadosPessoais)}

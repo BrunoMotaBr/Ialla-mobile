@@ -54,7 +54,7 @@ export default function PostCard({
         {avatarUrl ? (
           <Image source={{ uri: avatarUrl }} style={estilo.postAvatar} />
         ) : (
-          <View style={[estilo.postAvatar, { backgroundColor: "#e5e7eb" }]} />
+          <Image source={require("../../assets/avatar_transparente.png")} style={estilo.postAvatar} />
         )}
 
         <View style={{ flex: 1 }}>

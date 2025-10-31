@@ -1,9 +1,10 @@
 // Home.js
-import React, { useState, useCallback, useEffect, useMemo } from "react";
-import { View, TextInput, FlatList, RefreshControl, TouchableOpacity } from "react-native";
+import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { View, Text, TextInput, FlatList, RefreshControl, TouchableOpacity, Image, ActivityIndicator } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Feather } from "@expo/vector-icons";
 import { useFocusEffect, useIsFocused } from "@react-navigation/native";
+import { buscarPerfis as apiBuscarPerfis } from "../../src/services/perfis";
 
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import estilo from "./feed.style";
@@ -16,12 +17,14 @@ import PostCard from "../../componentes/ui/PostCard";
 import StoryViewer from "../../componentes/ui/StoryViewer";
 import GradientMask from "../../componentes/GradientMask";
 import { LogoPequena } from "../../componentes/ui/logo";
+import CommentsSheet from "../../componentes/ui/CommentsSheet";
 
 import {
   listarPosts,
   curtirPost as apiCurtirPost,
   descurtirPost as apiDescurtirPost,
   listarCurtidosDoUsuario,
+  comentarPost, // <-- usar o serviço correto
 } from "../../src/services/postsFeed";
 
 const CHAVE_FLAG_PERMISSOES = "@ialla:first_home_permissions_v1";
@@ -29,10 +32,7 @@ const CHAVE_FLAG_PERMISSOES = "@ialla:first_home_permissions_v1";
 /* ========================= STORIES API (SEM middleware) ========================= */
 async function listarStoriesAPI() {
   const url = `${BASE_URL}/api/stories`;
-  const r = await fetch(url, {
-    method: "GET",
-    headers: { "Content-Type": "application/json" },
-  });
+  const r = await fetch(url, { method: "GET", headers: { "Content-Type": "application/json" } });
   if (!r.ok) throw new Error("falha_listar_stories");
   return r.json(); // { ok, stories: [...] }
 }
@@ -41,10 +41,7 @@ async function marcarStoryVistoAPI({ userId, storyId, segIdx }) {
   const url = `${BASE_URL}/api/stories/${storyId}/seen`;
   const r = await fetch(url, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-user-id": String(userId || ""),
-    },
+    headers: { "Content-Type": "application/json", "x-user-id": String(userId || "") },
     body: JSON.stringify({ user_id: String(userId || ""), seg_idx: segIdx }),
   });
   if (!r.ok) throw new Error("falha_marcar_visto");
@@ -71,16 +68,37 @@ async function saveLikedSetToStorage(viewerId, set) {
   } catch {}
 }
 
+/* ===== Item de sugestão (prévia de perfis) ===== */
+function ItemSugestao({ item, onPress }) {
+  const foto = abs(item?.avatar_url);
+  return (
+    <TouchableOpacity style={estilo.itemSugestao} onPress={() => onPress(item)}>
+      <Image
+        source={foto ? { uri: foto } : require("../../assets/avatar_transparente.png")}
+        style={estilo.avatarSugestao}
+      />
+      <View style={{ flex: 1 }}>
+        <Text style={estilo.nomeSugestao} numberOfLines={1}>
+          {item?.nome_exibicao || item?.nome || ""}
+        </Text>
+        {!!item?.status && <Text style={estilo.statusSugestao} numberOfLines={1}>{item.status}</Text>}
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 export default function Home({ navigation }) {
   const { usuario } = useAuth();
   const focused = useIsFocused();
   const { pedirPermissao } = useLocation();
 
-  const viewerId = useMemo(
-    () => String(usuario?.usuario || usuario?.id || usuario?._id || usuario?.email || "anon").trim().toLowerCase(),
-    [usuario]
-  );
+  // IMPORTANTe: precisa ser o _id do Mongo
+  const viewerId = useMemo(() => String(usuario?._id || "").trim(), [usuario]);
   const viewerNome = usuario?.nome || usuario?.usuario || "Anônimo";
+  const urlRelativa = usuario?.perfil?.foto_url ?? usuario?.avatar_url ?? null;
+  const fotoUsuario = urlRelativa
+  ? (urlRelativa.startsWith("http") ? urlRelativa : `${BASE_URL}${urlRelativa}`)
+  : null;
 
   const [stories, setStories] = useState([]);
   const [feed, setFeed] = useState([]);
@@ -89,11 +107,114 @@ export default function Home({ navigation }) {
   const [carregandoMais, setCarregandoMais] = useState(false);
   const [atualizando, setAtualizando] = useState(false);
 
+  // Comentários
+  const [comentariosVisivel, setComentariosVisivel] = useState(false);
+  const [comentarios, setComentarios] = useState([]);
+  const [comentarioTexto, setComentarioTexto] = useState("");
+  const [postSelecionadoId, setPostSelecionadoId] = useState(null);
+
   const [menuAbertoId, setMenuAbertoId] = useState(null);
   const [viewerVisivel, setViewerVisivel] = useState(false);
   const [viewerStartIndex, setViewerStartIndex] = useState(0);
 
+  // ===== Busca com prévia =====
   const [termoBusca, setTermoBusca] = useState("");
+  const [sugestoes, setSugestoes] = useState([]);
+  const [buscandoPerfis, setBuscandoPerfis] = useState(false);
+  const [mostrarSugestoes, setMostrarSugestoes] = useState(false);
+  const debounceRef = useRef({ timer: null, ctrl: null });
+
+  const formatarTempo = (iso) => {
+    if (!iso) return "";
+    const dif = Math.max(0, Date.now() - new Date(iso).getTime());
+    const min = Math.floor(dif / 60000);
+    if (min < 1) return "agora";
+    if (min < 60) return `${min} min`;
+    const h = Math.floor(min / 60);
+    if (h < 24) return `${h} h`;
+    const d = Math.floor(h / 24);
+    return `${d} d`;
+  };
+
+  const adaptarComentarios = (items = []) =>
+    items.map((c) => ({
+      id: String(c._id || c.id),
+      autor: c.nome || "",
+      texto: c.texto || "",
+      tempo: formatarTempo(c.criado_em),
+      avatar: abs(c.foto_url),
+    }));
+
+  async function listarComentarios(postId, { limit = 30, before } = {}) {
+    const qs = new URLSearchParams();
+    if (limit) qs.set("limit", String(limit));
+    if (before) qs.set("before", before);
+    const url = `${BASE_URL}/posts/${postId}/comentarios?` + qs.toString();
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("falha_listar_comentarios");
+    return r.json(); // { ok, items, next_cursor }
+  }
+
+  const abrirComentarios = useCallback(async (post) => {
+    try {
+      const pid = String(post?.uid || post?._id);
+      if (!pid) return;
+      setPostSelecionadoId(pid);
+      const res = await listarComentarios(pid, { limit: 30 });
+      setComentarios(adaptarComentarios(res.items || []));
+      setComentariosVisivel(true);
+    } catch {
+      setComentarios([]); // abre vazio
+      setComentariosVisivel(true);
+    }
+  }, []);
+
+  const fecharComentarios = useCallback(() => {
+    setComentariosVisivel(false);
+    setComentarioTexto("");
+    setPostSelecionadoId(null);
+  }, []);
+
+  const enviarComentarioAtual = useCallback(async () => {
+    const txt = (comentarioTexto || "").trim();
+    if (!txt || !postSelecionadoId) return;
+    if (!viewerId) {
+      console.warn("Sem _id do usuário. Faça login novamente.");
+      return;
+    }
+
+    try {
+      const { comentario, comentarios_count } = await comentarPost(postSelecionadoId, {
+        user_id: viewerId,
+        nome: viewerNome,
+        texto: txt,
+        foto_url: null,
+      });
+
+      
+
+      const novo = {
+        id: String(comentario?.id || comentario?._id || Date.now()),
+        autor: viewerNome,
+        texto: comentario?.texto || txt,
+        tempo: "agora",
+        avatar: fotoUsuario,
+      };
+
+      setComentarios((prev) => [novo, ...prev]);
+      setComentarioTexto("");
+
+    setFeed((prev) =>
+      prev.map((p) =>
+        p.uid === postSelecionadoId
+          ? { ...p, comentarios: (p.comentarios ?? 0) + 1 }
+          : p
+      )
+    );
+    } catch (e) {
+      console.warn("Falha ao comentar:", e);
+    }
+  }, [comentarioTexto, postSelecionadoId, viewerId, viewerNome]);
 
   // Permissão de localização (uma vez)
   useEffect(() => {
@@ -109,7 +230,6 @@ export default function Home({ navigation }) {
   }, [pedirPermissao]);
 
   // STORIES via API (sem token)
-  // dentro da Home.js
   const carregarStories = useCallback(async () => {
     const res = await listarStoriesAPI();
     const bruto = Array.isArray(res?.stories) ? res.stories : [];
@@ -120,22 +240,20 @@ export default function Home({ navigation }) {
       const pid = String(s.pessoa_id);
       const atual = mapa.get(pid) || {
         id: pid,
-        storyId: String(s.story_id), // mantém o mais recente para /seen
+        storyId: String(s.story_id),
         nome: s.pessoa_nome || pid,
-        avatar: abs(s.pessoa_avatar_url), // <- garante avatar
+        avatar: abs(s.pessoa_avatar_url),
         visto: false,
         seg: [],
         criado_em: s.criado_em ? new Date(s.criado_em).getTime() : 0,
       };
-      // concatena segmentos (mantém ordem de criação)
       const segs = (s.seg || []).map((g, idx) => ({
         id: String(g._id || `${s.story_id}_${idx}`),
         imagem: abs(g.url),
         visto: false,
-        idx, // índice dentro do story
+        idx,
       }));
       atual.seg = atual.seg.concat(segs);
-      // usa o story mais novo como principal
       const ts = s.criado_em ? new Date(s.criado_em).getTime() : 0;
       if (ts > atual.criado_em) {
         atual.criado_em = ts;
@@ -144,13 +262,10 @@ export default function Home({ navigation }) {
       mapa.set(pid, atual);
     }
 
-    // ordena por mais recente
     const adaptados = Array.from(mapa.values()).sort((a, b) => b.criado_em - a.criado_em);
-
     const addBubble = { id: "add", nome: "Adicionar", avatar: null, visto: true, seg: [] };
     setStories([addBubble, ...adaptados]);
-    }, []);
-
+  }, []);
 
   // FEED
   const carregarFeed = useCallback(
@@ -189,25 +304,68 @@ export default function Home({ navigation }) {
     }
   }, [carregarStories, carregarFeed]);
 
-  useFocusEffect(
-    useCallback(() => {
-      recarregarTudo();
-    }, [recarregarTudo])
-  );
+  useFocusEffect(useCallback(() => { recarregarTudo(); }, [recarregarTudo]));
 
   useEffect(() => {
     recarregarTudo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewerId]);
 
-  // Busca perfis (placeholder)
-  const buscarPerfis = useCallback(() => {
+  // ====== Prévia: buscar enquanto digita (debounce) ======
+  useEffect(() => {
     const termo = (termoBusca || "").trim();
-    if (!termo) return;
-    // TODO(api): GET /usuarios?search=<termo>
+
+    if (debounceRef.current.timer) clearTimeout(debounceRef.current.timer);
+    if (debounceRef.current.ctrl && typeof debounceRef.current.ctrl.abort === "function") {
+      try { debounceRef.current.ctrl.abort(); } catch {}
+    }
+
+    if (termo.length < 2) {
+      setSugestoes([]);
+      setMostrarSugestoes(false);
+      return;
+    }
+
+    setBuscandoPerfis(true);
+    setMostrarSugestoes(true);
+
+    const ctrl = (typeof AbortController === "function") ? new AbortController() : null;
+    debounceRef.current.ctrl = ctrl;
+
+    debounceRef.current.timer = setTimeout(async () => {
+      try {
+        const res = await apiBuscarPerfis({ q: termo, limit: 8, signal: ctrl?.signal });
+        setSugestoes(Array.isArray(res?.itens) ? res.itens : []);
+      } catch {
+        // silencioso
+      } finally {
+        setBuscandoPerfis(false);
+      }
+    }, 300);
+
+    return () => {
+      if (debounceRef.current.timer) clearTimeout(debounceRef.current.timer);
+      if (debounceRef.current.ctrl && typeof debounceRef.current.ctrl.abort === "function") {
+        try { debounceRef.current.ctrl.abort(); } catch {}
+      }
+    };
   }, [termoBusca]);
 
-  // Stories handlers
+  // Busca perfis (enter)
+  const buscarPerfis = useCallback(async () => {
+    const termo = (termoBusca || "").trim();
+    if (!termo) return;
+    try {
+      setBuscandoPerfis(true);
+      const res = await apiBuscarPerfis({ q: termo, limit: 10 });
+      const itens = Array.isArray(res?.itens) ? res.itens : [];
+      setMostrarSugestoes(false);
+      if (itens.length > 0) navigation.navigate("PerfilPublico", { usuarioId: itens[0]._id });
+    } finally {
+      setBuscandoPerfis(false);
+    }
+  }, [termoBusca, navigation]);
+
   const abrirStory = (item) => {
     if (item?.id === "add") {
       navigation.navigate("NovoStory");
@@ -221,7 +379,6 @@ export default function Home({ navigation }) {
   };
 
   const onSegmentSeen = async (pessoaId, segId) => {
-    // marca local
     setStories((prev) =>
       prev.map((p) =>
         p.id !== pessoaId
@@ -233,12 +390,11 @@ export default function Home({ navigation }) {
             }
       )
     );
-    // envia /seen
     try {
       const st = stories.find((p) => p.id === pessoaId);
       if (!st) return;
       const alvo = st.seg.find((s) => s.id === segId);
-      if (alvo == null) return;
+      if (!alvo) return;
       await marcarStoryVistoAPI({ userId: viewerId, storyId: st.storyId, segIdx: alvo.idx });
     } catch {}
   };
@@ -246,11 +402,9 @@ export default function Home({ navigation }) {
   const onPersonSeen = async (pessoaId) => {
     const st = stories.find((s) => s.id === pessoaId);
     if (!st) return;
-    // marca local
     setStories((prev) =>
       prev.map((p) => (p.id !== pessoaId ? p : { ...p, visto: true, seg: p.seg.map((s) => ({ ...s, visto: true })) }))
     );
-    // envia último índice
     try {
       const lastIdx = (st.seg?.length || 1) - 1;
       if (lastIdx >= 0) {
@@ -301,20 +455,53 @@ export default function Home({ navigation }) {
     setCarregandoMais(false);
   };
 
+  // Navegar para perfil ao tocar na sugestão
+  const abrirPerfil = useCallback((u) => {
+    setMostrarSugestoes(false);
+    setTermoBusca("");
+    navigation.navigate("PerfilPublico", { usuarioId: u?._id });
+  }, [navigation]);
+
   return (
     <View style={estilo.container}>
       <LogoPequena />
 
       <View style={estilosCompartilhados.caixaCabecalho}>
-        <TextInput
-          style={estilosCompartilhados.barraPesquisa}
-          placeholder="Pesquisar perfis"
-          placeholderTextColor={"#9E9E9E"}
-          value={termoBusca}
-          onChangeText={setTermoBusca}
-          returnKeyType="search"
-          onSubmitEditing={buscarPerfis}
-        />
+        <View style={{ flex: 1 }}>
+          <TextInput
+            style={estilosCompartilhados.barraPesquisa}
+            placeholder="Pesquisar perfis"
+            placeholderTextColor={"#9E9E9E"}
+            value={termoBusca}
+            onChangeText={(v) => { setTermoBusca(v); setMostrarSugestoes(true); }}
+            returnKeyType="search"
+            onSubmitEditing={buscarPerfis}
+          />
+
+          {/* Dropdown de sugestões */}
+          {mostrarSugestoes && (
+            <View style={estilo.dropdownSugestoes}>
+              {buscandoPerfis && sugestoes.length === 0 ? (
+                <View style={estilo.loadingSugestao}>
+                  <ActivityIndicator size="small" />
+                </View>
+              ) : (
+                <FlatList
+                  keyboardShouldPersistTaps="always"
+                  data={sugestoes}
+                  keyExtractor={(it) => it._id}
+                  renderItem={({ item }) => <ItemSugestao item={item} onPress={abrirPerfil} />}
+                  ListEmptyComponent={
+                    <View style={estilo.loadingSugestao}>
+                      <Text style={estilo.statusSugestao}>Nenhum perfil encontrado</Text>
+                    </View>
+                  }
+                />
+              )}
+            </View>
+          )}
+        </View>
+
         <View style={estilo.botao}>
           <TouchableOpacity onPress={() => navigation.navigate("Notificacoes")}>
             <GradientMask focused={focused} size={26}>
@@ -348,7 +535,7 @@ export default function Home({ navigation }) {
             item={item}
             menuAbertoId={menuAbertoId}
             onToggleMenu={() => abrirMenuPost(item.uid)}
-            onAbrirComentarios={() => {}}
+            onAbrirComentarios={() => abrirComentarios(item)}
             onCurtir={() => toggleCurtir(item.uid)}
           />
         )}
@@ -365,6 +552,15 @@ export default function Home({ navigation }) {
         onClose={() => setViewerVisivel(false)}
         onSegmentSeen={onSegmentSeen}
         onPersonSeen={onPersonSeen}
+      />
+      
+      <CommentsSheet
+        visivel={comentariosVisivel}
+        comentarios={comentarios}
+        comentarioTexto={comentarioTexto}
+        setComentarioTexto={setComentarioTexto}
+        onFechar={fecharComentarios}
+        onEnviar={enviarComentarioAtual}
       />
     </View>
   );

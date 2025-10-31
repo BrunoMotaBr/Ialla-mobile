@@ -100,7 +100,10 @@ export async function comentarPost(postId, { user_id, nome, texto, foto_url }) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ user_id, nome, texto, foto_url }),
   });
+  
+
   const data = await resp.json().catch(() => ({}));
+  console.log(resp)
   if (!resp.ok) throw new Error(data?.erro || "falha_ao_comentar");
 
   const c = data?.comentario || {};

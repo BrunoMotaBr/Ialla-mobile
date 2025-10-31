@@ -260,7 +260,35 @@ const estilo = StyleSheet.create({
     backgroundColor: '#D1D5DB',
     marginRight: 12,
   },
-  
+  dropdownSugestoes: {
+    position: "absolute",
+    top: 48, // abaixo do TextInput
+    left: 0,
+    right: 0,
+    backgroundColor: "#111", // ajuste ao seu tema
+    borderRadius: 10,
+    paddingVertical: 6,
+    zIndex: 10,
+    elevation: 6,
+  },
+  itemSugestao: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  avatarSugestao: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    marginRight: 10,
+    backgroundColor: "#222",
+  },
+  nomeSugestao: { color: "#fff", fontSize: 14, fontWeight: "600" },
+  nomeSugestaoHit: { color: "#00d4ff" }, // destaque do match
+  statusSugestao: { color: "#9E9E9E", fontSize: 12, marginTop: 2 },
+  loadingSugestao: { padding: 12, alignItems: "center", justifyContent: "center" },
+    
 });
 
 export default estilo;
