@@ -127,7 +127,8 @@ export default function NovoPost({ navigation }) {
       show(["Post enviado!"]);
       navigation?.goBack?.();
     } catch (e) {
-      show(["Erro", String(e?.message || "Não foi possível enviar o post.")]);
+      console.log(e)
+      show([`Erro`, String(e?.message || "Não foi possível enviar o post.")]);
     } finally {
       setEnviando(false);
     }
