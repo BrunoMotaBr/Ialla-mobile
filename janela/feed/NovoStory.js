@@ -122,19 +122,15 @@ export default function NovoStory({ navigation }) {
       const userId = String(
         usuario?.usuario || usuario?.id || usuario?._id || usuario?.email || "anon"
       ).trim().toLowerCase();
-
-      // 1) Upload bruto (servidor irá comprimir)
-      const urlPublica = await uploadImagem({
-        uri: midiaSelecionada.uri,
-        mime: midiaSelecionada.mime || "image/jpeg",
-        userId,
-      });
-
-      // 2) Criação do story
-      await criarStoryAPI({
-        userId,
-        segmentos: [{ url: urlPublica, tipo: "imagem", duracao_ms: 5000 }],
-      });
+      
+      const fd = new FormData();
+      fd.append("user_id", String(userId));
+      fd.append("duracao_ms", "5000");
+      fd.append("foto", { uri: midiaSelecionada.uri, name: "story.jpg", type: midiaSelecionada.mime || "image/jpeg" });
+      const resp = await fetch(`${BASE_URL}/api/stories/novo`, { method: "POST", body: fd });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data?.ok) throw new Error(data?.erro || "falha_criar_story");
+      
 
       Alert.alert("Pronto!", "Story publicado.");
       setPreviewVisivel(false);

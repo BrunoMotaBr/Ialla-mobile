@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { Text, View, ActivityIndicator, Alert } from "react-native";
 import { useState, useMemo } from "react";
 import FundoInicial from "../../componentes/FundoInicial";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
@@ -59,30 +59,47 @@ export default function AltEmail() {
     const cod = String(token || "").trim();
     if (cod.length !== 6) return show(["Código inválido.", "Digite os 6 dígitos."]);
 
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000); // 10s
+
     try {
       setCarregando(true);
+
       const resp = await fetch(`${BASE_URL}/confirmar-troca-email`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: cod }),
+        signal: ctrl.signal,
       });
-      const data = await resp.json().catch(() => ({}));
+
+      const raw = await resp.text();            // evita erro se vier vazio
+      let data = {};
+      try { data = raw ? JSON.parse(raw) : {}; } catch { /* ignora */ }
+
+      console.log("[CONFIRMAR] status:", resp.status, "body:", raw);
 
       if (!resp.ok) {
         const err = String(data?.erro || "falha");
-        if (err === "token_invalido_ou_expirado") return show(["Código inválido/expirado.", "Peça um novo código."]);
-        if (err === "email_ja_em_uso") return show(["E-mail em uso.", "Tente outro e-mail."]);
+        if (err === "token_invalido_ou_expirado")
+          return show(["Código inválido/expirado.", "Peça um novo código. " + cod]);
+        if (err === "email_ja_em_uso")
+          return show(["E-mail em uso.", "Tente outro e-mail."]);
         return show(["Não foi possível confirmar.", "Tente novamente."]);
       }
-      atualizarEmail(novoEmail)
+
+      atualizarEmail(novoEmail);
       show(["Pronto!", "E-mail alterado com sucesso."]);
-      navigation.canGoBack() ? navigation.goBack() : navigation.navigate("Menu")
-    } catch {
-      show(["Erro de conexão.", "Tente novamente."]);
+      navigation.canGoBack() ? navigation.goBack() : navigation.navigate("Menu");
+    } catch (e) {
+      console.log("[CONFIRMAR][erro]", e?.name, e?.message);
+      if (e?.name === "AbortError") return show(["Conexão lenta.", "Tente novamente."]);
+      return show(["Erro de conexão.", String(e?.message || "Tente novamente.")]);
     } finally {
+      clearTimeout(timer);
       setCarregando(false);
     }
   }
+
 
   return (
     <FundoInicial alturaTopo={170} raio={56}>
@@ -125,17 +142,14 @@ export default function AltEmail() {
 
           {!aguardandoCodigo ? (
             <BotaoGrande
-              titulo="Enviar código"
+              titulo={carregando ? <ActivityIndicator /> : <Text>Enviar código</Text>}
               onPress={pedirCodigo}
-              desabilitado={carregando || !emailValido || !senha}
-              carregando={carregando}
             />
           ) : (
             <BotaoGrande
-              titulo="Verificar código"
+              titulo={carregando ? <ActivityIndicator /> : <Text>Verificar código</Text>}
               onPress={verificarToken}
               desabilitado={carregando || token.length !== 6}
-              carregando={carregando}
             />
           )}
 

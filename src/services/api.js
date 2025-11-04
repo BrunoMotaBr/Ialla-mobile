@@ -1,9 +1,23 @@
 export const BASE_URL = "https://iallaapi.onrender.com"; 
 
 export async function verificarEmail(email) {
-  const resp = await fetch(`${BASE_URL}/api/usuarios/verificar-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
-  const json = await resp.json();
-  if (!resp.ok) throw json;
+  const resp = await fetch(`${BASE_URL}/verificar-email`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+    },
+    body: JSON.stringify({ email: String(email || "").trim() }),
+  });
+
+  let json = {};
+  try { json = await resp.json(); } catch (_) {}
+
+  if (!resp.ok) {
+    throw (json && typeof json === "object" ? json : { erro: "falha_requisicao", status: resp.status });
+  }
+
+  if (typeof json?.existe !== "boolean") throw { erro: "resposta_invalida" };
   return json; // { existe: true|false }
 }
 

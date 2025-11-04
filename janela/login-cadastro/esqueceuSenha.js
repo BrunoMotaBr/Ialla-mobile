@@ -1,5 +1,5 @@
 // janela/acesso/EsqueceuSenha.js
-import { Text, View } from "react-native";
+import { Text, View, ActivityIndicator } from "react-native";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import { EntradaTexto } from "../../componentes/ui/entradaDeTextoLoginCad";
@@ -60,10 +60,8 @@ const EsqueceuSenha = ({ navigation }) => {
 
         <View style={{ flexDirection: "row", gap: 16, marginTop: 8 }}>
           <BotaoGrande
-            titulo="Enviar"
+            titulo={carregando ? <ActivityIndicator /> : <Text>Enviar</Text>}
             onPress={enviarEmail}
-            desabilitado={!email || carregando}
-            carregando={carregando}
             tamanhoHorizontal={150}
           />
           <BotaoGrande

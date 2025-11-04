@@ -4,6 +4,7 @@ import { View, Text, Image, TouchableOpacity, FlatList, ActivityIndicator } from
 import { useRoute, useNavigation } from "@react-navigation/native";
 import FotoDePerfil from "../../componentes/ui/FotoDePerfil";
 import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
+import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 import estilo from "./perfil.style";
 import { getPerfilPublico } from "../../src/services/perfis";
 import { BASE_URL } from "../../src/services/api";
@@ -120,7 +121,7 @@ export default function PerfilPublico() {
 
   return (
     <View style={estilo.container}>
-      <CabecalhoComSeta/>
+      <CabecalhoComSeta margemBaixa={-100}/>
       {carregando ? (
         <ActivityIndicator style={{ marginTop: 24 }} />
       ) : (
