@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, ActivityIndicator} from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator, Alert} from "react-native";
 import estilo from "./login.style";
 import Logo from "../../componentes/ui/logo";
 import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
@@ -10,8 +10,6 @@ import FundoInicial from "../../componentes/FundoInicial";
 import { AntDesign} from "@expo/vector-icons";
 import * as Linking from "expo-linking";
 
-const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || "").trim());
-
 export default function TelaLogin({ navigation }) {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
@@ -21,27 +19,23 @@ export default function TelaLogin({ navigation }) {
   const [msgErro, setMsgErro] = useState();
 
   function googleLogin() {
-    // TODO(auth): integrar Google Sign-In + troca por token no backend
-    Linking.openURL(Linking.createURL("auth/google/mock"));
+    Alert.alert("(TODO) integrar login com o google!");
   }
   function appleLogin() {
-    // TODO(auth): integrar Apple Sign-In + troca por token no backend
-    Linking.openURL(Linking.createURL("auth/apple/mock"));
+    Alert.alert("(TODO) integrar login com a Apple!");
   }
 
   async function entrar() {
     if (carregando) return;
-    const e = email.trim();
-
-    if (!emailOk(e) || !senha) {
-      setMsgErro(!emailOk(e) ? "E-mail ou Senha inválido." : "Informe a senha.");
+    if (!email || !senha) {
+      setMsgErro(["IALLA", "E-mail ou Senha inválido."]);
       setOpen(true);
       return;
     }
 
     try {
       setCarregando(true);
-      await login({ email: e, senha });
+      await login({ email, senha });
       navigation.reset({ index: 0, routes: [{ name:"Menu"}]});
     } catch (e) {
       let apiMsg = [];

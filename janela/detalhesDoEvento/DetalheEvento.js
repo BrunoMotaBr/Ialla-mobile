@@ -18,55 +18,24 @@ import MapaMini from "../../componentes/MapaMini";
 import estilo from "./detalheDoEvento.style";
 import { LogoPequena } from "../../componentes/ui/logo";
 import GradientMask from "../../componentes/GradientMask";
+import { gerarMockEvento } from "../../src/constants/eventosMock";
 
-// ========================= MOCKS (offline) =========================
-// TODO(api): substituir por chamadas reais quando integrar
 const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
-
-function gerarMockEvento(id = "ev_1") {
-  const idx = Number(String(id).replace(/\D/g, "")) || 1;
-  const datas = [
-    "Sexta, 10/10/2025 • 20:00",
-    "Sábado, 11/10/2025 • 22:00",
-    "Domingo, 12/10/2025 • 18:00",
-  ];
-  const locais = [
-    "Arena Central, Centro - SP",
-    "Parque Luz, Zona Norte - SP",
-    "Teatro Municipal, Centro - SP",
-  ];
-  const capas = [
-    "https://images.unsplash.com/photo-1506157786151-b8491531f063?q=80&w=1200",
-    "https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?q=80&w=1200",
-    "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=1200",
-  ];
-  const produtores = [
-    { id: "prod_1", nome: "IALLA Productions", avatar: null },
-    { id: "prod_2", nome: "Eventos XYZ", avatar: null },
-    { id: "prod_3", nome: "Casa do Som", avatar: null },
-  ];
-
-  return {
-    id,
-    titulo: `Show #${idx}`,
-    local: locais[(idx - 1) % locais.length],
-    dataTexto: datas[(idx - 1) % datas.length],
-    capaUrl: capas[(idx - 1) % capas.length],
-    produtor: produtores[(idx - 1) % produtores.length],
-    cardapioUrl: idx % 2 === 0 ? "https://example.com/cardapio.pdf" : null, // alguns têm cardápio
-    // TODO(api): incluir latitude/longitude reais quando integrar
-  };
-}
 
 export default function DetalheDoEvento() {
   const navigation = useNavigation();
-  const { params } = useRoute();
+  const route = useRoute();
   const focused = useIsFocused();
-  const { idEvento, idOrigem } = params || {};
 
-  const [evento, setEvento] = useState(null);
+  const params = route?.params || {};
+  const eventoParam = params.evento || null;
+
+  const idEvento = params.idEvento || params.eventoId || eventoParam?.id || "ev_1";
+  const idOrigem = params.idOrigem || null;
+
+  const [evento, setEvento] = useState(eventoParam || null);
   const [seguindo, setSeguindo] = useState(false);
-  const [carregando, setCarregando] = useState(true);
+  const [carregando, setCarregando] = useState(!eventoParam);
   const [bell, setBell] = useState("bell");
 
   const [coords, setCoords] = useState(null); // { latitude, longitude }
@@ -75,12 +44,18 @@ export default function DetalheDoEvento() {
   useEffect(() => {
     let ativo = true;
     (async () => {
+      if (eventoParam) {
+        setEvento(eventoParam);
+        setCarregando(false);
+        return;
+      }
+
       try {
         setCarregando(true);
         await delay();
-        const dados = gerarMockEvento(idEvento || "ev_1"); // TODO(api): buscarEvento(idEvento)
+        const dados = gerarMockEvento(idEvento);
         if (ativo) setEvento(dados);
-      } catch {
+      } catch (e) {
         Alert.alert("Erro", "Falha ao carregar evento (modo offline).");
       } finally {
         if (ativo) setCarregando(false);
@@ -89,18 +64,34 @@ export default function DetalheDoEvento() {
     return () => {
       ativo = false;
     };
-  }, [idEvento]);
+  }, [idEvento, eventoParam]);
 
   const titulo = useMemo(() => evento?.titulo || "", [evento]);
   const local = useMemo(() => evento?.local || "", [evento]);
-  const quando = useMemo(() => evento?.dataTexto || "", [evento]);
+  const quando = useMemo(
+    () =>
+      evento?.dataTexto ||
+      (evento?.dataISO ? new Date(evento.dataISO).toLocaleString("pt-BR") : ""),
+    [evento]
+  );
   const capaUrl = useMemo(() => evento?.capaUrl || null, [evento]);
   const produtor = useMemo(() => evento?.produtor || null, [evento]);
 
+  const avatarUrl = useMemo(() => {
+    if (produtor?.avatar){ 
+      return produtor.avatar;
+    }
+    if (produtor?.nome) {
+      const nomeEncoded = encodeURIComponent(produtor.nome);
+      console.log(`https://ui-avatars.com/api/?name=${nomeEncoded}&background=FF7A00&color=ffffff`)
+      return `https://ui-avatars.com/api/?name=${nomeEncoded}&background=FF7A00&color=ffffff`;
+    }
+    return null;
+  }, [produtor]);
+
   const voltar = useCallback(() => {
-    // TODO(nav): se precisar usar idOrigem para lógica específica ao voltar, tratar aqui
     navigation.goBack();
-  }, [navigation /*, idOrigem */]);
+  }, [navigation, idOrigem]);
 
   const abrirMaps = useCallback(async () => {
     try {
@@ -119,17 +110,13 @@ export default function DetalheDoEvento() {
     try {
       await Share.share({
         message: `Bora pro ${titulo}? Quando: ${quando}. Onde: ${local}.`,
-        // TODO(action): incluir link compartilhável do evento quando houver
       });
     } catch {}
   }, [titulo, quando, local]);
 
   const acessarCardapio = useCallback(() => {
-    // TODO(api): abrir URL real do cardápio (evento.cardapioUrl)
-    if (evento?.cardapioUrl) {
-      Linking.openURL(evento.cardapioUrl).catch(() =>
-        Alert.alert("Erro", "Não foi possível abrir o cardápio.")
-      );
+    if (evento?.cardapio) {
+      navigation.navigate("Cardapio", {idEvento: idEvento})
     } else {
       Alert.alert("Indisponível", "Este evento não possui cardápio publicado.");
     }
@@ -165,6 +152,7 @@ export default function DetalheDoEvento() {
 
   return (
     <View style={estilo.tela}>
+      {/* Cabeçalho com voltar, logo e ícones */}
       <View
         style={{
           flexDirection: "row",
@@ -182,16 +170,15 @@ export default function DetalheDoEvento() {
           <TouchableOpacity
             style={estilo.botaoIcone}
             onPress={() => {
-              if(bell === "bell-off"){
+              if (bell === "bell-off") {
                 Alert.alert("Notificação desativada");
                 setBell("bell");
-                return
+                return;
               }
               Alert.alert("Notificação ativada");
               setBell("bell-off");
             }}
           >
-            {/* TODO(nav): notificação */}
             <GradientMask focused={focused} size={22}>
               <Feather name={bell} size={22} color="#dee1e7" />
             </GradientMask>
@@ -201,7 +188,6 @@ export default function DetalheDoEvento() {
             onPress={() => navigation.navigate("Confirmadas", { idEvento })}
           >
             <GradientMask focused={focused} size={22}>
-              {/* TODO(nav): tela Confirmadas deve listar confirmados do evento idEvento */}
               <MaterialCommunityIcons name="account-group-outline" size={22} />
             </GradientMask>
           </TouchableOpacity>
@@ -212,49 +198,120 @@ export default function DetalheDoEvento() {
         <ActivityIndicator style={{ marginTop: 24 }} />
       ) : (
         <ScrollView contentContainerStyle={estilo.conteudo} showsVerticalScrollIndicator={false}>
-          <TouchableOpacity activeOpacity={0.9} style={estilo.caixaImagem}>
-            {/* TODO(ui): exibir imagem/capa real do evento (evento.capaUrl) */}
-            {capaUrl ? <Image source={{ uri: capaUrl }} style={estilo.capa} /> : <View style={estilo.capaVazia} />}
-          </TouchableOpacity>
-
-          <View style={estilo.blocoInfo}>
-            <Text style={estilo.tituloEvento}>{titulo}</Text>
-            <Text style={estilo.subInfo}>{quando}</Text>
-
-            <View style={estilo.linhaProdutor}>
-              <View style={estilo.avatar} />
-              <View style={{ flex: 1 }}>
-                {/* TODO(ui): exibir nome do produtor e link para o perfil */}
-                <Text style={estilo.txtProdutor}>{produtor?.nome || "Produtor"}</Text>
+          {/* CARD DA CAPA COM GRADIENTE E TÍTULO/DATA */}
+          <View
+            style={{
+              width: "100%",
+              borderRadius: 20,
+              overflow: "hidden",
+              marginBottom: 18,
+              backgroundColor: "#111",
+            }}
+          >
+            {capaUrl ? (
+              <Image
+                source={{ uri: capaUrl }}
+                style={{ width: "100%", height: 240 }}
+              />
+            ) : (
+              <View
+                style={{
+                  width: "100%",
+                  height: 240,
+                  backgroundColor: "#333",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ color: "#fff" }}>Sem imagem de capa</Text>
               </View>
+            )}
+
+            <LinearGradient
+              colors={["rgba(0,0,0,0.05)", "rgba(0,0,0,0.8)"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 0, y: 1 }}
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                bottom: 0,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+              }}
+            >
+              <Text
+                style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}
+                numberOfLines={2}
+              >
+                {titulo}
+              </Text>
+              <Text style={{ color: "#f5f5f5", fontSize: 14, marginTop: 2 }}>
+                {quando}
+              </Text>
+            </LinearGradient>
+          </View>
+
+          {/* BLOCO COM PRODUTOR + BOTÃO SEGUIR */}
+          <View style={estilo.blocoInfo}>
+            <View style={estilo.linhaProdutor}>
+              <View style={estilo.avatar}>
+                {avatarUrl ? (
+                  <Image
+                    source={{ uri: avatarUrl }}
+                    style={{ width: "100%", height: "100%" }}
+                  />
+                ) : (
+                  <Feather name="user" size={18} color="#fff" />
+                )}
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={estilo.txtProdutor}>
+                  {produtor?.nome || "Produtor"}
+                </Text>
+                <Text style={{ fontSize: 12, color: "#777" }}>
+                  Organizando este evento
+                </Text>
+              </View>
+
               <LinearGradient
                 colors={["#FF7A00", "#FFD400"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={estilo.botaoSeguir}
               >
-                <TouchableOpacity onPress={() => setSeguindo((s) => !s)} style={estilo.botaoSeguir}>
-                  <Text style={estilo.txtSeguir}>{seguindo ? "Seguindo" : "Seguir"}</Text>
+                <TouchableOpacity
+                  onPress={() => setSeguindo((s) => !s)}
+                  style={estilo.botaoSeguir}
+                >
+                  <Text style={estilo.txtSeguir}>
+                    {seguindo ? "Seguindo" : "Seguir"}
+                  </Text>
                 </TouchableOpacity>
               </LinearGradient>
             </View>
           </View>
 
+          {/* MAPA + ENDEREÇO */}
           <View style={estilo.caixaMapa}>
             {geolocando && (
-              <ActivityIndicator style={{ position: "absolute", top: 8, right: 8, zIndex: 10 }} />
+              <ActivityIndicator
+                style={{ position: "absolute", top: 8, right: 8, zIndex: 10 }}
+              />
             )}
 
             <MapaMini
-              coords={coords}      // { latitude, longitude } (quando houver)
+              coords={coords}
               titulo={titulo}
-              local={local}        // usado como fallback no Web (iframe embed)
-              onPress={abrirMaps}  // opcional: no Web é ignorado; no mobile pode abrir o app de mapas
+              local={local}
+              onPress={abrirMaps}
             />
           </View>
 
           <Text style={estilo.enderecoLinha}>{local}</Text>
 
+          {/* BOTÕES DE AÇÃO */}
           <View style={estilo.linhaBotoes}>
             <TouchableOpacity style={estilo.botaoAção} onPress={acessarCardapio}>
               <Text style={estilo.txtBotaoAção}>Acessar cardápio</Text>

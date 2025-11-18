@@ -35,6 +35,10 @@ import Cardapio from "./detalhesDoEvento/cardapio";
 import Confirmadas from "./detalhesDoEvento/confirmadas";
 import PerfilPessoal from "./perfil/PerfilPessoal";
 import PerfilPublico from "./perfil/PerfilPublico";
+import DenunciarConteudo from "./configuracoes/denunciarConteudo";
+import Carteira from "./eventos/carteira";
+import MeusCartoes from "./eventos/meusCartoes";
+import cadNovoCartao from "./eventos/cadNovoCartao";
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -188,8 +192,12 @@ export default function Menu() {
           component={withGuard(AltDataNascimento)}
         />
         <Stack.Screen name="Bloqueados" component={withGuard(Bloqueados)} />
+        <Stack.Screen name="DenunciarConteudo" component={withGuard(DenunciarConteudo)} />
         <Stack.Screen name="Cardapio" component={withGuard(Cardapio)} />
         <Stack.Screen name="ExcluirConta" component={withGuard(ExcluirConta)} />
+        <Stack.Screen name="Carteira" component={withGuard(Carteira)} />
+        <Stack.Screen name="MeusCartoes" component={withGuard(MeusCartoes)} />
+        <Stack.Screen name="cadNovoCartao" component={withGuard(cadNovoCartao)} />
         <Stack.Screen
           name="AntesDePartir"
           component={withGuard(AntesDePartir)}
@@ -217,7 +225,6 @@ export default function Menu() {
         <Stack.Screen
           name="QRCode"
           component={withGuard(QRCode)}
-          options={{ headerShown: true, title: "" }}
         />
         <Stack.Screen
           name="ListaDeChat"

@@ -1,70 +1,21 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, FlatList, Alert, ActivityIndicator, Platform } from "react-native";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  FlatList,
+  Alert,
+  ActivityIndicator,
+  Platform,
+} from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Feather } from "@expo/vector-icons";
+import { useAuth } from "../../context/AuthContext";
 import estilo from "./dentroDoEvento.style";
 import { LogoPequena } from "../../componentes/ui/logo";
 import BotaoGrande from "../../componentes/ui/BotaoGrande";
-
-
-// ========================= MOCKS (offline) =========================
-// TODO(api): substituir por chamadas reais quando integrar
-const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
-
-function addDays(base, days) {
-  const d = new Date(base);
-  d.setDate(d.getDate() + days);
-  return d;
-}
-function sameDay(a, b) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-}
-function fmtData(dt) {
-  const dd = String(dt.getDate()).padStart(2, "0");
-  const mm = String(dt.getMonth() + 1).padStart(2, "0");
-  const yyyy = dt.getFullYear();
-  const hh = String(dt.getHours()).padStart(2, "0");
-  const mi = String(dt.getMinutes()).padStart(2, "0");
-  return `${dd}/${mm}/${yyyy} • ${hh}:${mi}`;
-}
-
-function gerarMocksIngressos({ aba = "proximos", busca = "", dataFiltro = null }) {
-  const hoje = new Date();
-  const seeds = Array.from({ length: 12 }).map((_, i) => {
-    const isProx = i % 2 === 0;
-    const data = isProx ? addDays(hoje, i + 1) : addDays(hoje, -(i + 1));
-    const cat = ["Show", "Festival", "Teatro", "Stand-up", "Festa"][i % 5];
-    return {
-      id: `ing_${i + 1}`,
-      titulo: `${cat} ${i + 1}`,
-      local: ["Arena Central", "Clube da Cidade", "Teatro Municipal", "Parque Luz"][i % 4],
-      data: data,
-      dataTexto: fmtData(data),
-      usado: data < hoje, // passado = usado
-    };
-  });
-
-  let lista = seeds.filter((it) => (aba === "proximos" ? it.data >= hoje : it.data < hoje));
-
-  const termo = (busca || "").trim().toLowerCase();
-  if (termo) {
-    lista = lista.filter(
-      (it) =>
-        it.titulo.toLowerCase().includes(termo) ||
-        it.local.toLowerCase().includes(termo)
-    );
-  }
-
-  if (dataFiltro instanceof Date) {
-    lista = lista.filter((it) => sameDay(it.data, dataFiltro));
-  }
-
-  // ordena: próximos asc, passados desc
-  lista.sort((a, b) => (aba === "proximos" ? a.data - b.data : b.data - a.data));
-
-  return lista;
-}
-// ==================================================================
+import { delay, gerarMocksIngressos } from "../../src/constants/ingressosMock";
 
 export default function DentroDoEvento({ navigation }) {
   const [aba, setAba] = useState("proximos");
@@ -74,6 +25,9 @@ export default function DentroDoEvento({ navigation }) {
   const [atualizando, setAtualizando] = useState(false);
   const [mostrarCalendario, setMostrarCalendario] = useState(false);
   const [dataFiltro, setDataFiltro] = useState(null);
+  const {usuario} = useAuth();
+  const nome = useMemo(() => usuario?.nome || usuario?.usuario || "Usuário", [usuario?.nome, usuario?.usuario]);
+  
 
   const carregar = useCallback(async () => {
     try {
@@ -94,7 +48,8 @@ export default function DentroDoEvento({ navigation }) {
   }, [carregar]);
 
   const vazioMsg = useMemo(
-    () => (aba === "proximos" ? "Nenhum ingresso próximo." : "Nenhum ingresso passado."),
+    () =>
+      aba === "proximos" ? "Nenhum ingresso próximo." : "Nenhum ingresso passado.",
     [aba]
   );
 
@@ -102,30 +57,53 @@ export default function DentroDoEvento({ navigation }) {
     setMostrarCalendario(true);
   }, []);
 
-  const selecionarData = useCallback((evento, dataSelecionada) => {
-    setMostrarCalendario(false);
-    if (dataSelecionada) {
-      setDataFiltro(dataSelecionada);
-      // TODO(api): aplicar filtro de data no backend
-      carregar();
-    }
-  }, [carregar]);
+  const selecionarData = useCallback(
+    (evento, dataSelecionada) => {
+      setMostrarCalendario(false);
+      if (dataSelecionada) {
+        setDataFiltro(dataSelecionada);
+        // TODO(api): aplicar filtro de data no backend
+        carregar();
+      }
+    },
+    [carregar]
+  );
 
   const verDetalhes = useCallback(
     (item) => {
       navigation.navigate("DetalheDoEvento", {
         idEvento: item.id,
-        // TODO(nav): enviar dados mínimos do evento se necessário
+        idOrigem: "dentro-do-evento",
+        evento: {
+          id: item.id,
+          titulo: item.titulo,
+          local: item.local,
+          dataISO: item.data.toISOString(),
+          dataTexto: item.dataTexto,
+          capaUrl: item.capaUrl || null,
+          produtor:{nome: item.produtores},
+          cardapio: item.cardapio
+        },
       });
     },
     [navigation]
   );
 
-  const handleMostrarQRCode = useCallback(
+  const mostrarQRConde = useCallback(
     (item) => {
       navigation.navigate("QRCode", {
         idEvento: item.id,
-        // TODO(api): enviar token do ingresso se necessário
+        idOrigem: "dentro-do-evento",
+        evento: {
+          id: item.id,
+          titulo: item.titulo,
+          local: item.local,
+          dataISO: item.data.toISOString(),
+          dataTexto: item.dataTexto,
+          capaUrl: item.capaUrl || null,
+          produtor:{nome: item.produtores}
+        },
+        usuarioNome: nome
       });
     },
     [navigation]
@@ -145,9 +123,15 @@ export default function DentroDoEvento({ navigation }) {
       <Text style={estilo.cardSub}>{item.local}</Text>
       <Text style={estilo.cardData}>{item.dataTexto}</Text>
 
-      <View style={{ flexDirection: "row", justifyContent: "space-around", marginTop: 20 }}>
-        <BotaoGrande 
-          style={{width: 150, height: 40}}
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-around",
+          marginTop: 20,
+        }}
+      >
+        <BotaoGrande
+          style={{ width: 150, height: 40 }}
           titulo="Detalhes"
           onPress={() => verDetalhes(item)}
           claro
@@ -155,8 +139,8 @@ export default function DentroDoEvento({ navigation }) {
 
         {!item.usado && (
           <BotaoGrande
-            style={{width: 150, height: 40}}
-            onPress={() => handleMostrarQRCode(item)}
+            style={{ width: 150, height: 40 }}
+            onPress={() => mostrarQRConde(item)}
             titulo="Mostrar QRCode"
           />
         )}
@@ -166,7 +150,7 @@ export default function DentroDoEvento({ navigation }) {
 
   return (
     <View style={estilo.container}>
-      <LogoPequena/>
+      <LogoPequena />
 
       <View style={estilo.topBusca}>
         <TextInput
@@ -176,7 +160,6 @@ export default function DentroDoEvento({ navigation }) {
           value={busca}
           onChangeText={setBusca}
           onSubmitEditing={carregar}
-          // TODO(api): busca no backend com debounce
         />
         <TouchableOpacity style={estilo.btnIcon} onPress={abrirCalendarioFiltro}>
           <Feather name="calendar" size={18} color="#111" />
@@ -190,23 +173,35 @@ export default function DentroDoEvento({ navigation }) {
           display={Platform.OS === "ios" ? "inline" : "default"}
           onChange={selecionarData}
         />
-      )
-
-      }
+      )}
 
       <View style={estilo.abas}>
         <TouchableOpacity
           style={[estilo.aba, aba === "proximos" && estilo.abaAtivaBorda]}
           onPress={() => setAba("proximos")}
         >
-          <Text style={[estilo.abaTxt, aba === "proximos" && estilo.abaTxtAtivo]}>Próximos</Text>
+          <Text
+            style={[
+              estilo.abaTxt,
+              aba === "proximos" && estilo.abaTxtAtivo,
+            ]}
+          >
+            Próximos
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[estilo.aba, aba === "passados" && estilo.abaAtiva]}
           onPress={() => setAba("passados")}
         >
-          <Text style={[estilo.abaTxt, aba === "passados" && estilo.abaTxtAtivoClaro]}>Passados</Text>
+          <Text
+            style={[
+              estilo.abaTxt,
+              aba === "passados" && estilo.abaTxtAtivoClaro,
+            ]}
+          >
+            Passados
+          </Text>
         </TouchableOpacity>
       </View>
 

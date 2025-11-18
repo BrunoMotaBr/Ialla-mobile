@@ -4,7 +4,7 @@ export default StyleSheet.create({
   tela: { flex: 1, backgroundColor: "#FFFFFF" },
 
   topo: {
-    height: 56,
+    height: 75,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -30,7 +30,6 @@ export default StyleSheet.create({
     height: 180,
     backgroundColor: "#e1e1e1",
     borderRadius: 6,
-    overflow: "hidden",
     marginBottom: 16,
   },
   placeholderCentro: {

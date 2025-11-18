@@ -141,7 +141,7 @@ export default function NovoPost({ navigation }) {
 
       <ScrollView contentContainerStyle={estilo.content}>
         <View style={estilo.usuarioLinha}>
-          <FotoDePerfil style={estilo.avatar} />
+          <FotoDePerfil style={estilo.avatar} uri={usuario?.perfil?.foto_url || usuario?.avatar_url || null}/>
           <Text style={estilo.usuarioNome}>{usuario?.nome || usuario?.usuario || "Usuário"}</Text>
         </View>
 
