@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   View,
   Text,
@@ -11,20 +11,49 @@ import {
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import FundoInicial from "../../componentes/FundoInicial";
+import { useAuth } from "../../context/AuthContext";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 
-export const BASE_URL_SQL = "http://localhost:3003"
-
+export const BASE_URL_SQL = "http://localhost:3003";
 
 export default function Carteira({ navigation }) {
   const [saldo, setSaldo] = useState(0);
   const [modalVisivel, setModalVisivel] = useState(false);
   const [metodo, setMetodo] = useState("pix"); // "pix" | "credito"
   const [valorTexto, setValorTexto] = useState("");
+  const { usuario } = useAuth();
+  const email = usuario?.email;
 
   const saldoFormatado = useMemo(() => {
     return `R$ ${saldo.toFixed(2).replace(".", ",")}`;
   }, [saldo]);
+
+  // 🔹 Buscar saldo assim que a tela abrir
+  useEffect(() => {
+    async function buscarSaldoInicial() {
+      try {
+        if (!email) return;
+
+        const resp = await fetch(
+          `${BASE_URL_SQL}/pegarSaldo?email=${encodeURIComponent(email)}`
+        );
+
+        if (!resp.ok) {
+          console.log("Erro HTTP ao buscar saldo:", resp.status);
+          return;
+        }
+
+        const dados = await resp.json();
+        // dados.saldo vem do backend (0 se não existir carteira)
+        const saldoNumero = Number(dados.saldo) || 0;
+        setSaldo(saldoNumero);
+      } catch (e) {
+        console.error("Erro ao buscar saldo inicial:", e);
+      }
+    }
+
+    buscarSaldoInicial();
+  }, [email]);
 
   function abrirModalAdicionar() {
     setMetodo("pix");
@@ -36,8 +65,12 @@ export default function Carteira({ navigation }) {
     setModalVisivel(false);
   }
 
-  function confirmarAdicionar() {
-    const limpo = valorTexto.replace("R", "").replace("$", "").replace(" ", "").replace(",", ".");
+  async function confirmarAdicionar() {
+    const limpo = valorTexto
+      .replace("R", "")
+      .replace("$", "")
+      .replace(" ", "")
+      .replace(",", ".");
     const valorNum = Number(limpo);
 
     if (!valorTexto || isNaN(valorNum) || valorNum <= 0) {
@@ -45,10 +78,35 @@ export default function Carteira({ navigation }) {
       return;
     }
 
-    setSaldo((antigo) => antigo + valorNum);
+    try {
+      const resp = await fetch(`${BASE_URL_SQL}/adicionarSaldoCarteira`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ email: email, saldo: valorNum }),
+      });
+
+      const dados = await resp.json();
+
+      if (resp.ok && dados.resposta) {
+        // só atualiza o saldo se a API confirmou
+        setSaldo((antigo) => antigo + valorNum);
+        Alert.alert(
+          "Ialla",
+          `Saldo adicionado via ${metodo === "pix" ? "PIX" : "crédito"}!`
+        );
+      } else {
+        console.log("Resposta da API ao adicionar saldo:", dados);
+        Alert.alert("Ialla", "Houve um erro ao adicionar o saldo!");
+      }
+    } catch (e) {
+      console.error("Erro ao adicionar saldo:", e);
+      Alert.alert("Ialla", "Erro de conexão ao adicionar saldo.");
+    }
 
     fecharModal();
-    Alert.alert("Ialla", `Saldo adicionado via ${metodo === "pix" ? "PIX" : "crédito"}!`);
   }
 
   function abrirMeusCartoes() {
@@ -304,3 +362,6 @@ const estilos = StyleSheet.create({
     fontSize: 14,
   },
 });
+
+//744396400
+//08007487848

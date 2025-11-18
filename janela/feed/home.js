@@ -26,7 +26,9 @@ import {
   listarCurtidosDoUsuario,
   comentarPost, // <-- usar o serviço correto
 } from "../../src/services/postsFeed";
+import AvaliacaoApp from "../../componentes/AvaliacaoApp";
 
+const TEMPO_ATE_AVALIACAO_MS = 5 * 60 * 1000; // 5 minutos
 const CHAVE_FLAG_PERMISSOES = "@ialla:first_home_permissions_v1";
 
 /* ========================= STORIES API (SEM middleware) ========================= */
@@ -91,6 +93,51 @@ export default function Home({ navigation }) {
   const { usuario } = useAuth();
   const focused = useIsFocused();
   const { pedirPermissao } = useLocation();
+  const [mostrarAvaliacao, setMostrarAvaliacao] = useState(false);
+  useEffect(() => {
+    let timeoutId;
+
+    (async () => {
+      try {
+        const jaMostrou = await AsyncStorage.getItem(
+          "@ialla:avaliacaoApp_jaMostrou"
+        );
+
+        if (jaMostrou === "1") return;
+
+        timeoutId = setTimeout(() => {
+          setMostrarAvaliacao(true);
+        }, TEMPO_ATE_AVALIACAO_MS);
+      } catch (e) {
+        console.log("Erro ao verificar avaliação do app:", e);
+      }
+    })();
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, []);
+
+  async function fecharAvaliacao() {
+    try {
+      await AsyncStorage.setItem("@ialla:avaliacaoApp_jaMostrou", "1");
+    } catch (e) {
+      console.log("Erro ao salvar flag da avaliação:", e);
+    }
+    setMostrarAvaliacao(false);
+  }
+
+  async function enviarAvaliacao(nota) {
+    try {
+      // TODO(api)
+      console.log("Nota de avaliação do app:", nota);
+      await AsyncStorage.setItem("@ialla:avaliacaoApp_jaMostrou", "1");
+    } catch (e) {
+      console.log("Erro ao enviar avaliação:", e);
+    } finally {
+      setMostrarAvaliacao(false);
+    }
+  }
 
   // IMPORTANTe: precisa ser o _id do Mongo
   const viewerId = useMemo(() => String(usuario?._id || "").trim(), [usuario]);
@@ -561,6 +608,11 @@ export default function Home({ navigation }) {
         setComentarioTexto={setComentarioTexto}
         onFechar={fecharComentarios}
         onEnviar={enviarComentarioAtual}
+      />
+      <AvaliacaoApp
+        visivel={mostrarAvaliacao}
+        onFechar={fecharAvaliacao}
+        onEnviar={enviarAvaliacao}
       />
     </View>
   );

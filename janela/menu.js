@@ -39,6 +39,12 @@ import DenunciarConteudo from "./configuracoes/denunciarConteudo";
 import Carteira from "./eventos/carteira";
 import MeusCartoes from "./eventos/meusCartoes";
 import cadNovoCartao from "./eventos/cadNovoCartao";
+import Ingressos from "./eventos/Ingressos";
+import ResumoIngresso from "./eventos/ResumoIngresso";
+import Pagamento from "./eventos/Pagamento";
+import PagamentoPix from "./eventos/PagamentoPix";
+import PagamentoCartao from "./eventos/PagamentoCartao";
+import PagamentoSaldoOk from "./eventos/PagamentoSaldoOk"
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -193,6 +199,12 @@ export default function Menu() {
         />
         <Stack.Screen name="Bloqueados" component={withGuard(Bloqueados)} />
         <Stack.Screen name="DenunciarConteudo" component={withGuard(DenunciarConteudo)} />
+        <Stack.Screen name="Ingressos" component={withGuard(Ingressos)} />
+        <Stack.Screen name="Pagamento" component={withGuard(Pagamento)} />
+        <Stack.Screen name="PagamentoPix" component={withGuard(PagamentoPix)} />
+        <Stack.Screen name="PagamentoCartao" component={withGuard(PagamentoCartao)} />
+        <Stack.Screen name="PagamentoSaldoOk" component={withGuard(PagamentoSaldoOk)} />
+        <Stack.Screen name="ResumoIngresso" component={withGuard(ResumoIngresso)} />
         <Stack.Screen name="Cardapio" component={withGuard(Cardapio)} />
         <Stack.Screen name="ExcluirConta" component={withGuard(ExcluirConta)} />
         <Stack.Screen name="Carteira" component={withGuard(Carteira)} />

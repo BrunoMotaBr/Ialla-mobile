@@ -53,6 +53,17 @@ function gerarMocksEventos({ q = "", filtros = {}, total = 18 }) {
     const distanciaKm = 1 + ((i * 3) % 50);
     const imagem = IMAGENS_MOCK[i % IMAGENS_MOCK.length];
 
+    // 🔹 alguns eventos terão ingressos, outros não
+    const temIngressos = (i + 1) % 2 === 0;
+
+    const ingressos = temIngressos
+      ? [
+          { id: `${id}_pista`, nome: "PISTA", preco: 40, taxa: 4 },
+          { id: `${id}_front`, nome: "FRONTSTAGE", preco: 100, taxa: 10 },
+          { id: `${id}_cam`, nome: "CAMAROTE", preco: 220, taxa: 22 },
+        ]
+      : [];
+
     return {
       id,
       titulo: `${cat} ${i + 1}`,
@@ -63,8 +74,9 @@ function gerarMocksEventos({ q = "", filtros = {}, total = 18 }) {
       dataISO: `2025-10-${String((i % 28) + 1).padStart(2, "0")}T20:00:00`,
       interesse:
         i % 6 === 0 ? "vou" : i % 6 === 1 ? "interessado" : i % 6 === 2 ? "nao_vou" : null,
-      imagem, // <- aqui entra a imagem do mock
+      imagem,
       origem: "mock",
+      ingressos, // 🔸 novo campo
     };
   });
 
@@ -121,36 +133,12 @@ export default function Eventos({ navigation }) {
   const carregar = useCallback(async () => {
     setAtualizando(true);
     try {
-      // 1) eventos mock (offline)
       const eventosMock = gerarMocksEventos({ q: busca, filtros });
 
-      // 2) TODO(api): buscar eventos reais da API e somar com os mocks
-      // Exemplo de como deve funcionar:
-      //
-      // let eventosDaApi = [];
-      // try {
-      //   const resp = await fetch(`${BASE_URL}/eventos`);
-      //   const json = await resp.json();
-      //   eventosDaApi = json.map((ev) => ({
-      //     ...ev,
-      //     origem: "api",
-      //     imagem: ev.imagem
-      //       ? { uri: ev.imagem }
-      //       : ev.imagemUrl
-      //       ? { uri: ev.imagemUrl }
-      //       : null,
-      //   }));
-      // } catch (e) {
-      //   console.log("Erro ao buscar eventos da API", e);
-      //   eventosDaApi = [];
-      // }
-      //
-      // Por enquanto, sem API, fica vazio:
-      const eventosDaApi = []; // TODO(api): substituir pelo código acima quando a rota existir
+      // TODO(api): buscar eventos reais da API
+      const eventosDaApi = [];
 
-      // 3) junta: eventos da API + mocks (o evento novo da API "se soma" aos mocks)
       const listaFinal = [...eventosDaApi, ...eventosMock];
-
       setLista(listaFinal);
     } finally {
       setAtualizando(false);
@@ -186,9 +174,7 @@ export default function Eventos({ navigation }) {
   const onSelecionarResposta = useCallback(async (id, valor) => {
     setRespostasById((prev) => ({ ...prev, [id]: valor }));
     setMenuAbertoId(null);
-
     // TODO(api): salvar interesse no backend
-    // TODO(analytics): evento "interesse_evento_selecionado"
   }, []);
 
   const onResponder = useCallback((id) => {
@@ -196,13 +182,27 @@ export default function Eventos({ navigation }) {
   }, []);
 
   const onCompartilhar = useCallback(async (id) => {
-    // TODO(api): gerar link compartilhável do evento
     Alert.alert("Compartilhar", `Evento: ${id}`);
   }, []);
+
+  // 🔹 navegar para a tela de ingressos
+  const irParaIngressos = useCallback(
+    (evento) => {
+      if (!evento?.ingressos || !evento.ingressos.length) return;
+
+      navigation.navigate("Ingressos", {
+        idEvento: evento.id,
+        titulo: evento.titulo,
+        ingressos: evento.ingressos,
+      });
+    },
+    [navigation]
+  );
 
   const renderItem = ({ item }) => {
     const selecionada = respostasById[item.id];
     const corPonto = selecionada ? corPorResposta[selecionada] : null;
+    const temIngressos = item.ingressos && item.ingressos.length > 0; // 🔹
 
     return (
       <View style={estiloExplorar.card}>
@@ -252,6 +252,16 @@ export default function Eventos({ navigation }) {
             )}
           </View>
 
+          {/* 🔹 Botão COMPRAR – só aparece se o evento tiver ingressos */}
+          {temIngressos && (
+            <TouchableOpacity
+              style={styles.btnComprar}
+              onPress={() => irParaIngressos(item)}
+            >
+              <Text style={styles.btnComprarTxt}>Comprar</Text>
+            </TouchableOpacity>
+          )}
+
           <TouchableOpacity
             style={estiloExplorar.btnIcon}
             onPress={() => onCompartilhar(item.id)}
@@ -278,7 +288,6 @@ export default function Eventos({ navigation }) {
           value={busca}
           onChangeText={setBusca}
           onSubmitEditing={carregar}
-          // TODO(api): busca no backend com debounce
         />
         <View style={{ flexDirection: "row", gap: 15 }}>
           <TouchableOpacity
@@ -322,7 +331,6 @@ export default function Eventos({ navigation }) {
         onAplicar={(f) => {
           setFiltros(f);
           setFiltrosVisivel(false);
-          // TODO(api): recarregar eventos com filtros aplicados
           carregar();
         }}
       />
@@ -363,6 +371,20 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 140,
     objectFit: "cover",
-    position: "relative"
+    position: "relative",
+  },
+  // 🔹 estilo do botão Comprar
+  btnComprar: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: "#FF8A00",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  btnComprarTxt: {
+    color: "#FFF",
+    fontWeight: "600",
+    fontSize: 13,
   },
 });
