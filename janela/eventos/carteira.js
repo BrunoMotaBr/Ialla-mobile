@@ -14,7 +14,7 @@ import FundoInicial from "../../componentes/FundoInicial";
 import { useAuth } from "../../context/AuthContext";
 import CabecalhoComSeta from "../../componentes/ui/cabecalhoTituloComSeta";
 
-export const BASE_URL_SQL = "http://localhost:3003";
+export const BASE_URL_SQL = "https://apiiallas.onrender.com";
 
 export default function Carteira({ navigation }) {
   const [saldo, setSaldo] = useState(0);
