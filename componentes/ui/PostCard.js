@@ -4,9 +4,7 @@ import { FontAwesome, MaterialIcons, MaterialCommunityIcons } from "@expo/vector
 import estilo from "../../janela/feed/feed.style";
 import estilosCompartilhados from "../../estilo/estilosCompartilhados";
 import { BASE_URL } from "../../src/services/api";
-import AlertaEscolha from "./AlertaEscolha";
 import { useNavigation } from "@react-navigation/native";
-
 
 const abs = (u) => (!u ? null : u.startsWith("http") ? u : `${BASE_URL}${u}`);
 
@@ -16,14 +14,12 @@ export default function PostCard({
   onToggleMenu,
   onAbrirComentarios,
   onCurtir,
+  // 🔹 nova prop vinda da Home
+  onToggleMenuinterno,
 }) {
   const navigation = useNavigation();
   const [corBotao, setCorBotao] = useState("#1c1c1c");
   const [menuPos, setMenuPos] = useState({ top: 0 });
-
-  // ✅ estado simples para o alerta
-  const [alertVisivel, setAlertVisivel] = useState(false);
-  const [alertLinhas, setAlertLinhas] = useState([]);
 
   const anchorRef = useRef(null);
 
@@ -58,7 +54,7 @@ export default function PostCard({
 
   const menuVisivel = menuAbertoId === item?.uid;
 
-  // ✅ lógica simples: cada ação monta um texto diferente
+  // 🔹 agora só monta o texto e avisa o pai (Home)
   const abrirAlertaAcao = useCallback(
     (tipo) => {
       let linhas = [];
@@ -111,11 +107,13 @@ export default function PostCard({
           ];
       }
 
-      setAlertLinhas(linhas);
-      setAlertVisivel(true);
+      // fecha o menu de opções
       fecharMenu();
+
+      // 🔹 avisa o componente pai: qual post, qual ação e quais linhas
+      onToggleMenuinterno?.(item?.uid, tipo, linhas);
     },
-    [autor, fecharMenu]
+    [autor, fecharMenu, item?.uid, onToggleMenuinterno]
   );
 
   return (
@@ -191,7 +189,7 @@ export default function PostCard({
         </View>
       </View>
 
-      {/* MENU + ALERTA */}
+      {/* MENU */}
       <Modal
         visible={menuVisivel}
         animationType="fade"
@@ -274,20 +272,12 @@ export default function PostCard({
                 navigation.navigate("DenunciarConteudo");
               }}
             >
-              <Text style={estilosCompartilhados.textoAcoesPosts}>Denunciar post</Text>
+              <Text style={estilosCompartilhados.textoAcoesPosts}>
+                Denunciar post
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
-
-        <AlertaEscolha
-          modo="simnao"
-          visivel={alertVisivel}
-          linhas={alertLinhas}
-          onEscolha={(resposta) => {
-            setAlertVisivel(false);
-            // ex: if (resposta === "sim") { TODO(api): chamar backend }
-          }}
-        />
       </Modal>
     </View>
   );

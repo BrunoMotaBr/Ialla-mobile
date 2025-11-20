@@ -252,13 +252,12 @@ export default function Eventos({ navigation }) {
             )}
           </View>
 
-          {/* 🔹 Botão COMPRAR – só aparece se o evento tiver ingressos */}
           {temIngressos && (
             <TouchableOpacity
-              style={styles.btnComprar}
+              style={estiloExplorar.btnIcon}
               onPress={() => irParaIngressos(item)}
             >
-              <Text style={styles.btnComprarTxt}>Comprar</Text>
+              <Text style={estiloExplorar.btnIconTxt}>Comprar</Text>
             </TouchableOpacity>
           )}
 

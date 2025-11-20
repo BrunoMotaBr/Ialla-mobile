@@ -18,6 +18,7 @@ import StoryViewer from "../../componentes/ui/StoryViewer";
 import GradientMask from "../../componentes/GradientMask";
 import { LogoPequena } from "../../componentes/ui/logo";
 import CommentsSheet from "../../componentes/ui/CommentsSheet";
+import AlertaEscolha from "../../componentes/ui/AlertaEscolha";
 
 import {
   listarPosts,
@@ -161,6 +162,13 @@ export default function Home({ navigation }) {
   const [postSelecionadoId, setPostSelecionadoId] = useState(null);
 
   const [menuAbertoId, setMenuAbertoId] = useState(null);
+
+// 🔹 estados do alerta
+  const [alertVisivel, setAlertVisivel] = useState(false);
+  const [alertLinhas, setAlertLinhas] = useState([]);
+  const [alertPostId, setAlertPostId] = useState(null);
+  const [alertTipo, setAlertTipo] = useState(null);
+
   const [viewerVisivel, setViewerVisivel] = useState(false);
   const [viewerStartIndex, setViewerStartIndex] = useState(0);
 
@@ -465,6 +473,14 @@ export default function Home({ navigation }) {
     setMenuAbertoId((atual) => (atual === postId ? null : postId));
   };
 
+  // 🔹 chamada pelo PostCard quando escolhe uma ação
+  const abrirAlertAcao = (postId, tipo, linhas) => {
+    setAlertPostId(postId);
+    setAlertTipo(tipo);
+    setAlertLinhas(linhas);
+    setAlertVisivel(true);
+  };
+
   // Likes (com persistência local)
   const toggleCurtir = async (postId) => {
     const alvo = feed.find((p) => p.uid === postId);
@@ -582,13 +598,18 @@ export default function Home({ navigation }) {
             item={item}
             menuAbertoId={menuAbertoId}
             onToggleMenu={() => abrirMenuPost(item.uid)}
+            onToggleMenuinterno={(postId, tipo, linhas) =>
+              abrirAlertAcao(postId, tipo, linhas)
+            }
             onAbrirComentarios={() => abrirComentarios(item)}
             onCurtir={() => toggleCurtir(item.uid)}
           />
         )}
         onEndReached={carregarMais}
         onEndReachedThreshold={0.5}
-        refreshControl={<RefreshControl refreshing={atualizando} onRefresh={recarregarTudo} />}
+        refreshControl={
+          <RefreshControl refreshing={atualizando} onRefresh={recarregarTudo} />
+        }
         contentContainerStyle={estilo.feedList}
       />
 
@@ -613,6 +634,19 @@ export default function Home({ navigation }) {
         visivel={mostrarAvaliacao}
         onFechar={fecharAvaliacao}
         onEnviar={enviarAvaliacao}
+      />
+      <AlertaEscolha
+        modo="simnao"
+        visivel={alertVisivel}
+        linhas={alertLinhas}
+        onEscolha={(resposta) => {
+          setAlertVisivel(false);
+
+          if (resposta === "sim") {
+            // TODO: aqui depois você usa alertPostId e alertTipo
+            // ex: if (alertTipo === 1) { deixarDeSeguir(alertPostId); }
+          }
+        }}
       />
     </View>
   );
